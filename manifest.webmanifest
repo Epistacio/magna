@@ -1,0 +1,17 @@
+{
+  "name": "Magna · OAB 1ª Fase",
+  "short_name": "Magna",
+  "description": "Estudo para a 1ª fase da OAB com trilha automática, questões reais da FGV e revisão espaçada.",
+  "lang": "pt-BR",
+  "start_url": "./index.html#hoje",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14284a",
+  "theme_color": "#14284a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
