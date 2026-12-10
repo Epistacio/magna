@@ -1125,6 +1125,78 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  .trail3 .climb .node.lr .lab{left:calc(100% + 13px)}
  .trail3 .climb .node.ll .lab{right:calc(100% + 13px)}
 }
+
+/* Shared surfaces for study tools, subject details and exam results. */
+:root{--study-edge:color-mix(in srgb,var(--ink) 12%,transparent);--study-surface:color-mix(in srgb,var(--card) 90%,var(--bg))}
+.topin{box-shadow:0 8px 20px -16px #02081966}
+.practice-hub,.study-shell,.progress-overview,.subject-page{max-width:1072px;margin-inline:auto}
+.study-tiles>li{display:grid;min-width:0}
+.study-tile{height:auto;grid-template-rows:auto 1fr;align-content:start;gap:var(--sp-4);background:var(--study-surface);border-color:var(--study-edge)}
+.study-tile strong{text-wrap:wrap}
+.practice-hub .study-tile{min-height:132px}
+.practice-hub .study-tiles>li:first-child .study-tile{grid-template-rows:auto;min-height:104px;background:linear-gradient(115deg,#142039,#233c73);color:#fff;border-color:#849ed83d;box-shadow:0 12px 26px -24px #020819bb}
+.practice-hub .study-tiles>li:first-child :is(small,.tile-arrow){color:#dbe6ff}
+.practice-hub .study-tiles>li:first-child .tile-icon{background:#b5cbff24;color:#ccdcff}
+.study-list,.study-shell .setup,.study-panel{border:1px solid var(--study-edge);border-radius:var(--r-md);background:var(--study-surface)}
+.study-list{overflow:hidden}
+.study-shell .setup,.study-panel{padding:clamp(16px,3.5vw,28px)}
+.study-shell .setup{max-width:660px}
+.segc button[aria-pressed=true],.tvseg button[aria-checked=true]{background:var(--blueBtn);color:#fff;box-shadow:0 4px 10px -6px var(--blueBtn)}
+.segc button:focus-visible,.tvseg button:focus-visible{outline-offset:2px}
+.subject-page .thero{margin-top:var(--sp-3);background-blend-mode:normal}
+.subject-page .thero .meta{margin-block:var(--sp-3) 0}
+.subject-page .thero .lead{margin-top:var(--sp-4);color:#f2f4fb}
+.subject-content{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr);align-items:start;gap:var(--sp-5);margin-top:var(--sp-6)}
+.subject-content h2,.exam-breakdown h2{font-size:var(--fs-h3);margin-bottom:var(--sp-3)}
+.topic-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--sp-3);padding-block:var(--sp-3);border-top:1px solid var(--line)}
+.topic-row b{display:block;font-size:var(--fs-md);line-height:1.25;overflow-wrap:anywhere}
+.topic-row small{display:block;color:var(--ink2);font-size:var(--fs-xs);line-height:1.35;margin-top:4px}
+.topic-row .topic-chance{font-size:var(--fs-xs);color:var(--ink2);font-variant-numeric:tabular-nums}
+.topic-row .btn{min-height:40px}
+.subject-reference .study-detail-body{display:grid;gap:var(--sp-3)}
+.subject-reference article{display:grid;gap:4px;line-height:1.5}
+.subject-reference article h3{font-size:var(--fs-sm)}
+.subject-reference article p{color:var(--ink2);font-size:var(--fs-sm);overflow-wrap:anywhere}
+.subject-reference .study-details:first-of-type{margin-top:var(--sp-3)}
+.exam-result{display:grid;gap:var(--sp-4)}
+.exam-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sp-4);position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,4vw,34px);border-radius:var(--r-lg);color:#f1f3fa;background:linear-gradient(120deg,#142039,#203760)}
+.exam-hero h1{margin-block:var(--sp-2);font-size:clamp(24px,4vw,38px);color:#fff}
+.exam-hero p,.exam-hero .eyebrow{color:#d5deed}
+.exam-hero .ring{--sz:102px;--th:7px}
+.exam-hero .ring>div{background:#192849}
+.exam-hero .ring b{font-size:25px;color:#fff}
+.exam-breakdown{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3);align-items:start}
+.exam-breakdown .drow{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+.exam-breakdown .drow .bar{grid-column:2/4;grid-row:2;margin-top:-3px}
+.exam-breakdown .study-detail-body p+p,.review-detail p+p{margin-top:var(--sp-2)}
+.review-detail .study-details summary,.exam-breakdown .study-details summary{font-size:var(--fs-sm)}
+.review-detail h2{font-size:var(--fs-h3);margin-bottom:var(--sp-3)}
+.subject-reference .numl{grid-template-columns:fit-content(43%) minmax(0,1fr);column-gap:var(--sp-3)}
+.subject-reference .numl dt{font-size:var(--fs-sm);white-space:normal}
+.progress-overview .stats{gap:var(--sp-3)}
+.progress-overview .stat,.progress-overview .score{border:1px solid var(--study-edge);background:var(--study-surface)}
+.progress-next{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;justify-content:space-between;margin-top:var(--sp-5)}
+.progress-next h2{font-size:var(--fs-h3);margin-top:4px}
+@media(max-width:760px){
+ html{touch-action:manipulation}
+ body{min-height:100vh;min-height:100svh}
+ body::before{display:none}
+ .top{background:linear-gradient(var(--bg) 63%,color-mix(in srgb,var(--bg) 92%,transparent) 90%,transparent);padding-bottom:12px}
+ .topin{background:var(--gl-solid);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ #tabw{top:calc(var(--visible-bottom,100vh) - max(10px,env(safe-area-inset-bottom,0px)));bottom:auto;transform:translateY(-100%);view-transition-name:none;box-shadow:0 10px 24px -17px #010817a3}
+ @supports(height:100dvh){#tabw{top:calc(var(--visible-bottom,100dvh) - max(10px,env(safe-area-inset-bottom,0px)))}}
+ .typing #tabw,.reading-zoom #tabw{visibility:hidden}
+ main{padding-bottom:calc(88px + max(10px,env(safe-area-inset-bottom,0px)))}
+ main :is(input:not([type=checkbox]),select,textarea),.sheet :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+ .practice-hub .study-tile{min-height:112px}
+ .practice-hub .study-tiles>li:first-child .study-tile{min-height:80px}
+ .subject-content,.exam-breakdown{grid-template-columns:minmax(0,1fr)}
+ .topic-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+ .topic-row .topic-chance{grid-column:1;grid-row:2}
+ .topic-row .btn{grid-column:2;grid-row:1/span 2}
+ .exam-hero .ring{--sz:72px;--th:5px}
+ .exam-hero .ring b{font-size:19px}
+}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1362,7 +1434,32 @@ const plural=(n,a,b)=>n===1?a:b;
 
 // The active-tab highlight slides between tabs, in the floating top pill and in the phone tab bar.
 function placeInd(){[['#segw','#seg'],['#tabw','#tabbar']].forEach(([w,b])=>{const W=$(w),a=$(b+' [aria-selected=true]');if(!W||!a||!W.getClientRects().length)return;const i=W.querySelector('.ind'),r=a.getBoundingClientRect(),R=W.getBoundingClientRect();i.style.width=r.width+'px';i.style.transform=`translateX(${r.left-R.left}px)`;i.style.height=r.height+'px';i.style.top=(r.top-R.top)+'px';if(!W.classList.contains('ready'))requestAnimationFrame(()=>W.classList.add('ready'))})}
-window.addEventListener('resize',()=>placeInd());
+const mobileLayout=matchMedia('(max-width:760px)');
+const visibleViewport=window.visualViewport;
+let mobileLayoutFrame=0;
+function syncMobileViewport(){
+ mobileLayoutFrame=0;
+ if(!mobileLayout.matches)return;
+ const editing=document.activeElement?.matches('textarea,input:is([type=search],[type=text],[type=number],[type=email],[type=password],[type=tel],[type=url]),[contenteditable=true]');
+ const zooming=Boolean(visibleViewport&&Math.abs(visibleViewport.scale-1)>.04);
+ document.body.classList.toggle('typing',Boolean(editing));
+ document.body.classList.toggle('reading-zoom',zooming);
+ if(visibleViewport&&!editing&&!zooming){
+  const bottom=`${Math.round(visibleViewport.height+visibleViewport.offsetTop)}px`;
+  const style=document.documentElement.style;
+  if(style.getPropertyValue('--visible-bottom')!==bottom)style.setProperty('--visible-bottom',bottom);
+ }
+}
+function queueMobileViewport(){
+ if(!mobileLayoutFrame)mobileLayoutFrame=requestAnimationFrame(syncMobileViewport);
+}
+window.addEventListener('resize',()=>{queueMobileViewport();placeInd()});
+window.addEventListener('pageshow',queueMobileViewport);
+visibleViewport?.addEventListener('resize',queueMobileViewport);
+visibleViewport?.addEventListener('scroll',queueMobileViewport);
+document.addEventListener('focusin',queueMobileViewport);
+document.addEventListener('focusout',queueMobileViewport);
+syncMobileViewport();
 function nav(){
  $('#seg').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${V.tab===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('');
  $('#tabbar').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${V.tab===t[0]}" data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join('');
@@ -1376,7 +1473,7 @@ function openSubj(id){if(!D[id])return;V.prevY=window.scrollY;V.subjPushed=true;
 // Smooth page changes where the browser supports view transitions; instant otherwise.
 function vt(fn){if(document.startViewTransition&&!document.hidden&&!matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
 function render(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:rTrilha,explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
-function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);window.scrollTo({top:0,behavior:'instant'});render()})}
+function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);window.scrollTo({top:0,behavior:'instant'});render();queueMobileViewport()})}
 function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
@@ -2065,20 +2162,28 @@ function searchHTML(q){
 
 /* ---------- MATÉRIA (title page) ---------- */
 function rSubject(id){
- const s=D[id],p=progress(id),u=UNITS.find(u=>u.d===id),nx=unitNext(id),eps=u?u.nodes.filter(n=>n.k==='L'):[];
- app.innerHTML=`<button class="link" data-act="back">‹ Voltar</button>
- <section class="thero ph" style="${gv(id)}" data-ab="${esc(s.ab)}"><p class="eyebrow" style="color:rgba(255,255,255,.85)">${u?`Unidade ${u.idx+1} da trilha`:'Matéria'}</p><h1>${esc(s.nome)}</h1>
-  <div class="meta"><span>${s.q} de 80 questões</span><span>${pct(s.q,80)}% da prova</span><span>${p.total} questões no banco</span>${p.done?`<span>Seu acerto: ${pct(p.ok,p.done)}%</span>`:''}</div>
+ const s=D[id],p=progress(id),u=UNITS.find(u=>u.d===id),nx=unitNext(id),topics=u?.nodes.filter(n=>n.k==='L')||[];
+ const references=[
+  ['O essencial',s.essencial.map(e=>`<article><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p></article>`).join('')],
+  ['Macetes',s.macetes.map(m=>`<article><h3>${esc(m.t)}</h3><p>${esc(m.p)}</p></article>`).join('')],
+  ['Pegadinhas da FGV',s.pegadinhas.map(p=>`<article><p>${esc(p)}</p></article>`).join('')],
+  ['Prazos e números',s.numeros?.length?`<dl class="numl">${s.numeros.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>`:'']
+ ];
+ app.innerHTML=`<div class="subject-page">
+ <button class="link study-back" data-act="back">${I.chl} Voltar</button>
+ <header class="thero ph" style="${gv(id)}" data-ab="${esc(s.ab)}">
+  <p class="eyebrow">${u?`Unidade ${u.idx+1} da trilha`:'Matéria'}</p><h1>${esc(s.nome)}</h1>
+  <div class="meta"><span>${s.q} de 80 questões na prova</span><span>${p.total} no banco</span>${p.done?`<span>${pct(p.ok,p.done)}% de acerto</span>`:''}</div>
   <p class="lead">${esc(s.frase)}</p>
   <div class="acts">${nx?`<button class="btn white lg" data-node="${esc(nx.id)}">${I.play} ${S.done[nx.id]?'Refazer':'Continuar trilha'}</button>`:''}<button class="btn glass lg" data-train="${id}">Treinar questões</button><button class="btn glass lg" data-deck="${id}">Flashcards</button></div>
- </section>
- ${eps.length?`<section class="sec"><div class="sechead"><h2>Temas</h2><p class="small muted">Do mais ao menos provável no ${esc(C.meta.edicao)} · a barra é o seu acerto</p></div><div class="card pad" style="padding-block:6px;${gv(id)}">${eps.map((n,k)=>`<div class="ep"><span class="rk">${k+1}</span><div><div class="t">${esc(n.tp)}</div><div class="tiny muted">${n.n} ${plural(n.n,'questão','questões')}${n.kx?` · caiu em ${n.kx} de ${n.of} provas`:''}${S.done[n.id]?` · concluído com ${S.done[n.id].a}%`:''}</div></div><div class="bar" title="Seu acerto neste tema"><i style="width:${S.done[n.id]?S.done[n.id].a:0}%;background:${S.done[n.id]&&S.done[n.id].a>=50?'var(--greenF)':'var(--orange)'}"></i></div><div class="pct"><b>${n.chance?n.chance+'%':'—'}</b><span>chance</span></div><div class="act"><button class="btn sm ${S.done[n.id]?'':'pri'}" data-node="${esc(n.id)}">${S.done[n.id]?'Refazer':'Estudar'}</button></div></div>`).join('')}</div></section>`:''}
- <section class="sec"><div class="sechead"><h2>O essencial</h2></div><div class="grid2">${s.essencial.map(e=>`<div class="card pad ess"><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p></div>`).join('')}</div></section>
- <section class="sec grid2" style="align-items:start">
-  <div><div class="sechead"><h2>Macetes</h2></div><div style="display:grid;gap:12px">${s.macetes.map(m=>`<div class="mac"><b>${esc(m.t)}</b><span class="muted">${esc(m.p)}</span></div>`).join('')}</div></div>
-  <div><div class="sechead"><h2>Pegadinhas da FGV</h2></div><div class="card pad" style="padding-block:8px">${s.pegadinhas.map(p=>`<div class="warn">${I.warn}<span>${esc(p)}</span></div>`).join('')}</div></div>
- </section>
- ${s.numeros&&s.numeros.length?`<section class="sec"><div class="sechead"><h2>Números que caem</h2></div><div class="card pad"><dl class="numl">${s.numeros.map(n=>`<dt>${esc(n[0])}</dt><dd>${esc(n[1])}</dd>`).join('')}</dl></div></section>`:''}`;
+ </header>
+ <div class="subject-content">
+  ${topics.length?`<section class="study-panel"><h2>Temas</h2>${topics.map(n=>{
+    const done=S.done[n.id];
+    return `<div class="topic-row"><div><b>${esc(n.tp)}</b><small>${n.n} ${plural(n.n,'questão','questões')}${done?` · ${done.a}% de acerto`:''}</small></div>${n.chance?`<span class="topic-chance">${n.chance}% de chance</span>`:'<span></span>'}<button class="btn sm" data-node="${esc(n.id)}" aria-label="${done?'Refazer':'Estudar'} ${esc(n.tp)}">${done?'Refazer':'Estudar'}</button></div>`;
+   }).join('')}</section>`:''}
+  ${references.some(([,html])=>html)?`<section class="study-panel subject-reference"><h2>Material de apoio</h2>${references.filter(([,html])=>html).map(([label,html])=>studyDetails(label,html)).join('')}</section>`:''}
+ </div></div>`;
 }
 
 /* ---------- PRATICAR ---------- */
@@ -2129,7 +2234,7 @@ function rPraticar(){
    ${entry('revisar',I.redo,dk.length?`${dk.length} ${plural(dk.length,'item para revisar','itens para revisar')}`:'')}
    ${entry('questoes',I.scale,'Escolha uma matéria')}
    ${entry('discursivas',I.pen,'Respostas escritas')}
-   ${entry('flashcards',I.cards,'')}
+   ${entry('flashcards',I.cards,'Revisão de conceitos')}
    ${entry('simulados',I.clock,'Com cronômetro')}
   </ul>`;
  }else if(v==='discursivas'){
@@ -2151,7 +2256,7 @@ function rPraticar(){
    <div class="row" style="flex-wrap:wrap"><button class="btn pri" data-act="treino" ${avail?'':'disabled'}>Começar treino</button><span class="small muted">${avail} ${plural(avail,'disponível','disponíveis')}</span></div>
   </div>`;
  }else if(v==='revisar'){
-  body=`<section class="study-section"><h2>${dk.length?`${dk.length} ${plural(dk.length,'item para revisar','itens para revisar')}`:'Tudo revisado'}</h2>
+  body=`<section class="study-section study-panel"><h2>${dk.length?`${dk.length} ${plural(dk.length,'item para revisar','itens para revisar')}`:'Tudo revisado'}</h2>
    ${dk.length?'<button class="btn pri" data-act="review">Começar revisão</button>':nd!==null?`<p class="muted small">Próxima revisão em ${nd} ${plural(nd,'dia','dias')}.</p>`:'<p class="muted small">Questões que você errar voltam aqui no dia da revisão.</p>'}
    </section>${wrongN?`<section class="study-section"><ul class="study-list">${studyRow('data-act="wrongs"',symbol(I.redo),'Refazer erradas',`${wrongN} ${plural(wrongN,'questão','questões')}`)}</ul></section>`:''}`;
  }else if(v==='flashcards'){
@@ -2232,6 +2337,7 @@ function rProgresso(){
  const dow=k=>new Date(k*864e5).getUTCDay(),start=t-dow(t)-17*7;
  let heat='';for(let k=start;k<=t;k++){const x=S.xp[k]||0,l=!x?'':x>=50?'l3':x>=25?'l2':'l1';heat+=`<i class="${l} ${k===t?'t':''}" title="${dfmt(k)}"></i>`}
  const rows=C.study.map(s=>{const pr=progress(s.id),acc=(pr.ok+1)/(pr.done+2);return{s,pr,gain:s.q*(1-acc)}}).sort((a,b)=>b.gain-a.gain);
+ const next=rows.find(({pr})=>pr.done>=3&&pr.ok/pr.done<.5);
  const hist=S.hist.slice(-8).reverse();
  const settingsOpen=$('#progress-settings')?.open||V.resetAsk;
  app.innerHTML=`<section class="progress-overview"><header class="pghead"><div class="pg-t"><h1>Progresso</h1></div></header>
@@ -2240,6 +2346,7 @@ function rProgresso(){
   <div class="stat"><span class="small muted">Acerto geral</span><b>${pct(p.ok,p.done)}%</b></div>
   <div class="stat"><span class="small muted">Sequência</span><b>${st} ${plural(st,'dia','dias')}</b></div>
  </section>`:`<p class="progress-note">Seu desempenho aparece aqui depois da primeira questão.</p><button class="btn pri" data-tab="hoje" style="margin-top:16px">Ir para Hoje</button>`}
+ ${next?`<section class="study-panel progress-next"><div><p class="eyebrow">Reforçar agora</p><h2>${esc(next.s.nome)}</h2><p class="small muted">${pct(next.pr.ok,next.pr.done)}% em ${next.pr.done} questões respondidas</p></div><button class="btn pri" data-train="${esc(next.s.id)}">Treinar matéria</button></section>`: ''}
  <section class="study-section" aria-labelledby="forecast-title">
   <h2 id="forecast-title">Previsão de nota</h2>
   ${has?`<div class="card pad score"><div><div class="big">${pj.lo}–${pj.hi}<small> / 80</small></div><p class="progress-note">Estimativa com ${pj.n} respostas · confiança ${esc(pj.conf)}.</p></div><div><div class="gauge" aria-hidden="true"><i class="band" style="left:${pj.lo/80*100}%;width:${(pj.hi-pj.lo)/80*100}%"></i><span class="line"></span></div><div class="gscale" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div><p class="small muted" style="margin-top:12px">Referência: 40 acertos.</p></div></div>`:`<p class="progress-note">${pj.n} de 20 questões respondidas para gerar uma estimativa.</p>`}
@@ -2310,7 +2417,7 @@ function drawFocus(fresh){
  if(!z){F.hidden=true;document.body.classList.remove('lock');clearInterval(tick);return}
  const wasHidden=F.hidden;F.hidden=false;document.body.classList.add('lock');
  const N=z.steps.length;
- $('#fhead').innerHTML=`<button class="x" data-act="fclose" aria-label="Fechar sessão">${I.x}</button><div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressNow()}"><i style="width:${progressNow()}%"></i></div><div class="meta" id="fmeta">${fmeta()}</div>`;
+ $('#fhead').innerHTML=`<button class="x" data-act="fclose" aria-label="Fechar sessão">${I.x}</button>${z.res?'':`<div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressNow()}"><i style="width:${progressNow()}%"></i></div><div class="meta" id="fmeta">${fmeta()}</div>`}`;
  const body=$('#fbody'),top=body.scrollTop;
  body.innerHTML=`<div class="fin" ${fresh?'':'style="animation:none"'}>${z.res?provaResult():z.i>=N?endScreen():stepHTML(z.steps[z.i])}</div>`;
  body.scrollTop=fresh?0:top;
@@ -2416,7 +2523,7 @@ function endScreen(){
  return `<div class="done ${tier}"><div class="burst" aria-hidden="true">${conf}<div class="ring score" style="--sz:120px;--th:9px;--p:${acc||0};--c:${col}"><div><b>${acc===null?'—':acc+'%'}</b><span>acerto</span></div></div></div><h1 style="margin-top:24px">${title}</h1>${msg?`<p class="muted" style="margin-top:8px;max-width:44ch;margin-inline:auto">${msg}</p>`:''}
  <div class="dstats"><div class="dstat"><span>${z.n?'Questões certas':'Cartões lembrados'}</span><b class="num">${qn}</b></div><div class="dstat"><span>Tempo</span><b class="num">${Math.max(1,Math.round((Date.now()-z.t0)/6e4))} min</b></div><div class="dstat"><span>Sequência</span><b>${st} ${plural(st,'dia','dias')}</b></div></div>
  <div class="card pad" style="margin-top:12px;text-align:left"><div class="row" style="justify-content:space-between"><b>${z.goalHit?'Meta de hoje feita':'Meta de hoje'}</b><span class="small muted num">${eh} de ${gm} ${plural(gm,'etapa','etapas')}</span></div><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,pct(eh,gm))}%;background:var(--blue)"></i></div></div>
- ${z.wr.length?`<div class="card pad" style="margin-top:12px;text-align:left"><b>Para rever</b>${z.wr.map(id=>{const x=QI(id);return `<details><summary>${esc(short(x.d))} · ${esc(x.ex)}, questão ${qnum(x)}</summary><p class="small" style="margin-top:8px">Certa: <b>${L4[x.c]})</b> ${esc(x.a[x.c])}</p>${x.why?`<p class="small muted" style="margin-top:6px">${esc(x.why)}</p>`:''}</details>`}).join('')}</div>`:''}
+ ${z.wr.length?`<section class="study-panel review-detail" style="margin-top:12px;text-align:left"><h2>Para rever</h2>${z.wr.map(id=>reviewQuestion(QI(id))).join('')}</section>`:''}
  </div>`;
 }
 function submitProva(){
@@ -2428,12 +2535,23 @@ function submitProva(){
  if(z.node)S.done[z.node.id]={a:pct(ok,N),d:today()};
  save();nav();z.res={ok,N,by,wrong,blank,kept};z.subAsk=false;drawFocus(true);
 }
+function reviewQuestion(x,selected){
+ const label=`${short(x.d)} · questão ${qnum(x)}`;
+ return studyDetails(label,`<p>${esc(x.t)}</p><p><b>Resposta certa</b> · ${L4[x.c]}) ${esc(x.a[x.c])}</p>${selected===undefined?'':`<p class="muted">Você marcou ${L4[selected]}.</p>`}${x.why?`<p class="muted">${esc(x.why)}</p>`:''}`);
+}
 function provaResult(){
- const z=V.ses,r=z.res,P=pct(r.ok,r.N),pass=P>=50,col=pass?'var(--greenF)':'var(--red)',mins=Math.round((Date.now()-z.t0)/6e4);
+ const z=V.ses,r=z.res,P=pct(r.ok,r.N),cut=Math.ceil(r.N/2),pass=r.ok>=cut,mins=Math.max(1,Math.round((Date.now()-z.t0)/6e4));
  const order=C.study.map(s=>s.id);
- return `<div class="card pad res" style="padding:clamp(22px,4vw,36px)"><div class="ring" style="--p:${P};--c:${col}"><div><div><b>${r.ok}/${r.N}</b><div class="small muted">${P}%</div></div></div></div><div style="flex:1;min-width:220px"><p class="eyebrow">${esc(z.title)}</p><h1 style="font-size:clamp(28px,4vw,40px);margin-top:6px">${pass?'Aprovado nesta simulação.':'Ainda abaixo da linha.'}</h1><p class="muted" style="margin-top:10px">${pass?`Você fez ${r.ok} de ${r.N}. Na prova real, 40 acertos de 80 aprovam.`:`A aprovação exige metade: ${Math.ceil(r.N/2)} de ${r.N}. As que você errou já estão na sua revisão.`} Tempo: ${mins} min.${r.blank?` ${r.blank} ${plural(r.blank,'ficou','ficaram')} em branco${r.kept?'':', e por isso este simulado não entra no seu histórico'}.`:''}</p></div></div>
- <div class="grid2" style="margin-top:16px;align-items:start"><div class="card pad"><h3 style="margin-bottom:8px">Por matéria</h3>${Object.entries(r.by).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([d,v])=>`<div class="drow">${ic(d,'s')}<span>${esc(short(d))}</span><div class="bar"><i style="width:${pct(v.ok,v.t)}%;background:${pct(v.ok,v.t)>=50?'var(--greenF)':'var(--red)'}"></i></div><span class="small num" style="text-align:right">${v.ok}/${v.t}</span></div>`).join('')}</div>
- <div class="card pad"><h3>Revise os erros</h3>${r.wrong.length?r.wrong.slice(0,80).map(({x,p})=>`<details><summary>${esc(short(x.d))} · questão ${qnum(x)}${p===undefined?' · em branco':''}</summary><p class="small" style="margin-top:8px">${esc(x.t.slice(0,240))}${x.t.length>240?'…':''}</p><p class="small" style="margin-top:8px">Certa: <b>${L4[x.c]})</b> ${esc(x.a[x.c])}${p!==undefined?`<br><span class="muted">Você marcou ${L4[p]}.</span>`:''}</p>${x.why?`<p class="small muted" style="margin-top:6px">${esc(x.why)}</p>`:''}</details>`).join(''):'<p class="muted" style="margin-top:8px">Nenhum erro.</p>'}</div></div>`;
+ return `<div class="exam-result">
+ <header class="exam-hero"><div><p class="eyebrow">${esc(z.title)}</p><h1>${pass?'Meta de acertos atingida':'Resultado da prova'}</h1>
+  <p class="small">Meta de ${cut} acertos · ${mins} min</p>
+  ${r.blank?`<p class="small">${r.blank} em branco${r.kept?'':' · tentativa fora do histórico'}</p>`:''}</div>
+  <div class="ring" style="--p:${P};--c:${pass?'#8fdfba':'#e9c68e'}"><div><div><b>${r.ok}/${r.N}</b><p class="tiny">${P}%</p></div></div></div>
+ </header>
+ <div class="exam-breakdown">
+  <section class="study-panel"><h2>Revisão da prova</h2>${r.wrong.length?r.wrong.map(({x,p})=>reviewQuestion(x,p)).join(''):`<p class="muted">${r.blank===r.N?'Todas as questões ficaram em branco.':'Você acertou todas as questões que respondeu.'}</p>`}</section>
+  <section class="study-panel"><h2>Por matéria</h2>${Object.entries(r.by).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([d,v])=>`<div class="drow">${ic(d,'s')}<span>${esc(short(d))}</span><span class="small num">${v.ok}/${v.t}</span><div class="bar" aria-hidden="true"><i style="width:${pct(v.ok,v.t)}%;background:${v.ok/v.t>=.5?'var(--greenF)':'var(--blueBtn)'}"></i></div></div>`).join('')}</section>
+ </div></div>`;
 }
 function gridSheet(){const z=V.ses;sheet(`<h2>Questões</h2><p class="small muted" style="margin-top:4px">${Object.keys(z.pk).length} de ${z.steps.length} respondidas · toque para ir até uma delas</p><div class="qgrid" style="margin-top:18px">${z.steps.map((s,i)=>`<button class="${z.pk[i]!==undefined?'a':''} ${i===z.i?'c':''}" data-jump="${i}" aria-label="Questão ${i+1}">${i+1}</button>`).join('')}</div>`)}
 async function aiExplain(){
