@@ -1012,6 +1012,85 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  .trail3 .pghead{row-gap:var(--sp-3)}
  .trail3 .mthost .mtscene,.trail3 .mtload{height:min(690px,74svh)}
 }
+
+/* Painel de estudo e navegação contextual */
+:root{--atlas-paper:#142039;--atlas-ink:#f0eee9;--atlas-muted:#cad1df;--atlas-gold:#e9c68e}
+.study-today.atlas-today{max-width:1072px}
+.atlas-header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,32px)}
+.atlas-header h1{font-size:clamp(30px,5vw,48px);font-weight:730;letter-spacing:-.04em}
+.atlas-header p{font-size:var(--fs-sm);color:var(--ink2)}
+.atlas-hero{display:grid;grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);background:var(--atlas-paper);color:var(--atlas-ink);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 20px 42px -28px #030a1d8c;isolation:isolate}
+.atlas-session{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(24px,5.2vw,62px);min-height:350px}
+.atlas-subject{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-3);font-size:var(--fs-sm);font-weight:650;color:var(--atlas-gold);line-height:1.25}
+.atlas-subject svg{width:21px;height:21px;flex:none}
+.atlas-session h2{font-size:clamp(30px,4.5vw,56px);font-weight:730;line-height:1.05;letter-spacing:-.04em;max-width:18ch;text-wrap:balance;overflow-wrap:anywhere}
+.atlas-duration{display:flex;align-items:center;gap:7px;color:var(--atlas-muted);font-size:var(--fs-sm);margin-top:var(--sp-3)}
+.atlas-duration svg{width:17px;height:17px}
+.atlas-hero .hj-go{margin-top:var(--sp-6);width:auto;background:#f4dfb9;color:#202235;padding-inline:var(--sp-5)}
+.atlas-hero .hj-go:hover{background:#fff0d3}
+.atlas-hero :focus-visible{outline:2px solid var(--atlas-gold);outline-offset:3px}
+.atlas-map{display:flex;position:relative;flex-direction:column;justify-content:flex-end;padding:clamp(16px,3vw,30px);min-height:230px;isolation:isolate;color:white;background:#121b2d;text-align:left}
+.atlas-map img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 57%}
+.atlas-map::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 48%,rgba(10,17,31,.9) 89%)}
+.atlas-map:hover img{filter:brightness(1.12)}
+.atlas-map strong{font-size:clamp(19px,2.5vw,26px);line-height:1.18;font-weight:680}
+.atlas-map .atlas-map-meta{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);margin-top:4px;color:#e5eaf3;font-size:var(--fs-sm)}
+.atlas-map-meta svg{width:19px;height:19px}
+.atlas-plan{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap;margin-top:var(--sp-6)}
+.atlas-plan h2{font-size:19px}
+.atlas-plan p{color:var(--ink2);font-size:var(--fs-sm);margin-top:3px}
+.atlas-plan+.study-details{margin-top:var(--sp-4)}
+.atlas-today .hj-q{background:none}
+.atlas-today .hj-q li{border-top-color:var(--line)}
+.atlas-today .hj-q b{color:var(--ink)}
+.atlas-today .hj-q small,.atlas-today .hj-q .qt{color:var(--ink2)}
+.atlas-today .hj-q .qi{background:var(--bbg);color:var(--blue)}
+
+.study-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);list-style:none;padding:0;margin:0}
+.study-tile{position:relative;display:grid;align-content:space-between;justify-items:start;gap:var(--sp-4);width:100%;min-height:118px;height:100%;padding:clamp(12px,2.8vw,20px);text-align:left;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink);transition:background .18s,border-color .18s}
+.study-tile:hover{background:var(--card2);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.study-tile[aria-expanded=true]{border-color:var(--blue);background:var(--bbg)}
+.study-tile:focus-visible{outline-offset:2px}
+.study-tile .tile-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--bbg);color:var(--blue)}
+.study-tile svg{width:21px;height:21px}
+.study-tile>.tile-arrow{position:absolute;top:clamp(12px,2.8vw,20px);right:clamp(12px,2.8vw,20px);color:var(--ink2);line-height:0}
+.tile-arrow svg{width:17px;height:17px}
+.study-tile strong{display:block;font-size:clamp(15px,2vw,18px);font-weight:680;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.study-tile small{display:block;color:var(--ink2);font-size:var(--fs-xs);margin-top:4px;line-height:1.3}
+.practice-hub{max-width:860px}
+.practice-hub .study-tiles>li:first-child{grid-column:1/-1}
+.practice-hub .study-tiles>li:first-child .study-tile{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;min-height:88px;background:var(--card2);padding-right:43px}
+.practice-hub .study-tiles>li:first-child .tile-arrow{top:50%;transform:translateY(-50%)}
+.quick-area{max-width:860px}
+.quick-area .study-details:first-of-type{margin-top:var(--sp-5)}
+.quick-result{margin-top:var(--sp-5);scroll-margin-block-start:120px}
+.quick-result:focus-visible{outline:2px solid var(--blue);outline-offset:5px}
+.quick-result .lane{margin-top:0}
+
+.trail3 .climb{max-width:650px;margin:var(--sp-7) auto}
+.trail3 .climb .unit{margin-top:var(--sp-6)}
+.trail3 .climb .unit::before{display:none}
+.trail3 .climb .ubanner{margin:var(--sp-5) 0 0}
+.trail3 .climb .nodes{padding-top:var(--sp-3)}
+.trail3 .climb .summit{padding-bottom:var(--sp-3)}
+.trail3 .climb .node{scroll-margin-block:40px}
+.trail3 .climb .ubtns button{min-height:40px}
+@media(max-width:760px){
+ html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
+ .top{position:sticky;top:0;padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px;background:var(--bg);pointer-events:auto;z-index:26}
+ .topin{min-height:52px;view-transition-name:none}
+ #app{padding-top:16px}
+ .atlas-hero{grid-template-columns:minmax(0,1fr);border-radius:var(--r-md)}
+ .atlas-session{min-height:0;padding:22px}
+ .atlas-hero .hj-go{width:100%;margin-top:var(--sp-5)}
+ .atlas-map{min-height:164px;padding:var(--sp-4);border-top:1px solid #ffffff18}
+ .atlas-map img{object-position:center 52%}
+ .atlas-plan{margin-top:var(--sp-5)}
+ .study-tiles{gap:10px}
+ .study-tile{min-height:108px;gap:12px}
+ .trail3 .climb .ubanner{padding:16px}
+ .trail3 .climb .ubtns{gap:7px}
+}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1260,9 +1339,9 @@ function nav(){
 // Open a subject page as its own address, remembering where you were so Back returns to the same spot.
 function openSubj(id){if(!D[id])return;V.prevY=window.scrollY;V.subjPushed=true;location.hash='m-'+id}
 // Smooth page changes where the browser supports view transitions; instant otherwise.
-function vt(fn){if(document.startViewTransition&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
+function vt(fn){if(document.startViewTransition&&!document.hidden&&!matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
 function render(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:rTrilha,explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
-function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();window.scrollTo({top:0})});if(tab==='trilha')setTimeout(()=>{const c=document.querySelector('.node.cur')||document.querySelector('.summit');if(c)c.scrollIntoView({block:'center'})},40)}
+function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);window.scrollTo({top:0,behavior:'instant'});render()})}
 function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
@@ -1286,40 +1365,24 @@ function dayQueue(){
 // Paisagens da montanha por unidade, na ordem do PATH (as mesmas seis da trilha 3D): base, floresta, vale, paredões, planalto, gelo.
 const landOf=i=>i<1?0:i<4?1:i<7?2:i<11?3:i<14?4:5;
 const HJ_LAND=[['Base','#4f7bff'],['Floresta','#3aa866'],['Vale','#3cb1a6'],['Paredões','#e8832e'],['Planalto','#cdbb98'],['Cume de gelo','#eaf1ff']];
-// Relevo da subida, só da tela Hoje: cinco alturas (0 a 1) por paisagem; cada trecho termina na altura em que o próximo começa.
-const HJ_RIDGE=[[.04,.08,.07,.1,.12],[.12,.2,.17,.27,.32],[.32,.28,.22,.31,.4],[.4,.52,.6,.7,.76],[.76,.78,.77,.79,.8],[.8,.88,.85,.95,1]];
-// Perfil 2D da montanha: a largura de cada paisagem é proporcional às suas etapas; colorido até onde o aluno chegou (frac, de 0 a 1), esmaecido adiante.
-function hojeProfile(frac,L){
- const N=PATH.length||1,XR=950,Y=v=>(96-v*88).toFixed(1),cnt=HJ_LAND.map(()=>0),pts=[],bands=[];
- UNITS.forEach(u=>{cnt[landOf(u.idx)]+=u.nodes.length});
- let x=0;
- HJ_LAND.forEach((l,i)=>{const w=cnt[i]/N*XR,p=HJ_RIDGE[i].map((v,k)=>[x+w*k/4,v]);if(i===5)p.push([1000,.82]);
-  bands.push(`<path fill="${l[1]}" d="M${x.toFixed(1)} 100${p.map(a=>`L${a[0].toFixed(1)} ${Y(a[1])}`).join('')}L${p[p.length-1][0].toFixed(1)} 100Z"/>`);pts.push(...p);x+=w});
- const f=Math.min(1,Math.max(0,frac)),mx=f*XR,line=pts.map((a,i)=>`${i?'L':'M'}${a[0].toFixed(1)} ${Y(a[1])}`).join('');
- let mv=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];mv=b[1];if(b[0]>a[0]&&mx<=b[0]){mv=a[1]+(b[1]-a[1])*(mx-a[0])/(b[0]-a[0]);break}}
- const all=bands.join('');
- return `<span class="hj-prof"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false" aria-hidden="true"><defs><clipPath id="hjwalk"><rect width="${(f>=1?1000:mx).toFixed(1)}" height="100"/></clipPath><linearGradient id="hjsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><g opacity=".3">${all}</g><path class="hj-rg" opacity=".5" d="${line}"/><g clip-path="url(#hjwalk)">${all}<path fill="url(#hjsh)" d="M0 100${line.replace('M','L')}L1000 100Z"/><path class="hj-rg" d="${line}"/></g></svg><span class="hj-flag">${I.flag}</span><span class="hj-pin" style="left:${(mx/10).toFixed(2)}%;bottom:${(4+mv*88).toFixed(1)}%;--hl:${HJ_LAND[L][1]}"></span></span>`;
-}
-// Hoje responde a uma pergunta: onde parei, o que vale estudar agora e como retomo em um toque. Uma ação principal (cartão na cor da matéria, nunca com foto),
-// o perfil da montanha com a posição do aluno, e abaixo só o que ajuda a decidir o próximo passo. Cada bloco aparece quando já tem dado real.
 function rHoje(){
- const started=Object.keys(S.done).length>0;
- const {left,q}=dayQueue(),first=q[0],more=q.slice(1),cu=curNode(),N=PATH.length,done=PATH.filter(n=>S.done[n.id]).length;
- const L=cu?landOf(UNITS[cu.unit].idx):5,land=HJ_LAND[L],frac=cu?PATH.indexOf(cu)/N:1;
+ const {left,q}=dayQueue(),first=q[0],more=q.slice(1),cur=curNode(),N=PATH.length;
+ const done=PATH.filter(n=>S.done[n.id]).length,daily=stopsToday(),goal=goalToday();
+ const land=HJ_LAND[cur?landOf(UNITS[cur.unit].idx):5][0];
  const dia=new Date(C.meta.prova+'T12:00:00-03:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
- const plan=more.length?'<ol class="hj-q">'+more.map(x=>`<li><span class="qi">${x.k==='rev'?I.redo:I.lotus}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="qt">${x.min} min</span></li>`).join('')+'</ol>':'';
- const daily=stopsToday();
- app.innerHTML=`<section class="study-today" aria-label="Hoje">
-  <header class="pghead"><div class="pg-t"><h1>${hello()}${NAME?', '+esc(NAME):''}</h1><p>Prova em ${dia}</p></div></header>
-  <section class="hj-hero" aria-labelledby="hj-t">
-   <p class="hj-where"><small>${first?.k==='rev'?'Revisão de hoje':first?.n?esc(D[first.n.d]?.nome||'Simulado'):'Trilha concluída'}</small></p>
+ const subject=first?.k==='rev'?'Revisão de hoje':first?.n?D[first.n.d]?.nome||'Simulado':'Trilha concluída';
+ const cta=!first?'Fazer simulado':first.k==='rev'?'Revisar agora':!done?'Começar a estudar':left?'Continuar estudando':'Fazer mais uma etapa';
+ app.innerHTML=`<section class="study-today atlas-today" aria-label="Hoje">
+  <header class="atlas-header"><h1>${hello()}${NAME?', '+esc(NAME):''}</h1><p>Prova em ${dia}</p></header>
+  <section class="atlas-hero" aria-labelledby="hj-t">
+   <div class="atlas-session"><p class="atlas-subject">${first?.k==='rev'?I.redo:I.lotus} ${esc(subject)}</p>
    <h2 id="hj-t">${esc(first?.t||'Você chegou ao topo')}</h2>
-   <p class="hj-meta">${first?`<span class="hj-time">${I.clock} Cerca de ${first.min} min</span>`:''}</p>
-   <button class="btn white lg hj-go" data-act="${first?'session':'sim80'}">${I.play} ${!first?'Fazer simulado':!started?'Começar a estudar':first.k==='rev'?'Revisar agora':left?'Continuar estudando':'Fazer mais uma etapa'}</button>
-   <button class="hj-map" data-tab="trilha">${hojeProfile(frac,L)}<span class="hj-cap"><span><i class="hj-dot" style="background:${land[1]}"></i>${started?land[0]:'Base da montanha'}</span><span>${done} de ${N} etapas ${I.chr}</span></span></button>
+   ${first?`<p class="atlas-duration">${I.clock} Cerca de ${first.min} min</p>`:''}
+   <button class="btn lg hj-go" data-act="${first?'session':'sim80'}">${I.play} ${cta}</button></div>
+   <button class="atlas-map" data-tab="trilha"><img src="img/relevo-magna.webp" width="960" height="760" alt=""><strong>${done?land:'Base da montanha'}</strong><span class="atlas-map-meta"><span>${done} de ${N} etapas</span><span>Ver trilha ${I.chr}</span></span></button>
   </section>
-  <details class="study-details"><summary>Ver plano de hoje ${I.chr}</summary><div class="study-detail-body"><p class="study-time">${left?`${daily} de ${goalToday()} etapas de hoje`:'Meta de hoje concluída'}</p>${first?`<p class="study-time">A seguir: ${esc(first.t)}</p>`:''}${plan}</div></details>
-  <button class="link study-back" data-act="guide">Como funciona</button>
+  <div class="atlas-plan"><div><h2>${left?'Seu ritmo hoje':'Meta de hoje concluída'}</h2><p>${daily} de ${goal} ${plural(goal,'etapa','etapas')}</p></div><button class="link study-back" data-act="guide">Como funciona</button></div>
+  ${more.length?studyDetails('Ver plano de hoje',`<ol class="hj-q">${more.map(x=>`<li><span class="qi">${x.k==='rev'?I.redo:I.lotus}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="qt">${x.min} min</span></li>`).join('')}</ol>`):''}
  </section>`;
 }
 // A luz de fundo toma a cor da paisagem da montanha em que o aluno está (a mesma paleta do perfil do Hoje).
@@ -1807,35 +1870,51 @@ function mountainReady(){return MTload||(MTload=loadJS('https://cdnjs.cloudflare
 // Read bottom to top: base, then Unit 1 (Ética) climbing to the final simulado and the summit.
 let trailRO=null,trailIO=null,trailReach=null,trailFresh=null;
 function trailOff(){if(trailRO){trailRO.disconnect();trailRO=null}if(trailIO){trailIO.disconnect();trailIO=null}}
-function rTrilha(){
+function rTrilha(anchor=true){
+ trailOff();
  const cena=S.tv!=='lista';
  const done=PATH.filter(n=>S.done[n.id]).length,cur=curNode(),P=pct(done,PATH.length),N=PATH.length;
  const gi=new Map(PATH.map((n,i)=>[n.id,i])),reachNow=cur?PATH.indexOf(cur)+1:N+1;
+ if(!cena&&anchor&&cur&&V.open)V.open[UNITS[cur.unit].d]=true;
  // stops finished since the trail was last shown: the camera climbs that stretch when the mountain appears
  trailFresh=trailReach!==null&&reachNow>trailReach?[trailReach,reachNow]:null;trailReach=reachNow;const fresh=trailFresh;
  app.innerHTML=`<div class="trail3">
   <header class="pghead"><div class="pg-t"><h1>Trilha</h1></div><div class="pg-act"><div class="tvseg" role="radiogroup" aria-label="Como ver a trilha"><button role="radio" aria-checked="${cena}" data-act="tv" data-v="cena">${I.lotus}Com cenário</button><button role="radio" aria-checked="${!cena}" data-act="tv" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Sem cenário</button></div></div></header>
-  <div class="trail-progress"><strong>${done} de ${N} etapas</strong><div class="bar" aria-hidden="true"><i style="width:${P}%"></i></div>${cur&&!cena?`<button class="btn pri" data-node="${esc(cur.id)}">${I.play} ${done?'Continuar trilha':'Começar pela base'}</button>`:''}</div>
-  ${cena?`<div class="mthost" id="mthost"><div class="mtload"><span></span>Montando a montanha…</div></div>`:`<section class="units">${UNITS.map(u=>unitHTML(u,cur,gi)).join('')}</section>`}
+  <div class="trail-progress"><strong>${done} de ${N} etapas</strong><div class="bar" aria-hidden="true"><i style="width:${P}%"></i></div>${!cena?`<button class="link" data-act="tocur">${cur?'Ir à etapa atual':'Ver o cume'}</button>`:''}</div>
+  ${cena?`<div class="mthost" id="mthost"><div class="mtload"><span></span>Montando a montanha…</div></div>`:`<section class="units climb" aria-label="Trilha da base ao cume"><svg class="rope" aria-hidden="true"></svg>
+    ${summitHTML(!cur,N)}
+    ${[...UNITS].reverse().map(u=>unitHTML(u,cur,gi)).join('')}
+    <div class="base" style="--g1:var(--blueBtn)"><span class="pin" data-i="0" data-u="S" aria-hidden="true"></span><b>Base da montanha</b></div>
+   </section>`}
  </div>`;
- if(!cena)return;
+ if(!cena){
+  const list=$('.climb');
+  if(typeof ResizeObserver==='function'){trailRO=new ResizeObserver(drawTrail);trailRO.observe(list);}
+  requestAnimationFrame(()=>{if(!list.isConnected)return;drawTrail();if(anchor)scrollTrail('instant')});
+  return;
+ }
  mountainReady().then(mt=>{const host=$('#mthost');if(!host||V.tab!=='trilha'||V.subj)return;
   if(!mt||!mt.ok){host.innerHTML='<p class="card pad small muted">Não foi possível abrir a montanha em 3D neste navegador. Escolha <b>Sem cenário</b> acima para seguir a trilha em lista.</p>';host.style.minHeight='0';return}
   host.replaceChildren(mt.el);mt.refresh();mt.show(reachNow-1,fresh?fresh[0]-1:null)});
 }
-function summitHTML(won,dia,dl,N){
- return `<div class="summit${won?' won':''}"><p class="eyebrow">Topo da trilha</p><h2>${won?'Você chegou ao topo':'Aprovação no '+esc(C.meta.edicao)}</h2><p class="small muted" style="margin-top:4px">Prova em ${dia} · ${dl>1?`faltam ${dl} dias`:dl===1?'falta 1 dia':'é hoje'}</p>
+function summitHTML(won,N){
+ return `<div class="summit${won?' won':''}"><p class="eyebrow">Topo da trilha</p><h2>${won?'Você chegou ao topo':'Aprovação no '+esc(C.meta.edicao)}</h2>
  <svg class="peak" viewBox="0 0 320 132" aria-hidden="true"><defs><linearGradient id="pkg" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="pkm"><rect width="320" height="132" fill="url(#pkg)"/></mask></defs>
  <g mask="url(#pkm)"><path class="f" d="M0 132V100l30-12 28 8 38-30 26 14 20-10 22 12 30-24 30 20 26-12 34 18 36-8V132z"/><path class="m" d="M40 132l74-64 16 11 30-55 30 46 16-10 80 72z"/><path class="s" d="M160 24l12 22-6-3-6 8-6-7-6 4z"/></g>
  <path class="tr" d="M160 130l-20-16 38-14-30-14 24-14-16-14 5-14"/><path class="pole" d="M160 24V5"/><path class="fl" d="M161 5h15l-4 5 4 5h-15z"/></svg><i class="pt" data-i="${N+1}" data-u="S"></i></div>`;
 }
 function unitHTML(u,cur,gi){
- // Cada unidade se lê de cima para baixo: o cabeçalho com o progresso e, logo abaixo, as etapas na ordem em que acontecem.
+ // A trilha sobe visualmente da base ao cume, inclusive dentro de cada matéria.
  // As que estão longe de onde você está ficam só com o cabeçalho (e abrem com um toque), para a lista não ficar enorme.
  const s=D[u.d],dn=u.nodes.filter(n=>S.done[n.id]).length,all=dn===u.nodes.length,cu=cur?cur.unit:UNITS.length-1;
  const auto=(all&&u.idx<cu-1)||u.idx>cu+2,open=V.open&&u.d in V.open?V.open[u.d]:!auto;
  return `<section class="unit ${open?'':'closed'}" style="${gv(u.d)}" data-unit="${u.d}">
- <div class="ubanner ph"><div><p class="eyebrow">Unidade ${u.idx+1} · ${s.q} ${plural(s.q,'questão','questões')} na prova</p><h2>${esc(s.nome)}</h2><p>${all?'Unidade concluída':`${dn} de ${u.nodes.length} etapas concluídas`}</p><span class="ubar" aria-hidden="true"><i style="width:${pct(dn,u.nodes.length)}%"></i></span></div><div class="ubtns"><button class="btn glass sm" data-act="unit" data-u="${u.d}" aria-expanded="${open}">${open?'Recolher':`Ver ${u.nodes.length} etapas`}</button><button class="btn glass sm" data-subj="${u.d}">Resumo</button></div></div>${open?`<div class="nodes">${u.nodes.map(n=>nodeHTML(n,gi.get(n.id),cur)).join('')}</div>`:''}</section>`;
+ ${open?`<div class="nodes">${[...u.nodes].reverse().map(n=>nodeHTML(n,gi.get(n.id),cur)).join('')}</div>`: ''}
+ <div class="ubanner ph"><div><p class="eyebrow">Unidade ${u.idx+1} · ${s.q} ${plural(s.q,'questão','questões')} na prova</p><h2>${esc(s.nome)}</h2><p>${all?'Unidade concluída':`${dn} de ${u.nodes.length} etapas concluídas`}</p><span class="ubar" aria-hidden="true"><i style="width:${pct(dn,u.nodes.length)}%"></i></span></div><div class="ubtns"><button class="btn glass sm" data-act="unit" data-u="${u.d}" aria-expanded="${open}">${open?'Recolher':`Ver ${u.nodes.length} etapas`}</button><button class="btn glass sm" data-subj="${u.d}">Resumo</button></div></div></section>`;
+}
+function scrollTrail(behavior){
+ const node=$('.node.cur')||$('.climb .summit')||$('#mthost');
+ if(node)node.scrollIntoView({block:node.id==='mthost'?'start':'center',behavior});
 }
 function nodeHTML(n,g,cur){
  const done=S.done[n.id],isCur=cur&&cur.id===n.id,k=n.id==='S:final'?0:Math.sin(g*.85),side=k>.05?'ll':'lr',fresh=trailFresh&&g+1>=trailFresh[0]&&g+1<trailFresh[1];
@@ -1848,7 +1927,7 @@ function drawTrail(){
  const cl=$('.climb'),svg=cl&&cl.querySelector('.rope');if(!svg)return;
  const b=cl.getBoundingClientRect();if(!b.width)return;
  const pts=[...cl.querySelectorAll('[data-i]')].map(e=>{const r=e.getBoundingClientRect();return{i:+e.dataset.i,u:e.dataset.u,x:r.left+r.width/2-b.left,y:r.top+r.height/2-b.top}}).sort((p,q)=>p.i-q.i);
- const cur=curNode(),reach=cur?PATH.indexOf(cur)+1:pts.length-1,f=v=>v.toFixed(1);
+ const cur=curNode(),reach=cur?PATH.indexOf(cur)+1:PATH.length+1,f=v=>v.toFixed(1);
  const col=u=>u==='S'||!D[u]?'#ff9f0a':D[u].g[0];
  let out='',grp=null;
  const flush=()=>{if(grp)out+=grp.w?`<path class="walked${grp.fr?' draw':''}" stroke="${col(grp.u)}" d="${grp.d}"/>`:`<path class="ahead" d="${grp.d}"/>`};
@@ -1859,7 +1938,7 @@ function drawTrail(){
  }
  flush();
  svg.setAttribute('viewBox',`0 0 ${Math.round(b.width)} ${Math.round(b.height)}`);svg.innerHTML=out;
- if(trailFresh){svg.querySelectorAll('.draw').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) .2s';p.style.strokeDashoffset=0});trailFresh=null}
+ if(trailFresh){svg.querySelectorAll('.draw').forEach(p=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) .2s';p.style.strokeDashoffset=0});trailFresh=null}
 }
 
 /* ---------- EXPLORAR ---------- */
@@ -1884,17 +1963,22 @@ function fillExplorar(){
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
  const wc=(r,extra)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance">${r.chance}%</span><span><span class="t">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
  const nm=k=>NOTES.filter(n=>n.kind===k).length;
+ const quick=V.quick||'';
+ const sections={
+  temas:{title:'Mais temas da prova',icon:I.scale,note:'Do 11º ao 30º tema',content:()=>lane('Também caem muito','Do 11º ao 30º tema mais provável',top.slice(10,30).map(r=>`<button class="wcard ph" style="${gv(r.d)}" data-node="${esc(lessonOf(r.d,r.tp))}">${wc(r,' style="display:block;margin-top:4px"')}</button>`).join(''),'lane-tp')},
+  mac:{title:'Macetes',icon:I.bulb,note:'Atalhos de memória',content:()=>lane('Macetes','Atalhos de memória que a banca adora, das matérias que mais podem te dar pontos',railNotes('mac').slice(0,12).map(noteCard).join(''),'lane-mac',{k:'mac',n:nm('mac')})},
+  peg:{title:'Pegadinhas da FGV',icon:I.warn,note:'Pontos de atenção',content:()=>lane('Pegadinhas da FGV','Onde a maioria erra',railNotes('peg').slice(0,12).map(noteCard).join(''),'lane-peg',{k:'peg',n:nm('peg')})},
+  num:{title:'Prazos e quóruns',icon:I.clock,note:'Números da prova',content:()=>lane('Números que caem','Prazos, quóruns e percentuais',railNotes('num').slice(0,12).map(noteCard).join(''),'lane-num',{k:'num',n:nm('num')})},
+ };
  box.innerHTML=`
  ${lane('Matérias','Na ordem da prova',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
  ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" data-node="${esc(lessonOf(r.d,r.tp))}" aria-label="${k+1}º: ${esc(r.tp)}"><span class="n" aria-hidden="true">${k+1}</span><span class="wcard ph" style="${gv(r.d)}">${wc(r)}</span></button>`).join(''),'lane-top')}
  ${lane('Provas anteriores','Faça a prova inteira com cronômetro, como no dia',exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">Exame de Ordem</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões</span></button>`}).join(''),'lane-ex')}
- <section class="study-section"><h2>Consulta rápida</h2>
- ${studyDetails('Mais temas da prova',lane('Também caem muito','Do 11º ao 30º tema mais provável',top.slice(10,30).map(r=>`<button class="wcard ph" style="${gv(r.d)}" data-node="${esc(lessonOf(r.d,r.tp))}">${wc(r,' style="display:block;margin-top:4px"')}</button>`).join(''),'lane-tp'))}
- ${studyDetails('Macetes',lane('Macetes','Atalhos de memória que a banca adora, das matérias que mais podem te dar pontos',railNotes('mac').slice(0,12).map(noteCard).join(''),'lane-mac',{k:'mac',n:nm('mac')}))}
- ${studyDetails('Pegadinhas da FGV',lane('Pegadinhas da FGV','Onde a maioria erra',railNotes('peg').slice(0,12).map(noteCard).join(''),'lane-peg',{k:'peg',n:nm('peg')}))}
- ${studyDetails('Prazos e quóruns',lane('Números que caem','Prazos, quóruns e percentuais',railNotes('num').slice(0,12).map(noteCard).join(''),'lane-num',{k:'num',n:nm('num')}))}
+ <section class="study-section quick-area"><h2>Consulta rápida</h2>
+  <ul class="study-tiles">${Object.entries(sections).map(([key,section])=>studyTile(`data-act="quick" data-k="${key}" aria-expanded="${quick===key}" aria-controls="consulta-resultado"`,section.icon,section.title,section.note)).join('')}</ul>
+  <div id="consulta-resultado" class="quick-result" tabindex="-1" ${quick?'':'hidden'}>${sections[quick]?.content()||''}</div>
  ${studyDetails('Como calculamos as chances',`<p class="small muted" style="margin-top:8px;max-width:68ch">Classificamos por tema as ${Q.length} questões das ${C.meta.nprovas||''} provas do banco (Exames ${esc(C.meta.exames)}) e contamos em quantas delas cada tema caiu pelo menos uma vez. Matérias que entraram no edital há pouco, como Eleitoral, Financeiro e Previdenciário, contam só as provas em que já existiam. É uma estimativa, não uma garantia. A prova é nacional e unificada: no Tocantins ela é a mesma de todo o país.</p><p class="small" style="margin-top:12px;line-height:1.8"><a href="https://trilhante.com.br/novidade/incidencia-de-assuntos-na-1a-fase-da-oab-ultimas-provas" target="_blank" rel="noopener">Incidência de assuntos, provas 35 a 45 (Trilhante)</a><br><a href="https://oab.estrategia.com/portal/ordem-das-questoes-na-oab" target="_blank" rel="noopener">Distribuição das questões (Estratégia OAB)</a><br><a href="https://blog.grupogen.com.br/juridico/postagens/exameoab/edital-oab-48/" target="_blank" rel="noopener">Datas do 48º Exame (GEN Jurídico)</a></p>`)}
- ${studyDetails('Fontes das questões e imagens',`<p class="foot">Questões e gabaritos das provas oficiais da FGV. As explicações das questões dos Exames XXXIII a XXXVIII foram resumidas do gabarito comentado do seu material (uso individual: não compartilhe esta página publicamente). Nos Exames XLII a XLVII, enunciados e gabaritos definitivos vêm dos cadernos oficiais da FGV, sem as questões anuladas; os comentários dessas provas foram escritos pelo Claude a partir do gabarito oficial e da legislação.</p><p class="foot">Fotos do Unsplash: Gylain Omer, Samuel Costa Melo, Scott Graham, Wesley Tingey, Ed Stone, Saúl Bucio, Kelly Sikkema, Taylor Cole, sol, Romain Dancre, Phil Desforges, Ilya Semenov, Teemu Paananen, Artem Kniaz, Franki Chamaki, Levi Arnold, Andrew Stutesman, Element5 Digital, Ibrahim Rifath, Danie Franco e Thomas Bormans.</p>`)}
+ ${studyDetails('Fontes das questões e imagens',`<p class="foot">Questões e gabaritos das provas oficiais da FGV. As explicações das questões dos Exames XXXIII a XXXVIII foram resumidas do gabarito comentado do seu material (uso individual: não compartilhe esta página publicamente). Nos Exames XLII a XLVII, enunciados e gabaritos definitivos vêm dos cadernos oficiais da FGV, sem as questões anuladas.</p><p class="foot">Fotos do Unsplash: Gylain Omer, Samuel Costa Melo, Scott Graham, Wesley Tingey, Ed Stone, Saúl Bucio, Kelly Sikkema, Taylor Cole, sol, Romain Dancre, Phil Desforges, Ilya Semenov, Teemu Paananen, Artem Kniaz, Franki Chamaki, Levi Arnold, Andrew Stutesman, Element5 Digital, Ibrahim Rifath, Danie Franco e Thomas Bormans.</p>`)}
  </section>`;
 }
 /* ---------- SEARCH ---------- */
@@ -1964,6 +2048,9 @@ const VLAB={correto:['g','Correto',I.check],meio:['o','Meio correto',I.half],inc
 function studyRow(attr,icon,title,note=''){
  return `<li><button class="study-row${icon?'':' no-icon'}" ${attr}>${icon}<span><span class="study-name">${esc(title)}</span>${note?`<span class="study-note">${esc(note)}</span>`:''}</span>${I.chr}</button></li>`;
 }
+function studyTile(attr,icon,title,note=''){
+ return `<li><button class="study-tile" ${attr}><span class="tile-icon" aria-hidden="true">${icon}</span><span><strong>${esc(title)}</strong>${note?`<small>${esc(note)}</small>`:''}</span><span class="tile-arrow" aria-hidden="true">${I.chr}</span></button></li>`;
+}
 function studyDetails(title,body){return `<details class="study-details"><summary>${esc(title)} ${I.chr}</summary><div class="study-detail-body">${body}</div></details>`}
 const PRACTICE_NAMES={revisar:'Revisar',questoes:'Questões',discursivas:'Discursivas',flashcards:'Flashcards',simulados:'Simulados'};
 function discItems(subject){return C.disc.map((d,i)=>({d,i})).filter(({d})=>d.d===subject)}
@@ -1998,9 +2085,9 @@ function rPraticar(){
  const v=V.practice, dk=dueKeys(),nd=nextDue(),wrongN=Object.values(S.ans).filter(x=>x===0).length;
  let title=PRACTICE_NAMES[v]||'Praticar',back=v?'Praticar':'',parent='',body='';
  const symbol=icon=>`<span aria-hidden="true" class="study-icon">${icon}</span>`;
- const entry=(view,icon,note)=>studyRow(`data-act="practice" data-view="${view}"`,symbol(icon),PRACTICE_NAMES[view],note);
+ const entry=(view,icon,note)=>studyTile(`data-act="practice" data-view="${view}"`,icon,PRACTICE_NAMES[view],note);
  if(!v){
-  body=`<ul class="study-list">
+  body=`<ul class="study-tiles">
    ${entry('revisar',I.redo,dk.length?`${dk.length} ${plural(dk.length,'item para revisar','itens para revisar')}`:'')}
    ${entry('questoes',I.scale,'Escolha uma matéria')}
    ${entry('discursivas',I.pen,'Respostas escritas')}
@@ -2034,7 +2121,7 @@ function rPraticar(){
  }else if(v==='simulados'){
   body=`<ul class="study-list">${studyRow('data-act="sim80"',symbol(I.trophy),'Simulado completo','80 questões · 5 horas')}${studyRow('data-act="sim50"',symbol(I.clock),'Simulado de 50','50 questões · cerca de 3 horas')}</ul>`;
  }
- app.innerHTML=`<div class="study-shell">${practiceHeader(title,back,parent)}${body}</div>`;
+ app.innerHTML=`<div class="study-shell${v?'':' practice-hub'}">${practiceHeader(title,back,parent)}${body}</div>`;
 }
 function rDiscOne(i){
  const d=C.disc[i],r=S.disc[i]||{},v=r.v&&VLAB[r.v],group=discItems(d.d),pos=group.findIndex(x=>x.i===i);
@@ -2156,13 +2243,19 @@ let tick=null;
 const PRAISE=['Correta!','Isso aí!','Mandou bem!','Exato!','Perfeito!'];
 const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return `${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`};
 function openSession(o){V.ses=Object.assign({i:0,sel:null,chk:false,ok:0,n:0,fok:0,fn:0,xp:0,pk:{},flip:false,t0:Date.now(),wr:[],rq:{},xp0:xpToday()},o);drawFocus(true)}
-function closeSession(){V.ses=null;V.daySes=false;clearInterval(tick);drawFocus();render();if(V.tab==='trilha'&&!V.subj)setTimeout(ACT.tocur,120)}
+function closeSession(){
+ const z=V.ses,viaTrail=Boolean(z?.returnTrail||(z?.node&&(z.fin||z.res)));
+ V.ses=null;V.daySes=false;clearInterval(tick);drawFocus();
+ if(viaTrail){go('trilha');return}
+ render();
+}
 function startNode(n){
  if(!n){toast('Você concluiu a trilha inteira.');return}
+ if(trailReach===null){const active=curNode();trailReach=active?PATH.indexOf(active)+1:PATH.length+1}
  if(n.k==='S'){const subs=UNITS.filter(u=>u.idx<=n.upto).map(u=>u.d);return startProva({items:simItems(n.n,n.n>=80?null:subs),title:n.tp,key:'node:'+n.id,node:n})}
  openSession({mode:'lesson',node:n,title:n.tp,d:n.d,steps:n.k==='L'?lessonSteps(n):unitReviewSteps(n)});
 }
-function startTreino(items,title){items=items.filter(Boolean);if(!items.length){toast('Nenhuma questão encontrada com esse filtro.');return}openSession({mode:'treino',title,steps:items.map(x=>({k:'q',id:x.id}))})}
+function startTreino(items,title,returnTrail=false){items=items.filter(Boolean);if(!items.length){toast('Nenhuma questão encontrada com esse filtro.');return}openSession({mode:'treino',title,returnTrail,steps:items.map(x=>({k:'q',id:x.id}))})}
 function startReview(){
  const ks=shuffle(dueKeys());if(!ks.length){go('praticar');return}
  const q=ks.filter(k=>k[0]==='q').slice(0,15),f=ks.filter(k=>k[0]==='f').slice(0,15),st=[];
@@ -2197,8 +2290,11 @@ function drawFoot(){
 function footHTML(){
  const z=V.ses,N=z.steps.length;
  if(z.quitAsk)return `<span class="small" style="font-weight:600">${z.mode==='prova'?'Sair sem entregar? As respostas deste simulado se perdem.':'Sair da lição? O que você respondeu fica salvo.'}</span><span class="row" style="gap:8px"><button class="btn" data-act="qno">Ficar</button><button class="btn" data-act="qyes" style="background:var(--red);color:#fff">Sair</button></span>`;
- if(z.res)return `<button class="btn" data-act="fdone">Concluir</button>${z.res.wrong.length?`<button class="btn pri" data-act="redo">Refazer as ${z.res.wrong.length} erradas</button>`:''}`;
- if(z.i>=N){const nx=(z.mode==='lesson'||(V.daySes&&z.mode==='review'))?curNode():null,lo=z.n&&pct(z.ok,z.n)<50&&z.wr.length;if(lo)return `<button class="btn" data-act="${nx?'fnext':'fdone'}">${nx?'Próxima etapa':'Concluir'}</button><button class="btn pri" data-act="redowr">Rever ${z.wr.length===1?'o erro':`os ${z.wr.length} erros`}</button>`;return nx?`<button class="btn" data-act="fdone">Voltar</button><button class="btn pri" data-act="fnext">Próxima etapa</button>`:`<span></span><button class="btn pri" data-act="fdone">Concluir</button>`}
+ if(z.res||z.i>=N){
+  const trail=Boolean(z.node||z.returnTrail),wrong=z.res?z.res.wrong.length:z.wr.length;
+  const review=wrong?`<button class="btn" data-act="${z.res?'redo':'redowr'}">Rever ${wrong===1?'o erro':`os ${wrong} erros`}</button>`:'';
+  return `${review}<button class="btn pri" data-act="fdone">${trail?'Voltar à trilha':'Concluir'}</button>`;
+ }
  const st=z.steps[z.i];
  if(z.mode==='prova'){
   if(z.subAsk){const left=N-Object.keys(z.pk).length;return `<span class="small" style="font-weight:600">${left} ${plural(left,'questão','questões')} em branco. Entregar mesmo assim?</span><span class="row" style="gap:8px"><button class="btn" data-act="subno">Revisar</button><button class="btn pri" data-act="subyes">Entregar</button></span>`}
@@ -2231,7 +2327,7 @@ function qHTML(x){
 }
 function explainHTML(x){
  const ai=!x.why&&EXP[x.id];
- const why=x.why?`<p style="margin-top:8px">${esc(x.why)}</p>${x.ai?'<p class="tiny muted" style="margin-top:8px">Comentário escrito pelo Claude a partir do gabarito oficial da FGV.</p>':''}`:ai?`<div id="aibox" style="margin-top:8px"><p>${esc(EXP[x.id])}</p><p class="tiny muted" style="margin-top:8px">Explicação gerada pelo Claude a partir do gabarito oficial.</p></div>`:`<div id="aibox" style="margin-top:8px"><p class="muted small">Esta questão ainda não tem comentário escrito. O gabarito oficial é a letra ${L4[x.c]}.</p><button class="btn sm" data-act="ai" style="margin-top:10px">${I.spark} Explicar com o Claude</button></div>`;
+ const why=x.why?`<p style="margin-top:8px">${esc(x.why)}</p>`:ai?`<div id="aibox" style="margin-top:8px"><p>${esc(EXP[x.id])}</p><p class="tiny muted" style="margin-top:8px">Explicação gerada pelo Claude a partir do gabarito oficial.</p></div>`:`<div id="aibox" style="margin-top:8px"><p class="muted small">Esta questão ainda não tem comentário escrito. O gabarito oficial é a letra ${L4[x.c]}.</p><button class="btn sm" data-act="ai" style="margin-top:10px">${I.spark} Explicar com o Claude</button></div>`;
  return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law">${esc(x.law)}</div>`:''}${x.w&&Object.keys(x.w).length?`<details><summary>Por que as outras estão erradas</summary>${Object.entries(x.w).map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${esc(v)}</p>`).join('')}</details>`:''}</div>`;
 }
 function flashHTML(i){
@@ -2352,16 +2448,19 @@ const ACT={
  psubmit(){const z=V.ses;if(Object.keys(z.pk).length<z.steps.length){z.subAsk=true;drawFoot()}else submitProva()},
  subyes(){submitProva()},
  subno(){V.ses.subAsk=false;drawFoot()},
- redo(){startTreino(V.ses.res.wrong.map(o=>o.x),'Refazer erradas')},
+ redo(){const z=V.ses;startTreino(z.res.wrong.map(o=>o.x),'Rever os erros',Boolean(z.node||z.returnTrail))},
  tv(t){const v=t.dataset.v==='lista'?'lista':'cena';if((S.tv||'cena')===v)return;S.tv=v;save();vt(()=>rTrilha())},
- unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=sec.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha();const n=document.querySelector(`.unit[data-unit="${d}"]`);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y0)},
+ unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){window.scrollBy(0,n.getBoundingClientRect().top-y0);n.focus({preventScroll:true})}},
  all(t){V.all=t.dataset.k;fillExplorar();window.scrollTo({top:0})},
- allx(){const k=V.all;V.all=null;fillExplorar();const l=$('#lane-'+k);if(l){const details=l.closest('details');if(details)details.open=true;l.closest('.lane').scrollIntoView({block:'center'})}},
+ allx(){const k=V.all;V.all=null;V.quick=k;fillExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
+ quick(t){const key=t.dataset.k;V.quick=V.quick===key?'':key;fillExplorar();
+  if(V.quick){const panel=$('#consulta-resultado');panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})}
+  else document.querySelector(`[data-act="quick"][data-k="${key}"]`)?.focus({preventScroll:true});
+ },
  qf(t){V.qf=t.dataset.d||null;V.qAll=false;fillExplorar()},
  qall(){V.qAll=true;fillExplorar()},
- redowr(){const w=V.ses.wr.map(QI);startTreino(w,'Rever os erros')},
+ redowr(){const z=V.ses;startTreino(z.wr.map(QI),'Rever os erros',Boolean(z.node||z.returnTrail))},
  fdone(){closeSession()},
- fnext(){V.ses=null;const n=curNode();if(n)startNode(n);else closeSession()},
  ai(){aiExplain()},
  practice(t){openPractice(t.dataset.view)},
  'practice-back'(t){openPractice(t.dataset.view,true)},
@@ -2369,7 +2468,7 @@ const ACT={
  grade(){grade(V.disc)},
  reset(){V.resetAsk=true;render()},
  resetno(){V.resetAsk=false;render()},
- tocur(){const c=document.querySelector('#mthost')||document.querySelector('.node.cur');if(c)c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
+ tocur(){scrollTrail(matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')},
  resetyes(){const keep=S.goal;S={goal:keep,seen:1};migrate();save();V.resetAsk=false;render();toast('Progresso apagado.')}
 };
 document.addEventListener('click',e=>{
