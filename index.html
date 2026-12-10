@@ -275,9 +275,8 @@ mark{background:color-mix(in srgb,var(--gold) 38%,transparent);color:inherit;bor
 .node .nl{font-size:14px;font-weight:600;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .node .ns{font-size:12.5px;color:var(--ink3)}
 .node:not(.done):not(.cur) .nl{color:var(--ink2)}
-.node .tag{display:inline-flex;align-items:center;gap:4px;justify-self:start;background:var(--blueBtn);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:3px;animation:bob 2s ease-in-out infinite}
+.node .tag{display:inline-flex;justify-self:start;background:#2751cd;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:4px}
 .node.ll .tag{justify-self:end}
-@keyframes bob{50%{transform:translateY(-3px)}}
 .base{position:relative;z-index:1;display:grid;justify-items:center;text-align:center;gap:4px;margin-top:54px}
 .base .pin{width:24px;height:24px;border-radius:50%;background:var(--card);border:6px solid var(--g1);box-shadow:0 0 0 7px color-mix(in srgb,var(--g1) 20%,transparent);margin-bottom:10px}
 .base b{font-size:15px}
@@ -776,13 +775,10 @@ svg .u{fill:currentColor;stroke:none}svg .f{fill:currentColor;opacity:.16;stroke
 .mtl span{font-size:12.5px;color:var(--ink2)}
 .mtn.weak .mtl span{color:#c06a17}
 .mtn.lock .mtl b{color:var(--ink2);font-weight:500}
-.mtgo{all:unset;cursor:pointer;justify-self:start;margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;background:var(--blue);color:#fff;font:600 13px var(--font);box-shadow:0 2px 0 var(--priLip);transition:transform .08s,box-shadow .08s;animation:mtnudge 2.4s ease-in-out infinite}
+.mtgo{all:unset;cursor:pointer;justify-self:start;margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;font:600 13px var(--font);box-shadow:0 2px 0 var(--priLip);transition:transform .08s,box-shadow .08s}
 .mtl.l .mtgo{justify-self:end}
 .mtgo:active{transform:translateY(2px);box-shadow:0 0 0 var(--priLip)}
 .mtgo svg{width:12px;height:12px}
-@keyframes mtnudge{50%{transform:translateX(3px)}}
-.mtl.l .mtgo{animation-name:mtnudgel}
-@keyframes mtnudgel{50%{transform:translateX(-3px)}}
 .mttip{position:absolute;z-index:5;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);width:200px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.35;box-shadow:0 12px 24px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .mtn:hover .mttip,.mtn:focus-within .mttip{opacity:1;transform:translateX(-50%) translateY(-2px)}
 .mtn.landing .mtd{animation:mtland .6s cubic-bezier(.2,1.5,.4,1)}
@@ -1071,10 +1067,42 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .trail3 .climb .unit{margin-top:var(--sp-6)}
 .trail3 .climb .unit::before{display:none}
 .trail3 .climb .ubanner{margin:var(--sp-5) 0 0}
+.trail3 .climb .closed .ubanner{margin-top:0}
+.trail3 .climb .unit.locked{width:min(100%,520px);justify-self:center;margin-top:var(--sp-2)}
+.trail3 .climb .unit.locked+.unit.locked{margin-top:0}
+.unit-anchor{position:absolute;top:50%;left:50%;pointer-events:none}
+.locked-unit{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);min-height:52px;padding:8px 14px 8px 17px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.locked-unit h2{font-size:var(--fs-md);font-weight:620;line-height:1.25;color:var(--ink2)}
+.locked-unit .lock-mark{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--fill);color:var(--ink2)}
+.locked-unit svg{width:14px;height:14px}
 .trail3 .climb .nodes{padding-top:var(--sp-3)}
 .trail3 .climb .summit{padding-bottom:var(--sp-3)}
 .trail3 .climb .node{scroll-margin-block:40px}
+.trail3 .climb .node.cur .nl{font-weight:720}
+.trail3 .climb .node:focus-visible{outline:2px solid var(--blue);outline-offset:5px;border-radius:50%}
 .trail3 .climb .ubtns button{min-height:40px}
+
+/* Glass over the terrain. The active node must let the blur reach the canvas. */
+.mtmap .mtn.cur{z-index:2;will-change:transform}
+.mtmap .mtn.cur .mtl,.mtscene.narrow .mtsheet{
+ background:#19263c;color:#fff;border:1px solid #ffffff36;
+ box-shadow:inset 0 1px 0 #ffffff22,0 12px 28px -14px #071020bb
+}
+.mtmap .mtn.cur .mtl{padding:10px 13px;gap:3px}
+.mtn.cur .mtl b{font-weight:680}
+.mtn.cur .mtl span,.mtsheet .k{color:#ecf1fb}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .mtmap .mtn.cur .mtl,.mtscene.narrow .mtsheet{
+  background:linear-gradient(145deg,rgba(30,43,65,.69),rgba(15,25,43,.77));
+  -webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%)
+ }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ .mtmap .mtn.cur .mtl,.mtscene.narrow .mtsheet{background:#19263c;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.mtn.cur .mtgo,.mtscene .mtsheet .btn.pri{background:#2751cd;color:#fff}
+.mtn.cur .mtgo:hover,.mtscene .mtsheet .btn.pri:hover{background:#2347b5}
+.mtn.cur .mtgo:focus-visible,.mtscene .mtsheet .btn.pri:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:760px){
  html{scroll-padding-top:calc(88px + env(safe-area-inset-top,0px))}
  .top{position:sticky;top:0;padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px;background:var(--bg);pointer-events:auto;z-index:26}
@@ -1090,6 +1118,12 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  .study-tile{min-height:108px;gap:12px}
  .trail3 .climb .ubanner{padding:16px}
  .trail3 .climb .ubtns{gap:7px}
+ .trail3 .climb .nodes{padding-bottom:var(--sp-6)}
+ .trail3 .climb .node:not(.big) .dot{width:62px;height:60px}
+ .trail3 .climb .node:not(.big) .dot .lotus{width:40px;height:40px}
+ .trail3 .climb .lab{width:min(210px,calc(50cqi + var(--amp) * var(--ak,0) - 46px));overflow-wrap:anywhere}
+ .trail3 .climb .node.lr .lab{left:calc(100% + 13px)}
+ .trail3 .climb .node.ll .lab{right:calc(100% + 13px)}
 }
 </style>
 
@@ -1148,6 +1182,7 @@ const I={
  lotus:'<svg class="lotus" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11.99 5.47C12.10 5.44 12.22 5.65 12.35 5.80C12.47 5.95 12.72 6.28 12.85 6.49C12.99 6.71 13.19 7.10 13.28 7.29C13.37 7.48 13.44 7.67 13.49 7.83C13.55 7.99 13.63 8.22 13.68 8.41C13.73 8.60 13.81 9.00 13.84 9.16C13.87 9.32 13.88 9.30 13.89 9.56C13.91 9.82 13.94 10.63 13.95 10.95C13.95 11.26 13.93 11.65 13.92 11.77C13.91 11.90 13.89 11.84 13.88 11.84C13.87 11.84 13.89 11.94 13.84 11.80C13.79 11.66 13.64 11.11 13.52 10.84C13.40 10.57 13.15 10.13 13.01 9.91C12.88 9.69 12.70 9.43 12.59 9.29C12.48 9.16 12.34 9.02 12.25 8.96C12.17 8.90 12.09 8.85 12.01 8.85C11.94 8.85 11.83 8.90 11.75 8.96C11.66 9.02 11.52 9.16 11.41 9.29C11.30 9.43 11.12 9.69 10.99 9.91C10.85 10.13 10.60 10.57 10.48 10.84C10.36 11.11 10.21 11.66 10.16 11.80C10.11 11.94 10.13 11.84 10.12 11.84C10.11 11.84 10.09 11.83 10.08 11.77C10.07 11.71 10.05 11.74 10.05 11.43C10.06 11.11 10.09 9.91 10.11 9.56C10.13 9.21 10.15 9.19 10.19 9.00C10.22 8.81 10.30 8.47 10.37 8.23C10.45 7.98 10.62 7.52 10.72 7.29C10.82 7.06 10.95 6.82 11.07 6.63C11.18 6.44 11.39 6.13 11.52 5.96C11.65 5.79 11.87 5.49 11.99 5.47ZM7.11 7.39C7.48 7.57 9.30 8.61 9.65 8.92C10.00 9.23 9.57 9.32 9.55 9.56C9.52 9.80 9.47 10.24 9.47 10.60C9.46 10.96 9.46 11.64 9.49 12.07C9.53 12.49 9.67 13.26 9.73 13.59C9.80 13.91 9.87 14.13 9.95 14.36C10.02 14.59 10.23 15.07 10.27 15.19C10.30 15.30 10.32 15.27 10.20 15.17C10.08 15.07 9.63 14.68 9.43 14.48C9.22 14.28 8.92 13.98 8.75 13.80C8.57 13.62 8.38 13.41 8.21 13.19C8.05 12.97 7.73 12.52 7.57 12.25C7.42 11.99 7.24 11.60 7.15 11.35C7.05 11.09 6.95 10.69 6.91 10.47C6.86 10.24 6.84 9.98 6.83 9.77C6.82 9.57 6.82 9.22 6.83 9.03C6.83 8.84 6.85 8.63 6.88 8.44C6.91 8.25 6.98 7.82 7.01 7.67C7.05 7.52 6.73 7.21 7.11 7.39ZM16.89 7.39C17.27 7.23 16.98 7.65 17.01 7.80C17.05 7.95 17.10 8.19 17.12 8.47C17.14 8.74 17.18 9.46 17.17 9.75C17.17 10.03 17.14 10.21 17.09 10.44C17.05 10.67 16.95 11.09 16.85 11.35C16.76 11.61 16.57 12.01 16.43 12.25C16.29 12.50 16.04 12.86 15.87 13.08C15.70 13.30 15.52 13.53 15.23 13.83C14.93 14.13 14.01 14.98 13.80 15.17C13.59 15.37 13.71 15.26 13.73 15.19C13.75 15.12 13.87 14.91 13.95 14.68C14.02 14.45 14.19 13.96 14.27 13.59C14.35 13.21 14.47 12.46 14.51 12.04C14.54 11.62 14.54 10.94 14.53 10.63C14.53 10.31 14.51 10.07 14.48 9.83C14.45 9.58 14.00 9.27 14.35 8.92C14.69 8.57 16.51 7.55 16.89 7.39ZM11.99 9.71C12.11 9.60 12.07 9.75 12.16 9.85C12.25 9.95 12.45 10.20 12.59 10.41C12.72 10.63 13.01 11.16 13.12 11.37C13.23 11.59 13.28 11.78 13.33 11.93C13.38 12.09 13.43 12.24 13.47 12.44C13.50 12.64 13.57 13.11 13.57 13.35C13.58 13.58 13.52 13.93 13.49 14.09C13.46 14.26 13.41 14.38 13.36 14.52C13.31 14.66 13.22 14.87 13.12 15.05C13.02 15.24 12.80 15.60 12.64 15.80C12.48 16.00 12.13 16.38 12.01 16.45C11.89 16.52 11.88 16.37 11.80 16.29C11.72 16.22 11.60 16.11 11.47 15.93C11.34 15.76 11.01 15.30 10.88 15.05C10.75 14.81 10.60 14.41 10.53 14.20C10.47 13.99 10.43 13.79 10.43 13.56C10.42 13.33 10.45 12.86 10.51 12.57C10.56 12.29 10.69 11.85 10.80 11.56C10.91 11.27 11.14 10.84 11.31 10.57C11.48 10.31 11.86 9.81 11.99 9.71ZM2.33 10.69C2.47 10.89 3.05 11.92 3.28 12.28C3.51 12.64 3.78 12.99 3.97 13.24C4.17 13.49 4.39 13.78 4.64 14.04C4.89 14.30 5.45 14.85 5.75 15.09C6.04 15.34 6.47 15.61 6.71 15.76C6.94 15.91 7.42 16.17 7.37 16.16C7.33 16.15 6.62 15.82 6.39 15.71C6.15 15.59 5.94 15.46 5.75 15.33C5.55 15.20 5.22 14.98 5.00 14.80C4.78 14.62 4.38 14.24 4.19 14.04C3.99 13.84 3.82 13.62 3.65 13.37C3.49 13.13 3.18 12.63 3.01 12.33C2.85 12.04 2.60 11.50 2.51 11.29C2.41 11.09 2.37 10.98 2.35 10.89C2.32 10.81 2.20 10.50 2.33 10.69ZM21.67 10.69C21.74 10.58 21.70 10.70 21.68 10.79C21.66 10.87 21.59 11.07 21.49 11.29C21.39 11.51 21.15 12.04 20.99 12.33C20.82 12.63 20.51 13.13 20.35 13.37C20.18 13.62 19.98 13.86 19.81 14.04C19.64 14.22 19.37 14.49 19.16 14.67C18.95 14.84 18.55 15.13 18.33 15.28C18.11 15.43 17.86 15.58 17.61 15.71C17.37 15.83 16.55 16.24 16.63 16.16C16.70 16.08 17.86 15.37 18.15 15.17C18.43 14.98 18.46 14.93 18.63 14.77C18.80 14.62 19.07 14.37 19.33 14.07C19.60 13.76 20.22 12.98 20.48 12.63C20.74 12.28 20.98 11.89 21.15 11.61C21.32 11.34 21.59 10.81 21.67 10.69ZM3.64 11.04C3.90 11.10 5.13 11.41 5.45 11.49C5.77 11.58 5.75 11.60 5.88 11.65C6.01 11.71 6.20 11.80 6.33 11.89C6.47 11.99 6.62 12.09 6.83 12.33C7.03 12.58 7.57 13.34 7.79 13.61C8.00 13.89 8.14 14.06 8.35 14.28C8.55 14.50 8.99 14.92 9.21 15.12C9.44 15.32 9.74 15.54 9.93 15.68C10.12 15.82 10.45 16.01 10.55 16.08C10.64 16.15 10.61 16.14 10.61 16.15C10.62 16.16 10.69 16.15 10.57 16.16C10.45 16.17 9.98 16.20 9.77 16.19C9.57 16.18 9.31 16.12 9.13 16.08C8.96 16.04 8.72 15.98 8.55 15.92C8.37 15.86 8.08 15.76 7.91 15.68C7.73 15.60 7.50 15.49 7.32 15.39C7.14 15.28 6.87 15.12 6.65 14.96C6.44 14.80 6.06 14.50 5.83 14.27C5.59 14.03 5.22 13.62 4.99 13.32C4.75 13.02 4.38 12.46 4.19 12.15C3.99 11.83 3.70 11.26 3.63 11.11C3.55 10.95 3.38 10.98 3.64 11.04ZM20.36 11.04C20.62 10.98 20.44 10.98 20.37 11.11C20.31 11.24 20.04 11.75 19.92 11.96C19.80 12.17 19.68 12.38 19.55 12.57C19.42 12.77 19.21 13.08 19.01 13.32C18.82 13.56 18.44 14.01 18.20 14.24C17.96 14.47 17.56 14.80 17.35 14.96C17.13 15.12 16.86 15.28 16.68 15.39C16.50 15.49 16.27 15.60 16.09 15.68C15.92 15.76 15.63 15.86 15.45 15.92C15.28 15.98 15.04 16.04 14.87 16.08C14.69 16.12 14.43 16.18 14.23 16.19C14.02 16.20 13.55 16.17 13.43 16.16C13.31 16.15 13.38 16.16 13.39 16.15C13.39 16.14 13.36 16.15 13.45 16.08C13.55 16.01 13.88 15.82 14.07 15.68C14.26 15.54 14.56 15.32 14.79 15.12C15.01 14.92 15.42 14.52 15.63 14.31C15.83 14.09 15.99 13.90 16.21 13.61C16.43 13.33 16.97 12.58 17.17 12.33C17.38 12.09 17.53 11.99 17.67 11.89C17.80 11.80 17.99 11.71 18.12 11.65C18.25 11.60 18.23 11.58 18.55 11.49C18.87 11.41 20.10 11.10 20.36 11.04ZM0.07 14.88C0.22 14.89 1.36 15.49 2.01 15.76C2.67 16.03 3.97 16.52 4.65 16.75C5.34 16.98 6.33 17.24 6.79 17.36C7.24 17.48 7.57 17.53 7.85 17.57C8.14 17.62 8.52 17.66 8.79 17.68C9.05 17.70 9.46 17.70 9.72 17.68C9.98 17.66 10.34 17.62 10.57 17.57C10.81 17.53 11.14 17.44 11.35 17.36C11.55 17.28 11.80 17.04 11.99 17.04C12.17 17.04 12.47 17.29 12.65 17.36C12.84 17.43 13.14 17.51 13.29 17.55C13.45 17.58 13.61 17.61 13.75 17.63C13.89 17.65 14.07 17.67 14.28 17.68C14.49 17.69 15.00 17.69 15.21 17.68C15.43 17.67 15.49 17.67 15.77 17.63C16.06 17.58 16.69 17.49 17.21 17.36C17.74 17.23 18.74 16.95 19.43 16.72C20.11 16.49 21.35 16.02 21.99 15.76C22.63 15.50 23.63 15.00 23.91 14.88C24.19 14.76 23.95 14.88 23.95 14.89C23.94 14.90 24.00 14.85 23.88 14.96C23.76 15.07 23.38 15.41 23.09 15.64C22.81 15.87 22.26 16.31 21.91 16.56C21.55 16.81 20.90 17.19 20.60 17.36C20.30 17.53 20.04 17.64 19.83 17.73C19.61 17.83 19.39 17.93 19.08 18.03C18.77 18.12 18.01 18.33 17.67 18.40C17.32 18.47 16.96 18.51 16.65 18.53C16.35 18.56 15.79 18.56 15.53 18.56C15.28 18.56 15.07 18.53 14.87 18.51C14.66 18.48 14.31 18.42 14.09 18.37C13.88 18.32 13.54 18.22 13.37 18.16C13.21 18.10 13.10 18.06 12.95 17.97C12.79 17.89 12.44 17.66 12.31 17.55C12.17 17.44 12.04 17.24 11.99 17.20C11.94 17.16 11.99 17.24 11.95 17.29C11.90 17.34 11.79 17.46 11.69 17.55C11.59 17.63 11.37 17.79 11.24 17.87C11.11 17.95 10.89 18.05 10.76 18.11C10.63 18.16 10.54 18.21 10.31 18.27C10.07 18.32 9.50 18.46 9.13 18.51C8.77 18.55 8.07 18.56 7.75 18.56C7.42 18.56 7.11 18.52 6.84 18.48C6.57 18.44 6.11 18.36 5.83 18.29C5.54 18.22 5.11 18.10 4.84 18.00C4.57 17.90 4.18 17.74 3.93 17.63C3.69 17.51 3.37 17.35 3.11 17.20C2.84 17.05 2.40 16.77 2.09 16.56C1.79 16.35 1.26 15.95 0.97 15.71C0.68 15.47-0.08 14.87 0.07 14.88ZM5.67 16.51C5.85 16.51 6.66 16.64 7.03 16.67C7.39 16.69 8.02 16.68 8.20 16.67C8.38 16.66 8.27 16.62 8.27 16.60C8.26 16.58 8.16 16.53 8.16 16.52C8.16 16.51 8.07 16.47 8.28 16.51C8.49 16.54 9.33 16.73 9.61 16.77C9.90 16.82 10.07 16.80 10.28 16.80C10.49 16.80 10.95 16.75 11.05 16.75C11.15 16.75 11.06 16.76 10.97 16.80C10.89 16.84 10.63 16.96 10.47 17.01C10.30 17.06 9.98 17.12 9.80 17.15C9.62 17.17 9.47 17.19 9.24 17.20C9.01 17.21 8.41 17.21 8.17 17.20C7.94 17.19 7.82 17.18 7.59 17.15C7.35 17.11 6.76 16.99 6.55 16.93C6.33 16.88 6.20 16.82 6.09 16.77C5.98 16.73 5.83 16.65 5.77 16.61C5.71 16.58 5.49 16.50 5.67 16.51ZM15.72 16.51C15.93 16.47 15.84 16.51 15.84 16.52C15.84 16.53 15.74 16.58 15.73 16.60C15.73 16.62 15.62 16.66 15.80 16.67C15.98 16.68 16.61 16.69 16.97 16.67C17.34 16.65 18.21 16.50 18.35 16.52C18.48 16.54 18.03 16.71 17.91 16.77C17.78 16.83 17.67 16.88 17.45 16.93C17.24 16.99 16.65 17.11 16.41 17.15C16.17 17.18 16.01 17.19 15.77 17.20C15.54 17.21 14.98 17.21 14.76 17.20C14.54 17.19 14.40 17.18 14.20 17.15C14.00 17.11 13.53 17.02 13.35 16.96C13.17 16.90 12.88 16.78 12.93 16.76C12.99 16.74 13.51 16.80 13.72 16.80C13.93 16.80 14.10 16.82 14.39 16.77C14.67 16.73 15.51 16.54 15.72 16.51Z"/></svg>',
  scale:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2v15.3M8 19.5h8M4.8 7.2h14.4M4.8 7.2 2.4 13.2M4.8 7.2l2.4 6M19.2 7.2l-2.4 6M19.2 7.2l2.4 6"/></g><circle cx="12" cy="4.2" r="1.5" fill="currentColor"/><path d="M2 13.2h5.6a2.8 2.8 0 0 1-5.6 0zM16.4 13.2H22a2.8 2.8 0 0 1-5.6 0z" fill="currentColor"/></svg>',
  flag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21.5V3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 4h12l-3 4.5 3 4.5H7z" fill="currentColor"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
  down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  redo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  trophy:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v2.5A4.5 4.5 0 0 1 16.3 12 5 5 0 0 1 13 14.8V17h3v3H8v-3h3v-2.2A5 5 0 0 1 7.7 12 4.5 4.5 0 0 1 4 7.5V5h3zm0 4H6v.5a2.5 2.5 0 0 0 1.3 2.2A6 6 0 0 1 7 8zm10 0v1a6 6 0 0 1-.3 1.7A2.5 2.5 0 0 0 18 7.5V7z"/></svg>',
@@ -1778,11 +1813,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
 const secOf=i=>i>=NS?NSEC:T[i].sec;
 const nodes=T.map(()=>{const el=document.createElement('div');el.className='mtn';tmap.appendChild(el);return el});
 const sheet=sc.querySelector('.mtsheet'),ann=sc.querySelector('.mtann'),finEl=sc.querySelector('.mtfin'),sm=sc.querySelector('.mtsum');
-const ICON={L:I.lotus,R:I.scale,S:I.flag},LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+const ICON={L:I.lotus,R:I.scale,S:I.flag};
 function drawNodes(land){T.forEach((e,i)=>{const el=nodes[i],dn=S.done[e.id],st=i<tp?(dn&&dn.a<50?'done weak':'done'):i===tp?'cur':'lock',side=SP[i].x<0?'l':'r';
   const sub=dn?`${dn.a}% de acerto${dn.a<50?' · reforçar':''}`:e.k==='S'?`${e.node.n} questões · cronômetro`:e.k==='R'?'Revisão · 10 questões':e.node.chance?`${e.node.chance}% de chance de cair`:'5 questões reais';
   el.className=`mtn ${st}${land===i?' landing':''}`;
-  el.innerHTML=`<button class="mtd ${i<tp?'done':i===tp?'cur':''}" ${i<=tp?`data-node="${esc(e.id)}"`:'tabindex="-1" aria-disabled="true"'} aria-label="${esc(e.t)}${i<tp?', concluída':i===tp?', próxima etapa':', bloqueada'}">${ICON[e.k]||I.lotus}${i>tp?`<span class="mtlock">${LOCK}</span>`:''}</button>
+  el.innerHTML=`<button class="mtd ${i<tp?'done':i===tp?'cur':''}" ${i<=tp?`data-node="${esc(e.id)}"`:'tabindex="-1" aria-disabled="true"'} aria-label="${esc(e.t)}${i<tp?', concluída':i===tp?', próxima etapa':', bloqueada'}">${ICON[e.k]||I.lotus}${i>tp?`<span class="mtlock">${I.lock}</span>`:''}</button>
   <span class="mtl ${side}"><b>${esc(e.t)}</b><span>${sub}</span>${i===tp?`<button class="mtgo" data-node="${esc(e.id)}">${I.play}${dn?'Refazer':'Começar'}</button>`:''}</span>
   ${i>tp?`<span class="mttip">Libera quando você fechar <b>${esc(T[i-1].t)}</b>.</span>`:i<tp?`<span class="mttip">Toque para refazer e melhorar o acerto.</span>`:''}`});
  const c=T[tp];sheet.innerHTML=c?`<span class="k">${esc(SECN[c.sec])} · etapa ${UNITS[c.sec].nodes.indexOf(c.node)+1} de ${c.n}</span><b>${esc(c.t)}</b><button class="btn pri" data-node="${esc(c.id)}">${I.play} Começar</button>`:'';
@@ -1904,13 +1939,16 @@ function summitHTML(won,N){
  <path class="tr" d="M160 130l-20-16 38-14-30-14 24-14-16-14 5-14"/><path class="pole" d="M160 24V5"/><path class="fl" d="M161 5h15l-4 5 4 5h-15z"/></svg><i class="pt" data-i="${N+1}" data-u="S"></i></div>`;
 }
 function unitHTML(u,cur,gi){
- // A trilha sobe visualmente da base ao cume, inclusive dentro de cada matéria.
- // As que estão longe de onde você está ficam só com o cabeçalho (e abrem com um toque), para a lista não ficar enorme.
- const s=D[u.d],dn=u.nodes.filter(n=>S.done[n.id]).length,all=dn===u.nodes.length,cu=cur?cur.unit:UNITS.length-1;
- const auto=(all&&u.idx<cu-1)||u.idx>cu+2,open=V.open&&u.d in V.open?V.open[u.d]:!auto;
+ const s=D[u.d],cu=cur?.unit??UNITS.length-1;
+ // O cartão fica na entrada da unidade, entre a última etapa anterior e a primeira desta matéria.
+ const anchor=`<i class="unit-anchor" data-i="${gi.get(u.nodes[0].id)+.5}" data-u="${u.d}" aria-hidden="true"></i>`;
+ if(u.idx>cu)return `<section class="unit locked" data-unit="${u.d}">
+ <div class="locked-unit">${anchor}<h2>${esc(s.nome)}<span class="sr">, unidade bloqueada</span></h2><span class="lock-mark">${I.lock}</span></div></section>`;
+ const dn=u.nodes.filter(n=>S.done[n.id]).length,all=dn===u.nodes.length;
+ const open=V.open?.[u.d]??!(all&&u.idx<cu-1);
  return `<section class="unit ${open?'':'closed'}" style="${gv(u.d)}" data-unit="${u.d}">
  ${open?`<div class="nodes">${[...u.nodes].reverse().map(n=>nodeHTML(n,gi.get(n.id),cur)).join('')}</div>`: ''}
- <div class="ubanner ph"><div><p class="eyebrow">Unidade ${u.idx+1} · ${s.q} ${plural(s.q,'questão','questões')} na prova</p><h2>${esc(s.nome)}</h2><p>${all?'Unidade concluída':`${dn} de ${u.nodes.length} etapas concluídas`}</p><span class="ubar" aria-hidden="true"><i style="width:${pct(dn,u.nodes.length)}%"></i></span></div><div class="ubtns"><button class="btn glass sm" data-act="unit" data-u="${u.d}" aria-expanded="${open}">${open?'Recolher':`Ver ${u.nodes.length} etapas`}</button><button class="btn glass sm" data-subj="${u.d}">Resumo</button></div></div></section>`;
+ <div class="ubanner ph">${anchor}<div><p class="eyebrow">Unidade ${u.idx+1} · ${s.q} ${plural(s.q,'questão','questões')} na prova</p><h2>${esc(s.nome)}</h2><p>${all?'Unidade concluída':`${dn} de ${u.nodes.length} etapas concluídas`}</p><span class="ubar" aria-hidden="true"><i style="width:${pct(dn,u.nodes.length)}%"></i></span></div><div class="ubtns"><button class="btn glass sm" data-act="unit" data-u="${u.d}" aria-expanded="${open}">${open?'Recolher':'Ver etapas'}</button><button class="btn glass sm" data-subj="${u.d}">Resumo</button></div></div></section>`;
 }
 function scrollTrail(behavior){
  const node=$('.node.cur')||$('.climb .summit')||$('#mthost');
@@ -1920,9 +1958,9 @@ function nodeHTML(n,g,cur){
  const done=S.done[n.id],isCur=cur&&cur.id===n.id,k=n.id==='S:final'?0:Math.sin(g*.85),side=k>.05?'ll':'lr',fresh=trailFresh&&g+1>=trailFresh[0]&&g+1<trailFresh[1];
  const icon=n.k==='L'?I.lotus:n.k==='R'?I.scale:I.flag;
  const weak=done&&done.a<50,sub=done?`${done.a}% de acerto${weak?' · reforçar':''}`:n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.chance}% de chance de cair`:'5 questões reais';
- return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#ffd60a;--g2:#ff9500':''}" data-node="${esc(n.id)}" aria-label="${esc(n.tp)}${done?', concluída':isCur?', próxima etapa':''}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}</span><span class="lab">${isCur?`<span class="tag">${done?'Refazer':'Começar'}</span>`:''}<span class="nl">${esc(n.tp)}</span><span class="ns">${sub}</span></span></button>`;
+ return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#ffd60a;--g2:#ff9500':''}" data-node="${esc(n.id)}"${isCur?' aria-current="step"':''} aria-label="${esc(n.tp)}${done?', concluída':isCur?', próxima etapa':''}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
 }
-// The rope: a Catmull-Rom curve through every stop, solid (in the unit's colour) up to the current stop, dotted beyond it.
+// Keep each curve between the vertical endpoints, even beside a long gap between units.
 function drawTrail(){
  const cl=$('.climb'),svg=cl&&cl.querySelector('.rope');if(!svg)return;
  const b=cl.getBoundingClientRect();if(!b.width)return;
@@ -1932,9 +1970,9 @@ function drawTrail(){
  let out='',grp=null;
  const flush=()=>{if(grp)out+=grp.w?`<path class="walked${grp.fr?' draw':''}" stroke="${col(grp.u)}" d="${grp.d}"/>`:`<path class="ahead" d="${grp.d}"/>`};
  for(let j=0;j<pts.length-1;j++){
-  const p0=pts[j-1]||pts[j],p1=pts[j],p2=pts[j+1],p3=pts[j+2]||p2,w=p2.i<=reach,fr=w&&trailFresh&&p2.i>trailFresh[0]&&p2.i<=trailFresh[1],key=w?(fr?'f':'w')+p2.u:'a';
+  const p1=pts[j],p2=pts[j+1],dy=(p2.y-p1.y)/3,w=p2.i<=reach,fr=w&&trailFresh&&p2.i>trailFresh[0]&&p2.i<=trailFresh[1],key=w?(fr?'f':'w')+p2.u:'a';
   if(!grp||grp.key!==key){flush();grp={key,w,fr,u:p2.u,d:`M${f(p1.x)} ${f(p1.y)}`}}
-  grp.d+=`C${f(p1.x+(p2.x-p0.x)/6)} ${f(p1.y+(p2.y-p0.y)/6)} ${f(p2.x-(p3.x-p1.x)/6)} ${f(p2.y-(p3.y-p1.y)/6)} ${f(p2.x)} ${f(p2.y)}`;
+  grp.d+=`C${f(p1.x)} ${f(p1.y+dy)} ${f(p2.x)} ${f(p2.y-dy)} ${f(p2.x)} ${f(p2.y)}`;
  }
  flush();
  svg.setAttribute('viewBox',`0 0 ${Math.round(b.width)} ${Math.round(b.height)}`);svg.innerHTML=out;
