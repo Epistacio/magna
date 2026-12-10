@@ -1173,20 +1173,71 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .review-detail h2{font-size:var(--fs-h3);margin-bottom:var(--sp-3)}
 .subject-reference .numl{grid-template-columns:fit-content(43%) minmax(0,1fr);column-gap:var(--sp-3)}
 .subject-reference .numl dt{font-size:var(--fs-sm);white-space:normal}
-.progress-overview .stats{gap:var(--sp-3)}
-.progress-overview .stat,.progress-overview .score{border:1px solid var(--study-edge);background:var(--study-surface)}
-.progress-next{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;justify-content:space-between;margin-top:var(--sp-5)}
-.progress-next h2{font-size:var(--fs-h3);margin-top:4px}
+.progress-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--sp-4)}
+.outlook{padding:clamp(18px,4vw,32px);border-radius:var(--r-lg);color:var(--atlas-ink);background:#142039;border:1px solid #a9bce228;overflow:hidden;box-shadow:0 15px 34px -24px #0208198c}
+.outlook{background-image:linear-gradient(115deg,#142039 24%,#142039e8 62%,#21345498),url(img/relevo-magna.webp);background-size:cover;background-position:right 58%}
+.outlook-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.outlook-head h2,.progress-details h2,.week-panel h2,.progress-next h2{font-size:var(--fs-h3);line-height:1.18}
+.outlook-method{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:26px;color:#e9c68e;font-size:var(--fs-xs);font-weight:650}
+.outlook-method::before{content:"";position:absolute;inset:-9px 0}
+.outlook-method svg{width:14px;height:14px}
+.outlook-score{display:flex;align-items:baseline;gap:8px;margin-top:var(--sp-2);font-variant-numeric:tabular-nums}
+.outlook-score strong{font-size:clamp(44px,7vw,66px);letter-spacing:-.07em;line-height:1.12}
+.outlook-score span,.outlook-note,.outlook-stats dt{color:var(--atlas-muted);font-size:var(--fs-xs)}
+.outlook-start{font-size:clamp(23px,4vw,32px);line-height:1.12;letter-spacing:-.032em;font-weight:700;margin-block:var(--sp-3) 6px}
+.outlook-scale{margin-top:var(--sp-4)}
+.outlook-track{position:relative;height:7px;background:#e5eeff29;border-radius:6px}
+.outlook-track i{position:absolute;inset-block:0;left:var(--lo);width:var(--span);background:#a2bffd;border-radius:inherit}
+.outlook-track b{position:absolute;inset-block:-4px;left:50%;width:2px;border-radius:2px;background:var(--atlas-gold)}
+.outlook-axis{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;color:var(--atlas-muted);font-size:var(--fs-xs)}
+.outlook-axis span:nth-child(2){color:var(--atlas-gold)}
+.outlook-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:var(--sp-4) 0 0;padding-top:var(--sp-3);border-top:1px solid #e8eeff29}
+.outlook-stats div+div{padding-left:clamp(9px,2vw,18px);border-left:1px solid #e8eeff29}
+.outlook-stats dd{margin:2px 0 0;font-size:22px;line-height:1.2;font-weight:690;font-variant-numeric:tabular-nums}
+.outlook-stats dd span{font-size:var(--fs-xs);font-weight:520}
+.week-panel{display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-4)}
+.week-panel header,.week-today{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.week-panel header div>p{margin-top:3px}
+.week-total{text-align:right;font-size:var(--fs-xs);line-height:1.2;color:var(--ink2);white-space:nowrap}
+.week-total b{display:block;color:var(--ink);font-size:27px;letter-spacing:-.05em;line-height:1.1}
+.week-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1.6vw,11px);list-style:none;margin:0;padding:0}
+.week-bars li{display:grid;justify-items:stretch;gap:4px;text-align:center;font-size:var(--fs-xs);color:var(--ink2)}
+.week-slot{height:clamp(44px,8vw,104px);display:flex;align-items:end;border-radius:7px;background:linear-gradient(to top,var(--fill),transparent 90%)}
+.week-bars .week-count{height:14px;font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+.week-slot i{width:100%;height:var(--height);min-height:2px;border-radius:7px;background:color-mix(in srgb,var(--blue) 58%,var(--card2))}
+.week-slot i.empty{background:var(--fill2)}
+.week-bars li.current{font-weight:680;color:var(--blue)}
+.week-bars li.current i{background:var(--blue)}
+.week-today{padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.week-today strong{color:var(--ink);font-weight:670}
+.progress-next{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;justify-content:space-between}
+.progress-weak{display:flex;gap:var(--sp-3);align-items:center}
+.progress-weak h2{margin-block:3px}
+.progress-details,.progress-settings{margin-top:var(--sp-4)}
+.progress-details h2{margin-bottom:var(--sp-3)}
+.progress-details .study-details:last-child{border-bottom:0}
+.progress-map .map,.progress-details .heat{margin-top:var(--sp-3)}
+.progress-map .maplabel{min-height:50px}
+.progress-subjects{list-style:none;margin:0;padding:0}
+.progress-subjects li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.progress-subjects li:has(>.ic){grid-template-columns:auto minmax(0,1fr) auto}
+.progress-subjects li small{display:block;color:var(--ink2);font-size:var(--fs-xs)}
+.progress-subjects li>span.num{color:var(--ink2)}
+.progress-settings{padding-inline:var(--sp-2)}
 @media(max-width:760px){
  html{touch-action:manipulation}
  body{min-height:100vh;min-height:100svh}
  body::before{display:none}
- .top{background:linear-gradient(var(--bg) 63%,color-mix(in srgb,var(--bg) 92%,transparent) 90%,transparent);padding-bottom:12px}
+ html,body{overflow:hidden;overscroll-behavior:none}
+ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;min-height:0}
+ body.typing{height:var(--editing-height,100dvh)}
+ .top{position:relative;grid-row:1;background:transparent;padding-bottom:8px}
  .topin{background:var(--gl-solid);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
- #tabw{top:calc(var(--visible-bottom,100vh) - max(10px,env(safe-area-inset-bottom,0px)));bottom:auto;transform:translateY(-100%);view-transition-name:none;box-shadow:0 10px 24px -17px #010817a3}
- @supports(height:100dvh){#tabw{top:calc(var(--visible-bottom,100dvh) - max(10px,env(safe-area-inset-bottom,0px)))}}
- .typing #tabw,.reading-zoom #tabw{visibility:hidden}
- main{padding-bottom:calc(88px + max(10px,env(safe-area-inset-bottom,0px)))}
+ #tabw{position:relative;grid-row:3;inset:auto;margin:6px max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transform:none;view-transition-name:none;background:var(--gl-sheen),var(--gl-solid);box-shadow:none}
+ .typing #tabw{display:none}
+ #app{grid-row:2;width:100%;min-height:0;margin:0;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;scroll-padding-block:12px;padding-bottom:var(--sp-7)}
+ #app::-webkit-scrollbar{display:none}
+ body.lock #app{overflow:hidden}
  main :is(input:not([type=checkbox]),select,textarea),.sheet :is(input:not([type=checkbox]),select,textarea){font-size:16px}
  .practice-hub .study-tile{min-height:112px}
  .practice-hub .study-tiles>li:first-child .study-tile{min-height:80px}
@@ -1196,6 +1247,9 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  .topic-row .btn{grid-column:2;grid-row:1/span 2}
  .exam-hero .ring{--sz:72px;--th:5px}
  .exam-hero .ring b{font-size:19px}
+ .progress-grid{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}
+ .outlook{border-radius:var(--r-md)}
+ .week-panel{gap:var(--sp-3)}
 }
 </style>
 
@@ -1441,14 +1495,10 @@ function syncMobileViewport(){
  mobileLayoutFrame=0;
  if(!mobileLayout.matches)return;
  const editing=document.activeElement?.matches('textarea,input:is([type=search],[type=text],[type=number],[type=email],[type=password],[type=tel],[type=url]),[contenteditable=true]');
- const zooming=Boolean(visibleViewport&&Math.abs(visibleViewport.scale-1)>.04);
  document.body.classList.toggle('typing',Boolean(editing));
- document.body.classList.toggle('reading-zoom',zooming);
- if(visibleViewport&&!editing&&!zooming){
-  const bottom=`${Math.round(visibleViewport.height+visibleViewport.offsetTop)}px`;
-  const style=document.documentElement.style;
-  if(style.getPropertyValue('--visible-bottom')!==bottom)style.setProperty('--visible-bottom',bottom);
- }
+ // Only the editing layout needs the keyboard's visible height.
+ if(editing&&visibleViewport?.scale===1)document.body.style.setProperty('--editing-height',Math.round(visibleViewport.height)+'px');
+ else document.body.style.removeProperty('--editing-height');
 }
 function queueMobileViewport(){
  if(!mobileLayoutFrame)mobileLayoutFrame=requestAnimationFrame(syncMobileViewport);
@@ -1456,7 +1506,6 @@ function queueMobileViewport(){
 window.addEventListener('resize',()=>{queueMobileViewport();placeInd()});
 window.addEventListener('pageshow',queueMobileViewport);
 visibleViewport?.addEventListener('resize',queueMobileViewport);
-visibleViewport?.addEventListener('scroll',queueMobileViewport);
 document.addEventListener('focusin',queueMobileViewport);
 document.addEventListener('focusout',queueMobileViewport);
 syncMobileViewport();
@@ -1469,11 +1518,13 @@ function nav(){
  placeInd();
 }
 // Open a subject page as its own address, remembering where you were so Back returns to the same spot.
-function openSubj(id){if(!D[id])return;V.prevY=window.scrollY;V.subjPushed=true;location.hash='m-'+id}
+const studyScroller=()=>mobileLayout.matches?app:window;
+function scrollStudy(top=0){studyScroller().scrollTo({top,behavior:'instant'})}
+function openSubj(id){if(!D[id])return;V.prevY=mobileLayout.matches?app.scrollTop:window.scrollY;V.subjPushed=true;location.hash='m-'+id}
 // Smooth page changes where the browser supports view transitions; instant otherwise.
 function vt(fn){if(document.startViewTransition&&!document.hidden&&!matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
 function render(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:rTrilha,explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
-function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);window.scrollTo({top:0,behavior:'instant'});render();queueMobileViewport()})}
+function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();scrollStudy();queueMobileViewport()})}
 function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
@@ -2221,7 +2272,7 @@ function openPractice(view='',back=false){
   else history.pushState({practiceParent:previous},'',hash);
  }
  practicePath(hash.slice(1));render();
- window.scrollTo({top:0});app.querySelector('h1')?.focus({preventScroll:true});
+ scrollStudy();app.querySelector('h1')?.focus({preventScroll:true});
 }
 function rPraticar(){
  if(V.disc!==null)return rDiscOne(V.disc);
@@ -2325,43 +2376,78 @@ async function grade(i){
 
 // Exam map: 80 seats; a subject colours the seats it already tends to win (the same floor the grade range uses), once it has 3+ answers.
 function mapSection(pj){let n=0,won=0;const cells=C.study.map(s=>{const sb=pj.sub[s.id],fill=sb.done>=3?Math.floor(sb.lo):0;won+=fill;return Array.from({length:s.q},(_,k)=>{n++;return `<button class="cell ${k<fill?'won':''}" data-d="${s.id}" data-n="${n}" style="${gv(s.id)}" aria-label="Questão ${n}: ${esc(s.nome)}">${n}</button>`}).join('')}).join('');
- return `<section class="sec"><div class="sechead"><h2>Mapa da prova</h2><p class="small muted">${won?`${won} das 80 cadeiras já tendem a ser suas · aprova com 40`:'80 questões, 20 matérias · aprova com 40'}</p></div>
-  <div class="card pad"><div class="map" id="map" aria-label="Mapa das 80 questões">${cells}</div><p class="maplabel" id="maplabel" style="margin-top:14px">${won?'Colorido é o que você já tende a acertar no pior cenário. Só contam matérias com pelo menos 3 respostas.':'Cada bloco é uma questão da prova. Eles ganham cor quando você acerta a matéria com consistência.'}</p></div></section>`}
+ return `<section class="progress-map"><p class="small muted">${won?`${won} das 80 cadeiras já tendem a ser suas · aprova com 40`:'80 questões, 20 matérias · aprova com 40'}</p>
+  <div class="map" id="map" aria-label="Mapa das 80 questões">${cells}</div><p class="maplabel" id="maplabel" style="margin-top:14px">${won?'Colorido é o que você já tende a acertar no pior cenário. Só contam matérias com pelo menos 3 respostas.':'Cada bloco é uma questão da prova. Eles ganham cor quando você acerta a matéria com consistência.'}</p></section>`}
 function bindMap(){const map=$('#map'),lab=$('#maplabel');if(!map)return;const pj=projection();
  const show=d=>{map.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',c.dataset.d===d));const s=D[d],sb=pj.sub[d];const cs=[...map.querySelectorAll(`.cell[data-d="${d}"]`)];lab.innerHTML=`${ic(d,'s')} <b>${esc(s.nome)}</b> · questões ${cs[0].dataset.n} a ${cs[cs.length-1].dataset.n} · ${sb.done>=3?`entre ${Math.floor(sb.lo)} e ${Math.round(sb.hi)} de ${s.q}`:`${s.q} pontos, poucas respostas ainda`}`};
  map.addEventListener('pointerover',e=>{const c=e.target.closest('.cell');if(c)show(c.dataset.d)});
  map.addEventListener('focusin',e=>{const c=e.target.closest('.cell');if(c)show(c.dataset.d)});
  map.addEventListener('pointerleave',()=>map.querySelectorAll('.cell').forEach(c=>c.classList.remove('on')))}
+function studyWeek(last){
+ const fmt=new Intl.DateTimeFormat('pt-BR',{weekday:'short',timeZone:'UTC'});
+ const week=Array.from({length:7},(_,i)=>{
+  const day=last-6+i;
+  return {day,label:fmt.format(new Date(day*864e5)).replace(/\.$/,''),stops:S.day[day]||0};
+ });
+ const total=week.reduce((sum,d)=>sum+d.stops,0),max=Math.max(1,...week.map(d=>d.stops));
+ return `<section class="study-panel week-panel">
+  <header><div><h2>Ritmo de estudo</h2><p class="small muted">Últimos 7 dias</p></div><p class="week-total"><b>${total}</b> ${plural(total,'etapa','etapas')}</p></header>
+  <ol class="week-bars" aria-label="Etapas concluídas por dia">${week.map(({day,label,stops})=>`<li class="${day===last?'current':''}" aria-label="${dfmt(day)} · ${stops} ${plural(stops,'etapa','etapas')}">
+    <span class="week-count" aria-hidden="true">${stops||''}</span><div class="week-slot" aria-hidden="true"><i class="${stops?'':'empty'}" style="--height:${pct(stops,max)}%"></i></div><span aria-hidden="true">${label}</span>
+   </li>`).join('')}</ol>
+  <p class="week-today small muted">Hoje <strong>${stopsToday()} de ${goalToday()} etapas</strong></p>
+ </section>`;
+}
+function examOutlook(pj,p,st){
+ const has=pj.n>=20,missing=20-pj.n;
+ return `<section class="outlook" aria-labelledby="outlook-title">
+  <div class="outlook-head"><h2 id="outlook-title">Previsão de nota</h2>${has?`<button class="outlook-method" data-act="projection-method">Como é calculada</button>`:''}</div>
+  ${has?`<div class="outlook-score"><strong>${pj.lo}–${pj.hi}</strong><span>de 80</span></div>
+   <p class="outlook-note">Estimativa com ${pj.n} respostas · confiança ${esc(pj.conf)}</p>
+   <div class="outlook-scale" aria-label="Entre ${pj.lo} e ${pj.hi} acertos, de 80. Meta de 40.">
+    <div class="outlook-track" aria-hidden="true" style="--lo:${pj.lo/80*100}%;--span:${(pj.hi-pj.lo)/80*100}%"><i></i><b></b></div>
+    <div class="outlook-axis" aria-hidden="true"><span>0</span><span>40 · meta</span><span>80</span></div>
+   </div>`:`<p class="outlook-start">${p.done?'Sua estimativa está tomando forma':'Seu estudo começa aqui'}</p>
+   <p class="outlook-note">Responda mais ${missing} ${plural(missing,'questão','questões')} para ver a primeira projeção.</p>
+   <div class="outlook-scale"><div class="outlook-track sampling" role="progressbar" aria-label="Respostas para liberar a previsão" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${pj.n}" style="--lo:0%;--span:${pj.n*5}%"><i></i></div>
+    <div class="outlook-axis"><span>${pj.n} de 20 respondidas</span><button class="outlook-method" data-tab="hoje">Estudar hoje ${I.chr}</button></div>
+   </div>`}
+  <dl class="outlook-stats">
+   <div><dt>Respondidas</dt><dd>${p.done}</dd></div>
+   <div><dt>Acerto geral</dt><dd>${p.done?pct(p.ok,p.done)+'%':'—'}</dd></div>
+   <div><dt>Sequência</dt><dd>${st} <span>${plural(st,'dia','dias')}</span></dd></div>
+  </dl>
+ </section>`;
+}
 function rProgresso(){
- const pj=projection(),p=progress(),st=streak(),bs=bestStreak(),has=pj.n>=20,t=today();
- const dow=k=>new Date(k*864e5).getUTCDay(),start=t-dow(t)-17*7;
+ const pj=projection(),p=progress(),st=streak(),bs=bestStreak(),t=today();
+ const start=t-new Date(t*864e5).getUTCDay()-17*7;
  let heat='';for(let k=start;k<=t;k++){const x=S.xp[k]||0,l=!x?'':x>=50?'l3':x>=25?'l2':'l1';heat+=`<i class="${l} ${k===t?'t':''}" title="${dfmt(k)}"></i>`}
  const rows=C.study.map(s=>{const pr=progress(s.id),acc=(pr.ok+1)/(pr.done+2);return{s,pr,gain:s.q*(1-acc)}}).sort((a,b)=>b.gain-a.gain);
  const next=rows.find(({pr})=>pr.done>=3&&pr.ok/pr.done<.5);
  const hist=S.hist.slice(-8).reverse();
  const settingsOpen=$('#progress-settings')?.open||V.resetAsk;
- app.innerHTML=`<section class="progress-overview"><header class="pghead"><div class="pg-t"><h1>Progresso</h1></div></header>
- ${p.done?`<section class="stats" aria-label="Seu estudo">
-  <div class="stat"><span class="small muted">Questões respondidas</span><b>${p.done}</b></div>
-  <div class="stat"><span class="small muted">Acerto geral</span><b>${pct(p.ok,p.done)}%</b></div>
-  <div class="stat"><span class="small muted">Sequência</span><b>${st} ${plural(st,'dia','dias')}</b></div>
- </section>`:`<p class="progress-note">Seu desempenho aparece aqui depois da primeira questão.</p><button class="btn pri" data-tab="hoje" style="margin-top:16px">Ir para Hoje</button>`}
- ${next?`<section class="study-panel progress-next"><div><p class="eyebrow">Reforçar agora</p><h2>${esc(next.s.nome)}</h2><p class="small muted">${pct(next.pr.ok,next.pr.done)}% em ${next.pr.done} questões respondidas</p></div><button class="btn pri" data-train="${esc(next.s.id)}">Treinar matéria</button></section>`: ''}
- <section class="study-section" aria-labelledby="forecast-title">
-  <h2 id="forecast-title">Previsão de nota</h2>
-  ${has?`<div class="card pad score"><div><div class="big">${pj.lo}–${pj.hi}<small> / 80</small></div><p class="progress-note">Estimativa com ${pj.n} respostas · confiança ${esc(pj.conf)}.</p></div><div><div class="gauge" aria-hidden="true"><i class="band" style="left:${pj.lo/80*100}%;width:${(pj.hi-pj.lo)/80*100}%"></i><span class="line"></span></div><div class="gscale" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div><p class="small muted" style="margin-top:12px">Referência: 40 acertos.</p></div></div>`:`<p class="progress-note">${pj.n} de 20 questões respondidas para gerar uma estimativa.</p>`}
- </section>
- <section class="study-section" aria-label="Mais detalhes de progresso">
-  ${studyDetails('Como calculamos a previsão','<p class="progress-note">A estimativa considera seu desempenho em cada matéria e o número de questões dela na prova. Ela é uma faixa e muda conforme você responde novas questões.</p>')}
+ app.innerHTML=`<div class="progress-overview">
+ <header class="atlas-header"><h1>Progresso</h1></header>
+ <div class="progress-grid">
+ ${examOutlook(pj,p,st)}
+ ${studyWeek(t)}
+ ${next?`<section class="study-panel progress-next"><div class="progress-weak">${ic(next.s.id,'s')}<div><p class="eyebrow">Reforçar agora</p><h2>${esc(next.s.nome)}</h2><p class="small muted">${pct(next.pr.ok,next.pr.done)}% em ${next.pr.done} questões respondidas</p></div></div><button class="btn pri" data-train="${esc(next.s.id)}">Treinar matéria</button></section>`:''}
+ </div>
+ <section class="study-panel progress-details" aria-labelledby="progress-detail-title">
+  <h2 id="progress-detail-title">Desempenho em detalhe</h2>
+  ${studyDetails('Desempenho por matéria',`<ul class="progress-subjects">${rows.map(({s,pr})=>`<li>${ic(s.id,'s')}<span><b>${esc(s.nome)}</b><small>${pr.done} de ${pr.total} questões</small></span><span class="num" aria-label="${pr.done?pct(pr.ok,pr.done)+'% de acerto':'Sem respostas'}">${pr.done?pct(pr.ok,pr.done)+'%':'—'}</span></li>`).join('')}</ul>`)}
   ${studyDetails('Mapa da prova',mapSection(pj))}
-  ${studyDetails('Desempenho por matéria',`<section class="sec"><div class="card pad" style="padding-block:8px">${rows.map(r=>`<div class="srow">${ic(r.s.id,'s')}<div><b style="font-weight:600">${esc(r.s.nome)}</b><div class="tiny muted">${r.pr.done} de ${r.pr.total} feitas · vale ${r.s.q}</div></div><div class="bar"><i style="width:${r.pr.done?pct(r.pr.ok,r.pr.done):0}%;background:${r.pr.done&&pct(r.pr.ok,r.pr.done)>=50?'var(--greenF)':'var(--flame)'}"></i></div><b class="num" style="text-align:right;font-weight:600">${r.pr.done?pct(r.pr.ok,r.pr.done)+'%':'—'}</b><button class="btn sm" data-train="${r.s.id}">Treinar</button></div>`).join('')}</div></section>`)}
-  ${studyDetails('Constância',`<p class="progress-note">Maior sequência: ${bs} ${plural(bs,'dia','dias')}.</p><section class="sec"><div class="sechead"><p class="small muted">Últimas 18 semanas · quanto mais escuro, mais você estudou no dia</p></div><div class="card pad"><div class="heat" role="img" aria-label="Dias de estudo nas últimas 18 semanas">${heat}</div></div></section>`)}
-  ${hist.length?studyDetails('Histórico de simulados',`<section class="sec"><div class="card pad" style="padding-block:8px">${hist.map(h=>`<div class="srow" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b style="font-weight:600">${esc(h.lb)}</b><div class="tiny muted">${dfmt(h.d)}${h.ms?` · ${Math.round(h.ms/6e4)} min`:''}</div></div><span class="badge ${h.ok/h.n>=.5?'g':'r'}">${h.ok}/${h.n}</span><b class="num">${pct(h.ok,h.n)}%</b></div>`).join('')}</div></section>`):''}
+  ${studyDetails('Constância',`<p class="small muted">Maior sequência de ${bs} ${plural(bs,'dia','dias')} · últimas 18 semanas</p><div class="heat" role="img" aria-label="Dias de estudo nas últimas 18 semanas">${heat}</div>`)}
+  ${hist.length?studyDetails('Histórico de simulados',`<ul class="progress-subjects">${hist.map(h=>`<li><span><b>${esc(h.lb)}</b><small>${dfmt(h.d)}${h.ms?` · ${Math.round(h.ms/6e4)} min`:''}</small></span><span class="num">${h.ok}/${h.n}</span></li>`).join('')}</ul>`):''}
+  <details class="study-details" id="projecao-metodo"><summary>Como calculamos a previsão ${I.chr}</summary><div class="study-detail-body"><p class="small muted">A faixa leva em conta seu desempenho por matéria e o peso de cada uma na prova. A previsão muda conforme você responde novas questões.</p></div></details>
+ </section>
+ <section class="progress-settings" aria-label="Configurações de estudo">
   <details class="study-details" id="progress-settings" ${settingsOpen?'open':''}><summary>Meta e armazenamento ${I.chr}</summary><div class="study-detail-body"><div class="grid2">
   <div class="card pad"><h3>Meta diária</h3><p class="small muted" style="margin-top:4px">Uma etapa é uma lição, uma revisão ou um simulado. O Magna nunca deixa a meta abaixo do ritmo para chegar ao topo até a prova: hoje, ${pace().per} ${plural(pace().per,'etapa','etapas')}.</p><div class="goals" style="margin-bottom:0">${GOALS.map(g=>`<button class="goal" data-goal="${g[0]}" aria-pressed="${S.goal===g[0]}"><b>${g[1]} · ${g[0]} etapas</b><span>${g[2]}</span></button>`).join('')}</div></div>
   <div class="card pad"><h3>Seu progresso</h3><p class="small muted" style="margin-top:4px">${Sync.ref?'Salvo na sua conta e sincronizado entre os seus aparelhos.':'Salvo neste navegador.'}</p>${V.resetAsk?`<p style="margin-top:16px;font-weight:600">Apagar respostas, trilha, XP e revisões? Não dá para desfazer.</p><div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="resetno">Cancelar</button><button class="btn sm" data-act="resetyes" style="background:var(--red);color:#fff">Apagar tudo</button></div>`:`<button class="btn sm" data-act="reset" style="margin-top:16px">Começar do zero</button>`}</div>
   </div></div></details>
- </section></section>`;
+ </section></div>`;
  bindMap();
 }
 
@@ -2606,8 +2692,8 @@ const ACT={
  subno(){V.ses.subAsk=false;drawFoot()},
  redo(){const z=V.ses;startTreino(z.res.wrong.map(o=>o.x),'Rever os erros',Boolean(z.node||z.returnTrail))},
  tv(t){const v=t.dataset.v==='lista'?'lista':'cena';if((S.tv||'cena')===v)return;S.tv=v;save();vt(()=>rTrilha())},
- unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){window.scrollBy(0,n.getBoundingClientRect().top-y0);n.focus({preventScroll:true})}},
- all(t){V.all=t.dataset.k;fillExplorar();window.scrollTo({top:0})},
+ unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){studyScroller().scrollBy(0,n.getBoundingClientRect().top-y0);n.focus({preventScroll:true})}},
+ all(t){V.all=t.dataset.k;fillExplorar();scrollStudy()},
  allx(){const k=V.all;V.all=null;V.quick=k;fillExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
  quick(t){const key=t.dataset.k;V.quick=V.quick===key?'':key;fillExplorar();
   if(V.quick){const panel=$('#consulta-resultado');panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})}
@@ -2624,6 +2710,7 @@ const ACT={
  grade(){grade(V.disc)},
  reset(){V.resetAsk=true;render()},
  resetno(){V.resetAsk=false;render()},
+ 'projection-method'(){const details=$('#projecao-metodo');details.open=true;details.querySelector('summary').focus({preventScroll:true});details.scrollIntoView({block:'nearest'})},
  tocur(){scrollTrail(matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')},
  resetyes(){const keep=S.goal;S={goal:keep,seen:1};migrate();save();V.resetAsk=false;render();toast('Progresso apagado.')}
 };
@@ -2670,9 +2757,9 @@ document.addEventListener('keydown',e=>{
  if(z.mode==='prova'&&!z.res){if(k==='arrowright')ACT.pnext();else if(k==='arrowleft')ACT.pprev()}
 });
 window.addEventListener('hashchange',()=>{if(V.ses)return;const h=location.hash.slice(1),tab=OLDTAB[h]||h;
- if(practicePath(h)){render();window.scrollTo({top:0});app.querySelector('h1')?.focus({preventScroll:true});return}
- if(h.startsWith('m-')&&D[h.slice(2)]){if(V.subj===h.slice(2))return;vt(()=>{V.subj=h.slice(2);render();window.scrollTo({top:0})});return}
- if(TABS.some(t=>t[0]===tab)){const back=!!V.subj&&tab===V.tab,y=V.prevY||0;if(tab===V.tab&&!V.subj)return;vt(()=>{V.tab=tab;V.subj=null;render();window.scrollTo({top:back?y:0})})}});
+ if(practicePath(h)){render();scrollStudy();app.querySelector('h1')?.focus({preventScroll:true});return}
+ if(h.startsWith('m-')&&D[h.slice(2)]){if(V.subj===h.slice(2))return;vt(()=>{V.subj=h.slice(2);render();scrollStudy()});return}
+ if(TABS.some(t=>t[0]===tab)){const back=!!V.subj&&tab===V.tab,y=V.prevY||0;if(tab===V.tab&&!V.subj)return;vt(()=>{V.tab=tab;V.subj=null;render();scrollStudy(back?y:0)})}});
 
 /* ================= BOOT ================= */
 Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([q,c])=>{
