@@ -20,7 +20,7 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 
 ## Decisões de design (aprovadas)
 - Direção v3 em `DESIGN.md`/`PRODUCT.md`: cartões navy, serifa editorial, dourado só como destaque, mono para rótulos. Celular primeiro; fatos com fonte.
-- Top 10 temas e Provas anteriores: **manter a estrutura em carrossel** (o dono pediu explicitamente), só melhorar o visual. Top 10 (pedido do dono, 11/12): posição como "01" em serifa grande, sangrando pela borda direita do cartão e se dissolvendo para baixo (ouro no pódio, prata nos demais), sobre fundo de luz difusa com grão no lugar da foto.
+- Top 10 temas e Provas anteriores: **manter a estrutura em carrossel** (o dono pediu explicitamente), só melhorar o visual. Top 10 (pedido do dono, 11/12): posição como "01" em serifa grande, sangrando pela borda direita do cartão e se dissolvendo para baixo (ouro no pódio, prata nos demais), sobre fundo de luz difusa com grão no lugar da foto. Esse fundo vale para todos os cartões escuros (Matérias, Provas, Dossiês, faixas da trilha), também a pedido do dono.
 - Botão principal = o creme do Dossiê ("Voltar à trilha") em todo o app; azul só em link (pedido do dono em 11/12).
 - Discursivas ficam, explicadas como treino para a 2ª fase; a carreira dos dossiês também fica, com uma linha de explicação.
 - Metas: Leve 2 · Regular 4 · Firme 6 · Intenso 8 etapas/dia (constante `GOALS`, usada no primeiro acesso e no Progresso).
