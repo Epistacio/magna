@@ -807,7 +807,7 @@ svg .u{fill:currentColor;stroke:none}svg .f{fill:currentColor;opacity:.16;stroke
 .mtmap .mtn.mini .mttip{display:none}
 .mtscene .mtsheet .btn{margin-top:8px;min-height:44px;width:100%}
 /* in the app the tab bar floats over the bottom of the screen, so on phones the stop card sits at the top of the scene */
-.mtscene.narrow .mtsheet{top:12px;bottom:auto}
+.mtscene.narrow .mtsheet{top:auto;bottom:12px}
 .mtscene .mtfin{max-width:min(420px,calc(100% - 32px))}
 .trail3 .units{margin-top:18px;display:grid;gap:12px}
 .tvseg{display:inline-flex;gap:2px;padding:4px;border-radius:999px}
@@ -1363,6 +1363,65 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .study-tile strong{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.05;letter-spacing:-.012em}
 .study-tile small{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:6px}
 
+/* ===== Trilha v3: study-order DOM drawn bottom-up, locks with a way forward, pace, sticky unit bar ===== */
+.trail3 .pghead{flex-wrap:nowrap;align-items:center}
+.trail3 .pg-act{flex:0 0 auto}
+.trail3 .pg-act .tvseg{width:auto}
+.trail3 .tvseg button{min-height:40px;padding:0 14px;font-size:13.5px;flex:none}
+.trail3 .tvseg button svg{width:16px;height:16px}
+.trail-pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 var(--sp-4);font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.trail-pace b{color:var(--gold);font-weight:600}
+.trail-pace .link{font-family:var(--font);font-size:13px;letter-spacing:0;text-transform:none;margin-left:auto}
+.trail-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 var(--sp-4);padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:14px}
+.trail-note.reward{background:var(--atlas-paper);color:var(--atlas-ink);border-color:#ffffff1a}
+.trail-note.reward b{font-family:var(--serif);font-weight:500;font-size:17px}
+.trail-note.reward .link{color:var(--atlas-muted)}
+.trail-note .row{gap:12px;align-items:center}
+.trail-stick{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+@media(min-width:761px){.trail-stick{top:calc(env(safe-area-inset-top,0px) + 82px)}}
+.ts-unit{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0;min-height:40px;text-align:left;color:var(--ink)}
+.ts-unit .ts-k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+.ts-unit b{font-family:var(--serif);font-weight:500;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ts-unit .ts-m{font-size:12px;color:var(--ink3);margin-left:auto;white-space:nowrap}
+.ts-unit svg{width:16px;height:16px;align-self:center;color:var(--ink3);transform:rotate(90deg)}
+.trail3 .climb .unit:not(.locked):not(.lockgroup){display:grid}
+.trail3 .climb .unit .nodes{order:-1}
+.trail3 .climb .unit.locked,.trail3 .climb .unit.lockgroup{width:min(100%,520px);justify-self:center;margin-top:var(--sp-2)}
+.locked-unit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+.locked-unit .lk-t h2{font-size:var(--fs-md);font-weight:600;font-family:var(--font);letter-spacing:-.01em}
+.locked-unit .lk-t p{margin-top:2px;font-size:12.5px;color:var(--ink3)}
+.lockgroup .lg-head{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px 8px 17px;border:1px dashed var(--line);border-radius:14px;text-align:left;color:var(--ink2)}
+.lockgroup .lg-head .lock-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fill)}
+.lockgroup .lg-head .lock-mark svg{width:14px;height:14px}
+.lockgroup .lg-t b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.lockgroup .lg-t .num{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.lockgroup .lg-head>svg{width:16px;height:16px;transform:rotate(-90deg);transition:transform .2s}
+.lockgroup .lg-head[aria-expanded=true]>svg{transform:rotate(90deg)}
+.lg-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column-reverse;border-top:1px solid var(--line)}
+.lg-list li{border-bottom:1px solid var(--line)}
+.lg-list button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 6px;text-align:left;color:var(--ink2);font-size:14.5px}
+.lg-list .num{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+.lk-themes{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.lk-themes li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lk-themes .num{font-family:var(--serif);font-weight:500;font-size:17px;color:var(--ink2)}
+.units-pick li{padding:0}
+.units-pick button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;font-size:15px;color:var(--ink)}
+.units-pick .num{font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+.units-pick svg{width:14px;height:14px}
+.summit .dateline{justify-content:center;gap:12px;width:auto;margin:0}
+.summit h2{font-size:clamp(26px,4vw,32px)}
+.summit .sm-sub{margin-top:6px;font-size:14px;color:var(--ink2);max-width:40ch}
+.summit .sm-act{justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+.peakwrap{position:relative;width:min(320px,100%);margin-top:8px}
+.peakwrap .peak{display:block;width:100%;height:auto}
+.peakwrap .pt{position:absolute;left:50%;bottom:0;width:2px;height:2px}
+.peak .seal{fill:var(--gold)}
+.peak .seal-m{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:420px){.trail-pace .link{margin-left:0}.ts-unit .ts-m,.ts-unit .ts-k{display:none}}
+.lockgroup{position:relative;z-index:1}
+.lg-list{position:relative;background:var(--bg)}
+.lockgroup .lg-head{background:var(--bg)}
+
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1636,7 +1695,7 @@ function openSubj(id){if(!D[id])return;V.prevY=mobileLayout.matches?app.scrollTo
 // Smooth page changes where the browser supports view transitions; instant otherwise.
 function vt(fn){if(document.startViewTransition&&!document.hidden&&!matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
 function render(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:rTrilha,explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
-function go(tab){V.subjPushed=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();scrollStudy();queueMobileViewport()})}
+function go(tab){V.subjPushed=false;if(tab!=='trilha')V.tvOnce=null;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();scrollStudy();queueMobileViewport()})}
 function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
@@ -1700,7 +1759,7 @@ sc.innerHTML=`<canvas class="mtcv" aria-hidden="true"></canvas><div class="mtmap
  <div class="mtann" aria-live="polite"><span>Nova matéria</span><b></b><small></small></div><div class="mtsheet"></div>
  <div class="mtfin"><b>Você chegou ao topo.</b><span></span><button class="btn white" data-act="sim80">Fazer o simulado completo</button>${BL?'<button class="mtrev" data-mt="replay">Ver a chegada de novo</button>':''}</div>
  <div class="mtcarta" aria-live="polite"><span>Carta Magna</span><b>Sua aprovação começa aqui.</b><small>Você atravessou as 20 matérias da trilha.</small></div><button class="mtskip" data-mt="skip">Pular</button>
- <p class="mtfb" hidden>Não foi possível abrir a cena em 3D neste navegador. A trilha continua funcionando pela lista de unidades abaixo.</p>`;
+ <p class="mtfb" hidden>Não foi possível abrir a montanha em 3D neste navegador. A trilha continua na Lista.</p>`;
 const tmap=sc.querySelector('.mtmap'),cv=sc.querySelector('.mtcv'),TH=window.THREE,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -2169,51 +2228,89 @@ function mountainReady(){return MTload||(MTload=loadJS('https://cdnjs.cloudflare
 
 // Read bottom to top: base, then Unit 1 (Ética) climbing to the final simulado and the summit.
 let trailRO=null,trailIO=null,trailReach=null,trailFresh=null;
-function trailOff(){if(trailRO){trailRO.disconnect();trailRO=null}if(trailIO){trailIO.disconnect();trailIO=null}}
+function trailOff(){if(trailRO){trailRO.disconnect();trailRO=null}if(trailIO){trailIO.disconnect();trailIO=null}if(trailScroll){studyScroller().removeEventListener('scroll',trailScroll);window.removeEventListener('scroll',trailScroll);app.removeEventListener('scroll',trailScroll);trailScroll=null}}
 function rTrilha(anchor=true){
  trailOff();
- const cena=S.tv!=='lista';
+ const cena=!V.tvFail&&(V.tvOnce==='cena'||(V.tvOnce!=='lista'&&S.tv==='cena'));
  const done=PATH.filter(n=>S.done[n.id]).length,cur=curNode(),P=pct(done,PATH.length),N=PATH.length;
- const gi=new Map(PATH.map((n,i)=>[n.id,i])),reachNow=cur?PATH.indexOf(cur)+1:N+1;
+ const gi=new Map(PATH.map((n,i)=>[n.id,i])),reachNow=cur?PATH.indexOf(cur)+1:N+1,cu=cur?cur.unit:UNITS.length;
  if(!cena&&anchor&&cur&&V.open)V.open[UNITS[cur.unit].d]=true;
  // stops finished since the trail was last shown: the camera climbs that stretch when the mountain appears
- trailFresh=trailReach!==null&&reachNow>trailReach?[trailReach,reachNow]:null;trailReach=reachNow;const fresh=trailFresh;
+ trailFresh=trailReach!==null&&reachNow>trailReach?[trailReach,reachNow]:null;trailReach=reachNow;let fresh=trailFresh;
+ // a new subject (or the summit) opened since the last visit: the mountain is offered as the reward, not forced as the default
+ if(fresh){const opened=UNITS.find(u=>u.idx>0&&gi.get(u.nodes[0].id)+1>fresh[0]&&gi.get(u.nodes[0].id)+1<=fresh[1]);if(opened||!cur)V.reward={u:opened?opened.d:null,fresh}}
+ if(cena&&V.tvOnce==='cena'&&V.reward){fresh=V.reward.fresh;V.reward=null}
+ const pc=pace(),g=goalToday(),fmt=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+ const eta=pc.left?fmt(Date.now()+Math.ceil(pc.left/g)*864e5):null,prova=fmt(C.meta.prova+'T12:00:00-03:00');
+ const rw=V.reward&&!cena?V.reward:null;
  app.innerHTML=`<div class="trail3">
-  <header class="pghead"><div class="pg-t"><h1>Trilha</h1></div><div class="pg-act"><div class="tvseg" role="radiogroup" aria-label="Como ver a trilha"><button role="radio" aria-checked="${cena}" data-act="tv" data-v="cena">${I.lotus}Com cenário</button><button role="radio" aria-checked="${!cena}" data-act="tv" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Sem cenário</button></div></div></header>
-  <div class="trail-progress"><strong>${done} de ${N} etapas</strong><div class="bar" aria-hidden="true"><i style="width:${P}%"></i></div>${!cena?`<button class="link" data-act="tocur">${cur?'Ir à etapa atual':'Ver o cume'}</button>`:''}</div>
-  ${cena?`<div class="mthost" id="mthost"><div class="mtload"><span></span>Montando a montanha…</div></div>`:`<section class="units climb" aria-label="Trilha da base ao cume"><svg class="rope" aria-hidden="true"></svg>
+  <header class="pghead"><div class="pg-t"><h1>Trilha</h1></div><div class="pg-act"><div class="tvseg" role="radiogroup" aria-label="Como ver a trilha"><button role="radio" aria-checked="${!cena}" data-act="tv" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Lista</button><button role="radio" aria-checked="${cena}" data-act="tv" data-v="cena"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6.5-11 4 6 2.5-3.5L21 20z"/></svg>Montanha</button></div></div></header>
+  <div class="trail-progress"><strong class="num">${done} de ${N} etapas</strong><div class="bar" aria-hidden="true"><i style="width:${P}%"></i></div>${!cena&&cur?`<button class="link" data-act="tocur">Ir à etapa atual</button>`:''}</div>
+  <p class="trail-pace">${pc.left?`<span>${daysLeft()} ${plural(daysLeft(),'dia','dias')} até a prova</span><span>Meta de ${g} ${plural(g,'etapa','etapas')} por dia · cume em <b>${eta}</b></span>`:`<span>Trilha concluída</span><span>Prova em ${prova}</span>`}<button class="link" data-act="chance">O que é a chance de cair?</button></p>
+  ${V.tvFail?`<div class="trail-note"><span>A montanha 3D não abriu neste aparelho. A trilha segue aqui na lista.</span><button class="link" data-act="mtretry">Tentar de novo</button></div>`:''}
+  ${rw?`<div class="trail-note reward"><span>${rw.u?`Nova matéria aberta: <b>${esc(D[rw.u].nome)}</b>`:'Você chegou ao cume'}</span><span class="row"><button class="btn sm pri" data-act="mtonce">${rw.u?'Ver a subida na montanha':'Ver a chegada na montanha'}</button><button class="link" data-act="rewardno">Agora não</button></span></div>`:''}
+  ${cena&&V.tvOnce==='cena'?`<div class="trail-note"><span>Vista da montanha</span><button class="link" data-act="mtlist">Voltar para a lista</button></div>`:''}
+  ${cena?`<div class="mthost" id="mthost"><div class="mtload"><span></span>Montando a montanha…</div></div>`:`${cur?stickHTML(UNITS[cur.unit]):''}<section class="units climb" aria-label="Trilha da base ao cume, em ordem de estudo"><svg class="rope" aria-hidden="true"></svg>
+    <div class="base" style="order:2000;--g1:var(--blueBtn)"><span class="pin" data-i="0" data-u="S" aria-hidden="true"></span><b>Base da montanha</b></div>
+    ${UNITS.filter(u=>u.idx<=cu+1).map(u=>unitHTML(u,cur,gi)).join('')}
+    ${lockGroupHTML(cu,gi)}
     ${summitHTML(!cur,N)}
-    ${[...UNITS].reverse().map(u=>unitHTML(u,cur,gi)).join('')}
-    <div class="base" style="--g1:var(--blueBtn)"><span class="pin" data-i="0" data-u="S" aria-hidden="true"></span><b>Base da montanha</b></div>
    </section>`}
  </div>`;
  if(!cena){
   const list=$('.climb');
   if(typeof ResizeObserver==='function'){trailRO=new ResizeObserver(drawTrail);trailRO.observe(list);}
-  requestAnimationFrame(()=>{if(!list.isConnected)return;drawTrail();if(anchor)scrollTrail('instant')});
+  requestAnimationFrame(()=>{if(!list.isConnected)return;drawTrail();if(anchor)scrollTrail('instant');trailStick()});
+  trailScroll=()=>{if(trailScroll._r)return;trailScroll._r=requestAnimationFrame(()=>{trailScroll._r=0;trailStick()})};
+  studyScroller().addEventListener('scroll',trailScroll,{passive:true});
   return;
  }
- mountainReady().then(mt=>{const host=$('#mthost');if(!host||V.tab!=='trilha'||V.subj)return;
-  if(!mt||!mt.ok){host.innerHTML='<p class="card pad small muted">Não foi possível abrir a montanha em 3D neste navegador. Escolha <b>Sem cenário</b> acima para seguir a trilha em lista.</p>';host.style.minHeight='0';return}
+ const fallback=()=>{V.tvFail=true;V.tvOnce=null;if(V.tab==='trilha'&&!V.subj)rTrilha()};
+ Promise.race([mountainReady(),new Promise(r=>setTimeout(()=>r('slow'),20000))]).then(mt=>{const host=$('#mthost');if(!host||V.tab!=='trilha'||V.subj)return;
+  if(mt==='slow'||!mt||!mt.ok){fallback();return}
   host.replaceChildren(mt.el);mt.refresh();mt.show(reachNow-1,fresh?fresh[0]-1:null)});
 }
+let trailScroll=null;
+function stickHTML(u){
+ const dn=u.nodes.filter(n=>S.done[n.id]).length;
+ return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="Escolher unidade"><span class="ts-k">Unidade ${u.idx+1}</span><b>${esc(D[u.d].nome)}</b><span class="ts-m num">${dn} de ${u.nodes.length}</span>${I.chr}</button><button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
+}
+// The bar at the top names the unit you are looking at while you scroll the trail.
+function trailStick(){
+ const st=$('#tstick');if(!st)return;const line=st.getBoundingClientRect().bottom+48;
+ let best=null;document.querySelectorAll('.climb .unit[data-unit]:not(.locked)').forEach(sec=>{const r=sec.getBoundingClientRect();if(r.top<=line&&r.bottom>=line-8)best=sec.dataset.unit});
+ if(!best){const c=curNode();best=c?UNITS[c.unit].d:null}
+ if(!best||st.dataset.u===best)return;const u=UNITS.find(x=>x.d===best);if(!u)return;
+ st.outerHTML=stickHTML(u);
+}
 function summitHTML(won,N){
- return `<div class="summit${won?' won':''}"><p class="eyebrow">Topo da trilha</p><h2>${won?'Você chegou ao topo':'Aprovação no '+esc(C.meta.edicao)}</h2>
- <svg class="peak" viewBox="0 0 320 132" aria-hidden="true"><defs><linearGradient id="pkg" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="pkm"><rect width="320" height="132" fill="url(#pkg)"/></mask></defs>
+ const dia=new Date(C.meta.prova+'T12:00:00-03:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+ return `<div class="summit${won?' won':''}" style="order:0"><p class="dateline"><span>Cume</span><span>Carta Magna</span></p><h2>${won?'Você chegou ao topo':'Aprovação no '+esc(C.meta.edicao)}</h2><p class="sm-sub">${won?'Sua aprovação começa aqui. Você atravessou as 20 matérias da trilha.':'Prova em '+dia}</p>
+ ${won?`<div class="row sm-act"><button class="btn pri" data-act="sim80">Fazer o simulado completo</button><button class="btn" data-act="mtonce">Ver a chegada na montanha</button></div>`:''}
+ <div class="peakwrap"><svg class="peak" viewBox="0 0 320 132" aria-hidden="true"><defs><linearGradient id="pkg" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="pkm"><rect width="320" height="132" fill="url(#pkg)"/></mask></defs>
  <g mask="url(#pkm)"><path class="f" d="M0 132V100l30-12 28 8 38-30 26 14 20-10 22 12 30-24 30 20 26-12 34 18 36-8V132z"/><path class="m" d="M40 132l74-64 16 11 30-55 30 46 16-10 80 72z"/><path class="s" d="M160 24l12 22-6-3-6 8-6-7-6 4z"/></g>
- <path class="tr" d="M160 130l-20-16 38-14-30-14 24-14-16-14 5-14"/><path class="pole" d="M160 24V5"/><path class="fl" d="M161 5h15l-4 5 4 5h-15z"/></svg><i class="pt" data-i="${N+1}" data-u="S"></i></div>`;
+ <path class="tr" d="M160 132l-20-18 38-14-30-14 24-14-16-14 4-14"/><circle class="seal" cx="160" cy="12" r="9"/><path class="seal-m" d="M155.5 12.5l3 3 6-7"/></svg><i class="pt" data-i="${N+1}" data-u="S"></i></div></div>`;
 }
 function unitHTML(u,cur,gi){
- const s=D[u.d],cu=cur?.unit??UNITS.length-1;
+ const s=D[u.d],cu=cur?.unit??UNITS.length-1,ord=`order:${1000-u.idx}`;
  // O cartão fica na entrada da unidade, entre a última etapa anterior e a primeira desta matéria.
  const anchor=`<i class="unit-anchor" data-i="${gi.get(u.nodes[0].id)+.5}" data-u="${u.d}" aria-hidden="true"></i>`;
- if(u.idx>cu)return `<section class="unit locked" data-unit="${u.d}">
- <div class="locked-unit">${anchor}<h2>${esc(s.nome)}<span class="sr">, unidade bloqueada</span></h2><span class="lock-mark">${I.lock}</span></div></section>`;
- const dn=u.nodes.filter(n=>S.done[n.id]).length,all=dn===u.nodes.length;
- const open=V.open?.[u.d]??!(all&&u.idx<cu-1);
- return `<section class="unit ${open?'':'closed'}" style="${gv(u.d)}" data-unit="${u.d}">
- ${open?`<div class="nodes">${[...u.nodes].reverse().map(n=>nodeHTML(n,gi.get(n.id),cur)).join('')}</div>`: ''}
- <div class="ubanner ph">${anchor}<div><p class="eyebrow">Unidade ${u.idx+1} · ${s.q} ${plural(s.q,'questão','questões')} na prova</p><h2>${esc(s.nome)}</h2><p>${all?'Unidade concluída':`${dn} de ${u.nodes.length} etapas concluídas`}</p><span class="ubar" aria-hidden="true"><i style="width:${pct(dn,u.nodes.length)}%"></i></span></div><div class="ubtns"><button class="btn glass sm" data-act="unit" data-u="${u.d}" aria-expanded="${open}">${open?'Recolher':'Ver etapas'}</button><button class="btn glass sm" data-subj="${u.d}">Resumo</button></div></div></section>`;
+ if(u.idx>cu){const prev=UNITS[u.idx-1],last=prev.nodes[prev.nodes.length-1];
+  return `<section class="unit locked next" data-unit="${u.d}" style="${ord}">
+ <div class="locked-unit">${anchor}<span class="lock-mark">${I.lock}</span><div class="lk-t"><h2>${esc(s.nome)}<span class="sr">, unidade bloqueada</span></h2><p>Abre depois de “${esc(last.tp)}”</p></div><button class="btn sm" data-act="lockinfo" data-u="${u.d}">Ver temas</button></div></section>`}
+ const dn=u.nodes.filter(n=>S.done[n.id]).length,all=dn===u.nodes.length,weak=u.nodes.filter(n=>S.done[n.id]&&S.done[n.id].a<50).length,isCur=u.idx===cu;
+ const open=isCur||(V.open?.[u.d]??(!(all&&u.idx<cu-1)||weak>0));
+ const state=all?`Unidade concluída${weak?` · ${weak} ${plural(weak,'etapa','etapas')} para reforçar`:''}`:`${dn} de ${u.nodes.length} etapas concluídas`;
+ return `<section class="unit ${open?'':'closed'} ${isCur?'current':''}" style="${gv(u.d)};${ord}" data-unit="${u.d}">
+ <div class="ubanner ph">${anchor}<div><p class="eyebrow">Unidade ${u.idx+1} · vale cerca de ${s.q} das 80 questões</p><h2>${esc(s.nome)}</h2><p>${state}</p><span class="ubar" aria-hidden="true"><i style="width:${pct(dn,u.nodes.length)}%"></i></span></div><div class="ubtns">${isCur?'':`<button class="btn glass sm" data-act="unit" data-u="${u.d}" aria-expanded="${open}">${open?'Recolher':'Ver etapas'}</button>`}<button class="btn glass sm" data-subj="${u.d}">Resumo</button></div></div>
+ ${open?`<div class="nodes">${u.nodes.map(n=>nodeHTML(n,gi.get(n.id),cur)).join('')}</div>`:''}</section>`;
+}
+// Everything beyond the next locked unit folds into one group, so the climb is not a wall of identical locked cards.
+function lockGroupHTML(cu,gi){
+ const rest=UNITS.filter(u=>u.idx>cu+1);if(!rest.length)return '';
+ const q=rest.reduce((a,u)=>a+(D[u.d].q||0),0),open=!!V.lockOpen;
+ return `<section class="unit lockgroup" style="order:${1000-UNITS.length}"><button class="lg-head" data-act="lockmore" aria-expanded="${open}"><i class="unit-anchor" data-i="${gi.get(rest[0].nodes[0].id)+.5}" data-u="${rest[0].d}" aria-hidden="true"></i><span class="lock-mark">${I.lock}</span><span class="lg-t"><b>Mais ${rest.length} matérias pela frente</b><span class="num">${q} questões da prova</span></span>${I.chr}</button>
+ ${open?`<ol class="lg-list">${rest.map(u=>`<li><button data-act="lockinfo" data-u="${u.d}"><span>${esc(D[u.d].nome)}</span><span class="num">${D[u.d].q} na prova</span></button></li>`).join('')}</ol>`:''}</section>`;
 }
 function scrollTrail(behavior){
  const node=$('.node.cur')||$('.climb .summit')||$('#mthost');
@@ -2223,13 +2320,38 @@ function nodeHTML(n,g,cur){
  const done=S.done[n.id],isCur=cur&&cur.id===n.id,k=n.id==='S:final'?0:Math.sin(g*.85),side=k>.05?'ll':'lr',fresh=trailFresh&&g+1>=trailFresh[0]&&g+1<trailFresh[1];
  const icon=n.k==='L'?I.lotus:n.k==='R'?I.scale:I.flag;
  const weak=done&&done.a<50,sub=done?`${done.a}% de acerto${weak?' · reforçar':''}`:n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.chance}% de chance de cair`:'5 questões reais';
- return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#ffd60a;--g2:#ff9500':''}" data-node="${esc(n.id)}"${isCur?' aria-current="step"':''} aria-label="${esc(n.tp)}${done?', concluída':isCur?', próxima etapa':''}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
+ const state=done?'concluída':isCur?'próxima etapa':'ainda à frente';
+ return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="order:${-g};--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#ffd60a;--g2:#ff9500':''}" ${isCur?`data-node="${esc(n.id)}" aria-current="step"`:`data-act="pop" data-n="${esc(n.id)}"`} aria-label="${esc(n.tp)}, ${state}, ${sub}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
+}
+function nodeSheet(id){
+ const n=nodeById(id);if(!n)return;const u=UNITS[n.unit],done=S.done[n.id],i=u.nodes.indexOf(n);
+ sheet(`<p class="dateline"><span>${esc(D[n.d].nome)}</span><span>Etapa ${i+1} de ${u.nodes.length}</span></p><h2 style="margin-top:6px">${esc(n.tp)}</h2><p class="muted" style="margin-top:10px">${esc(nodeBlurb(n))}</p>${done?`<p class="small" style="margin-top:10px">Último acerto: <b class="num">${done.a}%</b>${done.a<50?' · vale reforçar':''}</p>`:`<p class="small muted" style="margin-top:10px">Esta etapa ainda está à frente na trilha. Dá para fazer agora, fora de ordem.</p>`}<div class="row" style="margin-top:20px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-node="${esc(n.id)}">${done?'Refazer':'Fazer agora'}</button>${done?'':'<button class="btn" data-act="tocur">Ir à etapa atual</button>'}</div>`);
+}
+function lockSheet(d){
+ const u=UNITS.find(x=>x.d===d);if(!u)return;const prev=UNITS[u.idx-1],last=prev.nodes[prev.nodes.length-1],cu=curNode()?.unit??0;
+ const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),nq=jumpSize(skip);
+ sheet(`<p class="dateline"><span>Unidade ${u.idx+1}</span><span>${D[d].q} questões na prova</span></p><h2 style="margin-top:6px">${esc(D[d].nome)}</h2><p class="muted" style="margin-top:8px">Abre depois de “${esc(last.tp)}”.</p>
+ <ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.chance}%</span>`:''}</li>`).join('')}</ol>
+ <div class="row" style="margin-top:18px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="jump" data-u="${d}">Pular para cá</button><button class="btn" data-subj="${d}">Estudar pelo Explorar</button></div>
+ <p class="tiny muted" style="margin-top:12px">O teste tem ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}. Com 70% de acerto, as etapas anteriores ficam marcadas e esta unidade abre.</p>`);
+}
+function unitsSheet(){
+ const cu=curNode()?.unit??UNITS.length;
+ sheet(`<h2>Unidades</h2><ol class="lk-themes units-pick">${UNITS.map(u=>{const dn=u.nodes.filter(n=>S.done[n.id]).length,lock=u.idx>cu;return `<li><button data-act="${lock?'lockinfo':'gounit'}" data-u="${u.d}"><span class="num">${String(u.idx+1).padStart(2,'0')}</span><span>${esc(D[u.d].nome)}</span><span class="num">${lock?I.lock:`${dn}/${u.nodes.length}`}</span></button></li>`}).join('')}</ol>`);
+}
+const jumpSize=skip=>Math.min(15,Math.max(8,skip.length*Math.max(2,Math.ceil(12/Math.max(1,skip.length)))));
+function startJump(d){
+ const u=UNITS.find(x=>x.d===d),cu=curNode()?.unit??UNITS.length;if(!u||u.idx<=cu){toast('Esta unidade já está aberta.');return}
+ const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),per=Math.max(2,Math.ceil(12/skip.length));
+ let items=[];skip.forEach(x=>items.push(...fresh(pool(x.d)).slice(0,per)));items=shuffle(items).slice(0,jumpSize(skip));
+ if(!items.length){toast('Sem questões para o teste.');return}
+ openSession({mode:'jump',title:'Teste para pular até '+D[d].nome,returnTrail:true,jumpTo:d,steps:items.map(x=>({k:'q',id:x.id}))});
 }
 // Keep each curve between the vertical endpoints, even beside a long gap between units.
 function drawTrail(){
  const cl=$('.climb'),svg=cl&&cl.querySelector('.rope');if(!svg)return;
  const b=cl.getBoundingClientRect();if(!b.width)return;
- const pts=[...cl.querySelectorAll('[data-i]')].map(e=>{const r=e.getBoundingClientRect();return{i:+e.dataset.i,u:e.dataset.u,x:r.left+r.width/2-b.left,y:r.top+r.height/2-b.top}}).sort((p,q)=>p.i-q.i);
+ const pts=[...cl.querySelectorAll('[data-i]')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{i:+e.dataset.i,u:e.dataset.u,x:r.left+r.width/2-b.left,y:r.top+r.height/2-b.top}}).sort((p,q)=>p.i-q.i);
  const cur=curNode(),reach=cur?PATH.indexOf(cur)+1:PATH.length+1,f=v=>v.toFixed(1);
  const col=u=>u==='S'||!D[u]?'#ff9f0a':D[u].g[0];
  let out='',grp=null;
@@ -2699,6 +2821,7 @@ function advance(){const z=V.ses;z.i++;z.sel=null;z.chk=false;z.flip=false;if(z.
 function finish(){
  const z=V.ses;if(z.fin)return;z.fin=true;
  if(z.mode==='lesson'){const a=z.n?pct(z.ok,z.n):100;const prev=S.done[z.node.id];S.done[z.node.id]={a:prev?Math.max(prev.a,a):a,d:today()};const b=15+(z.n&&z.ok===z.n?10:0);addXP(b);z.xp+=b}
+ if(z.mode==='jump'){const a=z.n?pct(z.ok,z.n):0;z.jumpOk=a>=70;if(z.jumpOk){const u=UNITS.find(x=>x.d===z.jumpTo),stop=u?PATH.findIndex(n=>n.id===u.nodes[0].id):-1;PATH.slice(0,Math.max(0,stop)).forEach(n=>{if(!S.done[n.id])S.done[n.id]={a,d:today(),j:1}})}}
  const e0=stopsToday();addStop();SND.play(z.mode==='lesson'?'done':'step');if(z.mode==='review')S.revDay=today();z.goalHit=e0<goalToday()&&stopsToday()>=goalToday();save();nav();
 }
 function flipCard(){const z=V.ses;if(!z)return;const st=z.steps[z.i];if(!st||st.k!=='flash')return;z.flip=!z.flip;const c=$('#fcard');if(c)c.classList.toggle('on',z.flip);drawFoot()}
@@ -2719,8 +2842,8 @@ function endScreen(){
  // A sober coach: the screen reports how it went. Celebration is kept for real mastery (80%+); below 50% the stop is marked for reinforcement.
  const z=V.ses,acc=z.n?pct(z.ok,z.n):(z.fn?pct(z.fok,z.fn):null),st=streak(),eh=stopsToday(),gm=goalToday();
  const tier=acc===null?'mid':acc>=80?'hi':acc>=50?'mid':'lo',R=z.mode==='lesson'&&z.node.k==='R';
- const title=z.mode==='lesson'?(R?'Unidade revisada':'Etapa concluída'):z.mode==='review'?'Revisão feita':z.mode==='deck'?'Baralho concluído':'Treino concluído';
- const msg=z.wr.length?'As questões que você errou voltam na revisão.':z.mode==='lesson'?'Seu progresso foi salvo na trilha.':acc===null?'Os cartões que você errou voltam na revisão.':'';
+ const title=z.mode==='jump'?(z.jumpOk?'Unidade liberada':'Ainda não foi desta vez'):z.mode==='lesson'?(R?'Unidade revisada':'Etapa concluída'):z.mode==='review'?'Revisão feita':z.mode==='deck'?'Baralho concluído':'Treino concluído';
+ const msg=z.mode==='jump'?(z.jumpOk?`${D[z.jumpTo].nome} está aberta na trilha.`:`Era preciso 70% de acerto e você fez ${acc}%. A trilha continua de onde estava.`):z.wr.length?'As questões que você errou voltam na revisão.':z.mode==='lesson'?'Seu progresso foi salvo na trilha.':acc===null?'Os cartões que você errou voltam na revisão.':'';
  const col=tier==='hi'?'var(--greenF)':tier==='mid'?'var(--blue)':'var(--orange)';
  const conf=tier!=='hi'?'':Array.from({length:12},(_,k)=>{const a=k/12*Math.PI*2,r=78+Math.random()*30;return `<i style="--c:${['#34c759','#0a84ff','#ffd60a'][k%3]};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--r:${Math.round(Math.random()*360)}deg;animation-delay:${(.25+Math.random()*.1).toFixed(2)}s"></i>`}).join('');
  const qn=z.n?`${z.ok}/${z.n}`:z.fn?`${z.fok}/${z.fn}`:'—';
@@ -2809,7 +2932,18 @@ const ACT={
  subyes(){submitProva()},
  subno(){V.ses.subAsk=false;drawFoot()},
  redo(){const z=V.ses;startTreino(z.res.wrong.map(o=>o.x),'Rever os erros',Boolean(z.node||z.returnTrail))},
- tv(t){const v=t.dataset.v==='lista'?'lista':'cena';if((S.tv||'cena')===v)return;S.tv=v;save();vt(()=>rTrilha())},
+ tv(t){const v=t.dataset.v==='cena'?'cena':'lista';const was=(V.tvOnce||S.tv||'lista');V.tvOnce=null;V.tvFail=false;S.tv=v;save();if(was!==v)vt(()=>rTrilha())},
+ mtonce(){V.tvFail=false;V.tvOnce='cena';rTrilha()},
+ mtlist(){V.tvOnce=null;if(S.tv==='cena'){S.tv='lista';save()}rTrilha()},
+ mtretry(){V.tvFail=false;if(!MT)MTload=null;V.tvOnce='cena';rTrilha()},
+ rewardno(){V.reward=null;rTrilha(false)},
+ pop(t){nodeSheet(t.dataset.n)},
+ lockinfo(t){lockSheet(t.dataset.u)},
+ lockmore(){V.lockOpen=!V.lockOpen;rTrilha(false);$('.lg-head')?.focus({preventScroll:true})},
+ jump(t){startJump(t.dataset.u)},
+ units(){unitsSheet()},
+ gounit(t){const d=t.dataset.u;V.open=V.open||{};V.open[d]=true;rTrilha(false);requestAnimationFrame(()=>{const b=document.querySelector(`.unit[data-unit="${d}"] .ubanner`);if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})})},
+ chance(){sheet(`<h2>O que é a chance de cair</h2><p style="margin-top:12px;line-height:1.6">É a parte das provas do banco do Magna em que o tema apareceu pelo menos uma vez. Classificamos por tema as ${Q.length} questões dos Exames ${esc(C.meta.exames)}. Matérias que entraram no edital há pouco contam só as provas em que já existiam.</p><p class="small muted" style="margin-top:10px">É uma estimativa, não uma garantia. A ordem da trilha usa essa chance e o peso de cada matéria na prova.</p><div class="row" style="margin-top:18px"><button class="btn pri" data-close>Entendi</button></div>`)},
  unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){studyScroller().scrollBy(0,n.getBoundingClientRect().top-y0);n.focus({preventScroll:true})}},
  all(t){V.all=t.dataset.k;fillExplorar();scrollStudy()},
  allx(){const k=V.all;V.all=null;V.quick=k;fillExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
