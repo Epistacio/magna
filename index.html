@@ -2800,7 +2800,7 @@ function mtFit(){
  const t=$('.trail3.is-cena'),host=$('#mthost');if(!t||!host)return;
  const top=host.getBoundingClientRect().top+curY();
  let h=Math.max(MT_MIN,Math.floor(innerHeight-top-MT_GAP));t.style.setProperty('--mth',h+'px');
- const over=document.scrollingElement.scrollHeight-innerHeight;
+ const over=(document.scrollingElement||document.body).scrollHeight-innerHeight;
  if(over>0&&h-over>=MT_MIN)t.style.setProperty('--mth',(h-over)+'px');
 }
 function mtFitRO(){if(typeof ResizeObserver!=='function')return null;let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(mtFit)});ro.observe(document.documentElement);return ro}
@@ -3888,7 +3888,7 @@ function endCaseCard(z){
 // segura a posição e vai sumindo à medida que a pessoa rola para cima: nada se mexe sozinho.
 // Garante que dá para rolar até `target` (o lugar onde a tela deve ficar); falta de página vira espaço no fim.
 function tailFit(target,at=target){
- const box=mobileLayout.matches?app:document.scrollingElement,need=Math.ceil(target-(box.scrollHeight-box.clientHeight));if(need<=0)return;
+ const box=mobileLayout.matches?app:(document.scrollingElement||document.body),need=Math.ceil(target-(box.scrollHeight-box.clientHeight));if(need<=0)return;
  let sp=app.querySelector(':scope>.tailpad');if(!sp){sp=document.createElement('div');sp.className='tailpad';sp.setAttribute('aria-hidden','true');app.appendChild(sp)}
  sp.style.height=((parseFloat(sp.style.height)||0)+need)+'px';sp._y=at;
 }
