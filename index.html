@@ -2130,7 +2130,7 @@ function rHoje(){
  const subject=first?.k==='rev'?'Revisão de hoje':first?.n?D[first.n.d]?.nome||'Simulado':'Trilha concluída';
  const cta=!first?'Fazer simulado':first.k==='rev'?'Revisar agora':!done?'Começar a estudar':left?'Continuar estudando':'Fazer mais uma etapa';
  const prova=new Date(C.meta.prova+'T12:00:00-03:00'),days=Math.max(0,Math.ceil((prova-Date.now())/864e5));
- const wd=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
+ const wd=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(/^./,c=>c.toUpperCase());
  const nd=first?.n,qn=!nd?0:nd.k==='S'?nd.n:nd.k==='R'?10:5;
  const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Chance',nd.chance,'%']:first.k==='rev'?['Itens',dueKeys().length,'']:null].filter(Boolean):[];
  const alt=N?done/N:0;
@@ -3074,7 +3074,7 @@ function studyWeek(last){
  const fmt=new Intl.DateTimeFormat('pt-BR',{weekday:'short',timeZone:'UTC'});
  const week=Array.from({length:7},(_,i)=>{
   const day=last-6+i;
-  return {day,label:fmt.format(new Date(day*864e5)).replace(/\.$/,''),stops:S.day[day]||0};
+  return {day,label:fmt.format(new Date(day*864e5)).replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()),stops:S.day[day]||0};
  });
  const total=week.reduce((sum,d)=>sum+d.stops,0),gl=goalToday(),max=Math.max(1,gl,...week.map(d=>d.stops));
  return `<section class="study-panel week-panel">
