@@ -1905,6 +1905,30 @@ html.asc-vt::view-transition-image-pair(climb){isolation:auto}
 @keyframes asc-icon{from{color:var(--ink3);opacity:.55}}
 @keyframes asc-unlit{to{opacity:0}}
 @keyframes asc-arrive{from{opacity:0;transform:translate(var(--ax,8px),-50%)}to{opacity:1;transform:translate(0,-50%)}}
+/* Top 10: o número da posição em serifa grande, sangrando pela borda direita do cartão e se dissolvendo para baixo;
+   fundo de luz difusa (cor da matéria + azul-noite, um toque de ouro no pódio) com grão de filme, no lugar da foto. */
+.top10 .wcard{isolation:isolate;border:0;background:
+  radial-gradient(120% 70% at 0% 108%,color-mix(in srgb,var(--g1) 90%,transparent),transparent 64%),
+  radial-gradient(90% 60% at 105% 0%,#4a6cf088,transparent 64%),
+  radial-gradient(70% 50% at 60% 46%,#0e1a3a,transparent 80%),
+  linear-gradient(170deg,#101a33,#070b16);
+  box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px #ffffff12,0 18px 30px -18px rgba(3,6,16,.75),0 4px 10px -6px rgba(3,6,16,.5)}
+.top10:nth-child(-n+3) .wcard{background:
+  radial-gradient(120% 70% at 0% 108%,color-mix(in srgb,var(--g1) 72%,transparent),transparent 62%),
+  radial-gradient(85% 55% at 108% 40%,#e9c68e4d,transparent 62%),
+  radial-gradient(90% 60% at 105% 0%,#4a6cf070,transparent 64%),
+  linear-gradient(170deg,#121c36,#070b16)}
+.top10 .wcard.ph::before{display:none}
+.top10 .wcard::after{content:"";display:block;position:absolute;inset:0;height:auto;z-index:2;pointer-events:none;border-radius:inherit;opacity:.22;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px}
+.top10 .wcard>span{position:relative;z-index:1}
+.top10 .wcard .rk{position:absolute;z-index:0;right:-.14em;top:50%;padding-top:.12em;transform:translateY(-54%);font:500 136px/.9 var(--serif);font-style:normal;letter-spacing:-.07em;font-variant-numeric:lining-nums;pointer-events:none;
+  color:transparent;background:linear-gradient(180deg,#ffffffc4 0%,#ffffff4d 46%,#ffffff00 88%);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 #ffffff1a);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.top10:nth-child(-n+3) .wcard .rk{background-image:linear-gradient(180deg,#f8e2a8 0%,#e9c68e8a 44%,#e9c68e00 88%)}
+.top10:nth-child(10) .wcard .rk{letter-spacing:-.1em}
+.top10:hover .wcard .rk,.top10:focus-visible .wcard .rk{transform:translate(-4px,-54%)}
+@media(max-width:600px){.top10 .wcard .rk{font-size:118px}}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -2995,7 +3019,7 @@ function fillExplorar(){
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){const ns=railNotes(V.all);box.innerHTML=`<div class="allhead"><button class="link" data-act="allx">${I.chl} Explorar</button><h2>${KTITLE[V.all]}</h2><p class="small muted">${ns.length} cartões, das matérias em que você mais pode ganhar pontos para as demais</p></div><div class="allgrid">${ns.map(noteCard).join('')}</div>`;return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra,rank)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em>${rank?`<i class="rk">Nº ${rank}</i>`:''}</span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
+ const wc=(r,extra,rank)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
  const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
  const sections={
