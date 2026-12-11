@@ -1711,11 +1711,14 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 @media(min-width:1100px) and (max-width:1339px){.study-today .atlas-hero{grid-template-columns:minmax(0,1fr)}.study-today .atlas-session h2{font-size:clamp(34px,3vw,44px)}}
 
 /* Vão do iPhone (app na tela inicial): camadas de tela cheia vão até a borda física */
-html.vfix :is(.focus,.sheet,.dossie,.bgfx){bottom:auto;height:100vh}
+/* O iPhone recorta tudo que é position:fixed na altura menor; por isso, nesse modo, o corpo e as camadas
+   deixam de ser fixed: o corpo vira absolute com 100vh e as camadas se prendem a ele. */
 @media(max-width:760px){
- html.vfix body{bottom:auto;height:100vh}
+ html.vfix{height:100vh;overflow:hidden;overscroll-behavior:none}
+ html.vfix body{position:absolute;top:0;left:0;right:0;bottom:auto;height:100vh}
  html.vfix body.typing{height:var(--editing-height,100dvh)}
- html.vfix .toast,html.vfix .jump{bottom:calc(96px + env(safe-area-inset-bottom,0px) - var(--vgap,0px))}
+ html.vfix :is(.focus,.sheet,.dossie,.bgfx,.toast,.jump){position:absolute}
+ html.vfix :is(.focus,.sheet,.dossie,.bgfx){inset:0;height:auto}
 }
 
 /* ===== Fluidez (11/12) ===== */
