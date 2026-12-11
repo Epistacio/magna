@@ -23,6 +23,7 @@ Direção visual "Carta Magna": o app se apresenta como um caderno jurídico edi
 - Um só seletor de meta (`goalOpts`): primeiro acesso, "Como funciona", folha do topo e Progresso. Mostra etapas, tempo e quando chega ao cume; metas abaixo do ritmo dizem quanto o Magna vai pedir.
 - Tempo de etapa vem de `nodeMin` (10 min por lição ou revisão): o mesmo número em todo lugar.
 - A trilha aparece como altitude: Base → Cume, com marcas para as seis paisagens.
+- O momento marcante do app é a subida (`ascend`): ao voltar de uma etapa feita, o placar da tela final vira a bolinha da etapa na trilha (View Transition `climb`), a corda sobe com uma faísca dourada e a próxima etapa acende quando a corda chega. Não criar outro efeito do mesmo porte em outra tela; sem suporte ou com movimento reduzido, a troca é direta.
 
 ## Não fazer
 - Grades 2×2 de ícones com seta, cartões no estilo streaming com numerais gigantes e fotos de banco de imagens em primeiro plano.
