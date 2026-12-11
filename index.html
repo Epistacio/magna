@@ -1473,6 +1473,9 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .ds-front small{margin-top:auto;font-size:12.5px}
 .ds-front a{color:#1d3fb8}
 .ds-card.on{transform:rotateY(180deg)}
+/* virar a pista: o cartão levanta um pouco no meio do giro e assenta aberto */
+.ds-card.turn{transition:none;animation:dsturn .62s cubic-bezier(.3,.7,.2,1) both;will-change:transform}
+@keyframes dsturn{0%{transform:rotateY(0)}45%{transform:rotateY(100deg) scale(1.05)}100%{transform:rotateY(180deg)}}
 .ds-q{font-family:var(--serif);font-weight:500;font-size:clamp(24px,4vw,30px);line-height:1.12;margin:22px 0 14px;color:#fff;max-width:28ch}
 .ds-choices{display:grid;gap:10px}
 .ds-choice{display:grid;gap:8px;width:100%;min-height:56px;padding:15px 18px;border:1px solid #ffffff26;border-radius:16px;text-align:left;color:#fff;font-size:16px;line-height:1.4;background:#ffffff08;transition:background .2s,border-color .2s}
@@ -1515,7 +1518,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .ds-src a{color:#d8b46a}
 .ds-more{gap:10px;flex-wrap:wrap;margin-top:22px}
 .ds-wait{animation:breathe 1.2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.ds-card{transition:opacity .15s}.ds-card.on{transform:none}.ds-card.on .ds-back{opacity:0}.ds-card.on .ds-front{transform:none}.ds-card .ds-front{transform:none;opacity:0}.ds-card.on .ds-front{opacity:1}.ds-verdict.anim .ds-vcard.real,.ds-verdict.anim .ds-stamp{animation:fade .15s both}.dossie.dim .ds-body{transition:none}}
+@media(prefers-reduced-motion:reduce){.ds-card.turn{animation:none}.ds-card{transition:opacity .15s}.ds-card.on{transform:none}.ds-card.on .ds-back{opacity:0}.ds-card.on .ds-front{transform:none}.ds-card .ds-front{transform:none;opacity:0}.ds-card.on .ds-front{opacity:1}.ds-verdict.anim .ds-vcard.real,.ds-verdict.anim .ds-stamp{animation:fade .15s both}.dossie.dim .ds-body{transition:none}}
 /* chips and entry points */
 .ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:12px;padding:6px 12px 6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;text-align:left}
 .ds-chip svg{width:18px;height:18px;color:var(--gold);flex:none}
@@ -1529,6 +1532,15 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .ds-chip.on-banner.new .ds-chip-s{color:#e9c68e}
 .ds-chip.ds-float{position:absolute;left:14px;top:14px;z-index:4;margin:0;background:#0e1c4ae6;border-color:#ffffff2e;color:#fff}
 .mthost{position:relative}
+main:has(>.trail3.is-cena),#app:has(>.trail3.is-cena){padding-bottom:16px}
+.trail3.is-cena[style*="--mth"] .mthost,.trail3.is-cena[style*="--mth"] .mthost .mtscene,.trail3.is-cena[style*="--mth"] .mtload{height:var(--mth);min-height:0;margin-bottom:0}
+.trail-stick .ts-case{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 12px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;font-weight:600}
+.trail-stick .ts-case svg{width:17px;height:17px;color:var(--gold);flex:none}
+.trail-stick .ts-case.new{border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.trail-stick .ts-case.new::before{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.trail-stick .ts-case.soon{color:var(--ink3)}
+.trail-stick .ts-case.soon svg{color:var(--ink3)}
+@media(max-width:400px){.trail-stick .ts-case span{display:none}.trail-stick .ts-case{padding:0 10px}}
 .tabbar button{position:relative}
 .tabdot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
 .seg button{position:relative}
@@ -1979,6 +1991,8 @@ const plural=(n,a,b)=>n===1?a:b;
 // The active-tab highlight slides between tabs, in the floating top pill and in the phone tab bar.
 function placeInd(){[['#segw','#seg'],['#tabw','#tabbar']].forEach(([w,b])=>{const W=$(w),a=$(b+' [aria-selected=true]');if(!W||!a||!W.getClientRects().length)return;const i=W.querySelector('.ind'),r=a.getBoundingClientRect(),R=W.getBoundingClientRect();i.style.width=r.width+'px';i.style.transform=`translateX(${r.left-R.left}px)`;i.style.height=r.height+'px';i.style.top=(r.top-R.top)+'px';if(!W.classList.contains('ready'))requestAnimationFrame(()=>W.classList.add('ready'))})}
 const mobileLayout=matchMedia('(max-width:760px)');
+// Celular (também deitado): a montanha 3D é pesada demais, então a trilha fica só na lista.
+const isPhone=()=>mobileLayout.matches||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
 const visibleViewport=window.visualViewport;
 let mobileLayoutFrame=0;
 function syncMobileViewport(){
@@ -2601,7 +2615,7 @@ let trailRO=null,trailIO=null,trailReach=null,trailFresh=null;
 function trailOff(){if(trailRO){trailRO.disconnect();trailRO=null}if(trailIO){trailIO.disconnect();trailIO=null}if(trailScroll){studyScroller().removeEventListener('scroll',trailScroll);window.removeEventListener('scroll',trailScroll);app.removeEventListener('scroll',trailScroll);trailScroll=null}}
 function rTrilha(anchor=true){
  trailOff();
- const cena=!V.tvFail&&(V.tvOnce==='cena'||(V.tvOnce!=='lista'&&S.tv==='cena'));
+ const phone=isPhone(),cena=!phone&&!V.tvFail&&(V.tvOnce==='cena'||(V.tvOnce!=='lista'&&(S.tv||'cena')==='cena'));
  const done=PATH.filter(n=>S.done[n.id]).length,cur=curNode(),P=pct(done,PATH.length),N=PATH.length;
  const gi=new Map(PATH.map((n,i)=>[n.id,i])),reachNow=cur?PATH.indexOf(cur)+1:N+1,cu=cur?cur.unit:UNITS.length;
  if(!cena&&anchor&&cur&&V.open)V.open[UNITS[cur.unit].d]=true;
@@ -2612,9 +2626,9 @@ function rTrilha(anchor=true){
  if(cena&&V.tvOnce==='cena'&&V.reward){fresh=V.reward.fresh;V.reward=null}
  const pc=pace(),g=goalToday(),fmt=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
  const eta=pc.left?fmt(Date.now()+Math.ceil(pc.left/g)*864e5):null,prova=fmt(C.meta.prova+'T12:00:00-03:00');
- const rw=V.reward&&!cena?V.reward:null;
- app.innerHTML=`<div class="trail3">
-  <header class="pghead"><div class="pg-t"><h1>Trilha</h1></div><div class="pg-act"><div class="tvseg" role="radiogroup" aria-label="Como ver a trilha"><button role="radio" aria-checked="${!cena}" data-act="tv" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Lista</button><button role="radio" aria-checked="${cena}" data-act="tv" data-v="cena"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6.5-11 4 6 2.5-3.5L21 20z"/></svg>Montanha</button></div></div></header>
+ const rw=V.reward&&!cena&&!phone?V.reward:null;
+ app.innerHTML=`<div class="trail3 ${cena?'is-cena':''}">
+  <header class="pghead"><div class="pg-t"><h1>Trilha</h1></div><div class="pg-act" ${phone?'hidden':''}><div class="tvseg" role="radiogroup" aria-label="Como ver a trilha"><button role="radio" aria-checked="${!cena}" data-act="tv" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Lista</button><button role="radio" aria-checked="${cena}" data-act="tv" data-v="cena"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6.5-11 4 6 2.5-3.5L21 20z"/></svg>Montanha</button></div></div></header>
   <div class="trail-progress"><strong class="num">${done} de ${N} etapas</strong><div class="bar" aria-hidden="true"><i style="width:${P}%"></i></div>${!cena&&cur?`<button class="link" data-act="tocur">Ir à etapa atual</button>`:''}</div>
   <p class="trail-pace">${pc.left?`<span>${daysLeft()} ${plural(daysLeft(),'dia','dias')} até a prova</span><span>Meta de ${g} ${plural(g,'etapa','etapas')} por dia · cume em <b>${eta}</b></span>`:`<span>Trilha concluída</span><span>Prova em ${prova}</span>`}<button class="link" data-act="chance">O que é a chance de cair?</button></p>
   ${V.tvFail?`<div class="trail-note"><span>A montanha 3D não abriu neste aparelho. A trilha segue aqui na lista.</span><button class="link" data-act="mtretry">Tentar de novo</button></div>`:''}
@@ -2639,15 +2653,32 @@ function rTrilha(anchor=true){
   return;
  }
  const fallback=()=>{V.tvFail=true;V.tvOnce=null;if(V.tab==='trilha'&&!V.subj)rTrilha()};
+ // A montanha ocupa exatamente o que sobra da tela: a página não rola e volta sempre igual, até depois de uma sessão.
+ mtFit();scrollStudy(0);trailRO=mtFitRO();
  Promise.race([mountainReady(),new Promise(r=>setTimeout(()=>r('slow'),20000))]).then(mt=>{const host=$('#mthost');if(!host||V.tab!=='trilha'||V.subj)return;
   if(mt==='slow'||!mt||!mt.ok){fallback();return}
-  host.replaceChildren(mt.el);mt.refresh();mt.show(reachNow-1,fresh?fresh[0]-1:null);
-  const ix=cur&&caseForSubject(UNITS[cur.unit].d);if(ix&&ix.published&&caseState(ix.id)!=='locked')host.insertAdjacentHTML('beforeend',caseChip(ix.id,'ds-float'))});
+  host.replaceChildren(mt.el);mtFit();mt.refresh();mt.show(reachNow-1,fresh?fresh[0]-1:null);
+  const ix=cur&&caseForSubject(UNITS[cur.unit].d);if(ix&&caseState(ix.id)!=='locked')host.insertAdjacentHTML('beforeend',caseChip(ix.id,'ds-float'))});
 }
+// Altura da montanha = janela menos o que está acima dela e a margem de baixo; se ainda sobrar rolagem, desconta.
+const MT_GAP=16,MT_MIN=420;
+function mtFit(){
+ const t=$('.trail3.is-cena'),host=$('#mthost');if(!t||!host)return;
+ const top=host.getBoundingClientRect().top+curY();
+ let h=Math.max(MT_MIN,Math.floor(innerHeight-top-MT_GAP));t.style.setProperty('--mth',h+'px');
+ const over=document.scrollingElement.scrollHeight-innerHeight;
+ if(over>0&&h-over>=MT_MIN)t.style.setProperty('--mth',(h-over)+'px');
+}
+function mtFitRO(){if(typeof ResizeObserver!=='function')return null;let raf=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(mtFit)});ro.observe(document.documentElement);return ro}
 let trailScroll=null;
 function stickHTML(u){
  const dn=u.nodes.filter(n=>S.done[n.id]).length;
- return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="Escolher unidade"><span class="ts-k">Unidade ${u.idx+1}</span><b>${esc(D[u.d].nome)}</b><span class="ts-m num">${dn} de ${u.nodes.length}</span>${I.chr}</button><button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
+ return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="Escolher unidade"><span class="ts-k">Unidade ${u.idx+1}</span><b>${esc(D[u.d].nome)}</b><span class="ts-m num">${dn} de ${u.nodes.length}</span>${I.chr}</button>${stickCaseHTML(u)}<button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
+}
+// O dossiê da unidade que está na tela fica na barra fixa: acompanha a rolagem até a próxima unidade.
+function stickCaseHTML(u){
+ const ix=caseForSubject(u.d);if(!ix)return '';const st=caseState(ix.id);if(st==='locked'||st==='none')return '';
+ return `<button class="ts-case ${CASE_NEW[st]?'new':''} ${st==='soon'?'soon':''}" data-act="dsopen" data-id="${ix.id}" aria-label="Dossiê: ${esc(ix.title)} · ${esc(caseLabel(ix.id))}">${DSI.folder}<span>Dossiê</span></button>`;
 }
 // The bar at the top names the unit you are looking at while you scroll the trail.
 function trailStick(){
@@ -2660,7 +2691,7 @@ function trailStick(){
 function summitHTML(won,N){
  const dia=new Date(C.meta.prova+'T12:00:00-03:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
  return `<div class="summit${won?' won':''}" style="order:0"><p class="dateline"><span>Cume</span><span>Carta Magna</span></p><h2>${won?'Você chegou ao topo':'Aprovação no '+esc(C.meta.edicao)}</h2><p class="sm-sub">${won?'Sua aprovação começa aqui. Você atravessou as 20 matérias da trilha.':'Prova em '+dia}</p>
- ${won?`<div class="row sm-act"><button class="btn pri" data-act="sim80">Fazer o simulado completo</button><button class="btn" data-act="mtonce">Ver a chegada na montanha</button></div>`:''}
+ ${won?`<div class="row sm-act"><button class="btn pri" data-act="sim80">Fazer o simulado completo</button>${isPhone()?'':'<button class="btn" data-act="mtonce">Ver a chegada na montanha</button>'}</div>`:''}
  <div class="peakwrap"><svg class="peak" viewBox="0 0 320 132" aria-hidden="true"><defs><linearGradient id="pkg" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="pkm"><rect width="320" height="132" fill="url(#pkg)"/></mask></defs>
  <g mask="url(#pkm)"><path class="f" d="M0 132V100l30-12 28 8 38-30 26 14 20-10 22 12 30-24 30 20 26-12 34 18 36-8V132z"/><path class="m" d="M40 132l74-64 16 11 30-55 30 46 16-10 80 72z"/><path class="s" d="M160 24l12 22-6-3-6 8-6-7-6 4z"/></g>
  <path class="tr" d="M160 132l-20-18 38-14-30-14 24-14-16-14 4-14"/><circle class="seal" cx="160" cy="12" r="9"/><path class="seal-m" d="M155.5 12.5l3 3 6-7"/></svg><i class="pt" data-i="${N+1}" data-u="S"></i></div></div>`;
@@ -3382,8 +3413,8 @@ const ACT={
  subyes(){submitProva()},
  subno(){V.ses.subAsk=false;drawFoot()},
  redo(){const z=V.ses;startTreino(z.res.wrong.map(o=>o.x),'Rever os erros',Boolean(z.node||z.returnTrail))},
- tv(t){const v=t.dataset.v==='cena'?'cena':'lista';const was=(V.tvOnce||S.tv||'lista');V.tvOnce=null;V.tvFail=false;S.tv=v;save();if(was!==v)vt(()=>rTrilha())},
- mtonce(){V.tvFail=false;V.tvOnce='cena';rTrilha()},
+ tv(t){const v=t.dataset.v==='cena'?'cena':'lista';const was=(V.tvOnce||S.tv||'cena');V.tvOnce=null;V.tvFail=false;S.tv=v;save();if(was!==v)vt(()=>rTrilha())},
+ mtonce(){if(isPhone())return;V.tvFail=false;V.tvOnce='cena';rTrilha()},
  mtlist(){V.tvOnce=null;if(S.tv==='cena'){S.tv='lista';save()}rTrilha()},
  mtlistgo(t){V.tvOnce='lista';ACT.gounit(t)},
  mtretry(){V.tvFail=false;if(!MT)MTload=null;V.tvOnce='cena';rTrilha()},
@@ -3553,7 +3584,7 @@ function drawCase(fresh){
  }else if(z.phase==='open'){
   const all=c.evidence.every(e=>r.read?.includes(e.id)),applyDone=!!S.done[c.anchors.apply.nodeId],ln=nodeById(c.anchors.apply.nodeId);
   body=`${cover()}${c.context?`<div class="ds-context"><p class="ds-lbl">Contexto</p><p>${esc(c.context.text)}</p></div>`:''}
-  <p class="ds-lbl">Pistas · toque para abrir</p><div class="ds-cards">${c.evidence.map((e,i)=>{const on=r.read?.includes(e.id);return `<button class="ds-card ${on?'on':''}" data-act="dsflip" data-e="${esc(e.id)}" aria-expanded="${on}" aria-label="Pista ${i+1}${on?': '+esc(e.title):''}"><span class="ds-back"><span class="num">Pista ${i+1}</span>${DSI.folder}</span><span class="ds-front"><span class="ds-lbl">Pista ${i+1}</span><b>${esc(e.title)}</b><span>${esc(e.text)}</span><small>${srcLinks(c,e.sourceIds)}</small></span></button>`}).join('')}</div>
+  <p class="ds-lbl">Pistas · toque para abrir</p><div class="ds-cards">${c.evidence.map((e,i)=>{const on=r.read?.includes(e.id)&&z.flip!==e.id;return `<button class="ds-card ${on?'on':''}" data-act="dsflip" data-e="${esc(e.id)}" aria-expanded="${on}" aria-label="Pista ${i+1}${on?': '+esc(e.title):''}"><span class="ds-back"><span class="num">Pista ${i+1}</span>${DSI.folder}</span><span class="ds-front"><span class="ds-lbl">Pista ${i+1}</span><b>${esc(e.title)}</b><span>${esc(e.text)}</span><small>${srcLinks(c,e.sourceIds)}</small></span></button>`}).join('')}</div>
   ${all?`<p class="ds-note">${applyDone?'Você já fez a lição deste tema: a análise está liberada.':`A próxima pista abre depois da lição “${esc(ln?.tp||c.topic)}”, em ${stepsTo(c.anchors.apply.nodeId)} ${plural(stepsTo(c.anchors.apply.nodeId),'etapa','etapas')}.`}</p>`:''}`;
   foot=!all?`<span class="tiny muted">Abra as ${c.evidence.length} pistas</span><button class="btn pri" disabled>Continuar</button>`:applyDone?`<button class="btn" data-act="dsclose">Depois</button><button class="btn pri" data-act="dsgo" data-p="analysis">Seguir para a análise</button>`:`<button class="btn pri" data-act="dsclose">Voltar à trilha</button>`;
  }else if(z.phase==='analysis'){
@@ -3581,7 +3612,13 @@ function drawCase(fresh){
   <div class="row ds-more"><button class="btn" data-act="dspractice">Praticar o tema</button><button class="btn" data-act="dsshare">Compartilhar</button></div>`;
   foot=`<button class="btn pri" data-act="dsclose">Voltar à trilha</button>`;
  }
+ // Redesenho dentro da mesma fase: a rolagem e os detalhes abertos ficam onde estavam (a tela não pula para o topo).
+ const old=fresh?null:DS.querySelector('#dsbody'),keepY=old?old.scrollTop:0,keepOpen=old?[...old.querySelectorAll('details')].map(d=>d.open):[];
  DS.innerHTML=`<div class="ds-in">${head}<div class="ds-body" id="dsbody">${body}</div><footer class="ds-foot"><div class="ds-fin">${foot}</div></footer></div>`;
+ if(old){const b=DS.querySelector('#dsbody');b.querySelectorAll('details').forEach((d,i)=>{if(keepOpen[i])d.open=true});b.scrollTop=keepY}
+ // A pista tocada nasce fechada e vira em seguida, para a animação acontecer no cartão novo.
+ if(z.flip){const card=DS.querySelector(`.ds-card[data-e="${CSS.escape(z.flip)}"]`);z.flip=null;
+  if(card){const e=card.dataset.e,ev=c.evidence.find(x=>x.id===e),i=c.evidence.indexOf(ev);void card.offsetWidth;card.classList.add('on','turn');card.setAttribute('aria-expanded','true');card.setAttribute('aria-label',`Pista ${i+1}: ${ev?.title||''}`);card.addEventListener('animationend',()=>card.classList.remove('turn'),{once:true});card.focus({preventScroll:true})}}
  if(fresh){DS.querySelector('#dsbody').scrollTop=0;(DS.querySelector('#ds-t')||DS.querySelector('.x'))?.focus?.({preventScroll:true})}
  if(z.anim){z.anim=false}
 }
@@ -3594,7 +3631,7 @@ const DACT={
  dsopen(t){const id=t.dataset.id;if(V.ses){V.ses=null;V.daySes=false;clearInterval(tick);drawFocus()}V.caseOpener=t.isConnected?t:null;V.casePushed=true;location.hash='trilha/caso/'+id},
  dsclose(){closeCase()},
  dsintro(){cs().intro=1;save();const z=V.case;z.phase=phaseFor(caseState(z.id));drawCase(true)},
- dsflip(t){const z=V.case,r=caseRec(z.id),e=t.dataset.e,c=caseFull(z.id);if(r.read.includes(e))return;r.read.push(e);SND.play('paper');
+ dsflip(t){const z=V.case,r=caseRec(z.id),e=t.dataset.e,c=caseFull(z.id);if(r.read.includes(e))return;r.read.push(e);z.flip=e;SND.play('paper');
   const all=c.evidence.every(x=>r.read.includes(x.id));if(all&&!r.openedAt){r.openedAt=today();caseXP(10)}else save();drawCase(false)},
  dspick(t){const z=V.case;if(z.revealing)return;z.sel=t.dataset.c;SND.play('tap');drawCase(false);DS.querySelector(`[data-c="${CSS.escape(z.sel)}"]`)?.focus({preventScroll:true})},
  dsgo(t){V.case.phase=t.dataset.p;V.case.sel=null;drawCase(true)},
