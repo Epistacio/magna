@@ -1422,6 +1422,15 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .lg-list{position:relative;background:var(--bg)}
 .lockgroup .lg-head{background:var(--bg)}
 
+/* Correção: o porquê fica na própria alternativa */
+.opt .ot{display:block;min-width:0}
+.optnote{display:flex;align-items:flex-start;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:14px;line-height:1.45;font-weight:500}
+.optnote svg{width:16px;height:16px;flex:none;margin-top:2px}
+.optnote.ok{color:var(--green)}
+.optnote.bad{color:var(--ink)}
+.optnote.bad svg{color:var(--red)}
+.optnote b{font-weight:650}
+
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -2773,7 +2782,7 @@ function footHTML(){
  }
  if(st.k==='q'){
   if(!z.chk)return `<span class="tiny muted hide-s">Escolha uma alternativa · teclas A a D</span><button class="btn pri" data-act="check" ${z.sel==null?'disabled':''}>Verificar</button>`;
-  const x=QI(st.id);return `<div class="verdict ${z.lastOk?'g':'r'}">${z.lastOk?I.check:I.cross}<span>${z.lastOk?PRAISE[z.i%5]+(z.combo>=3?`<small class="combo">${z.combo} seguidas</small>`:'') :`Resposta certa: ${L4[x.c]}<small class="study-feedback">Esta questão volta na revisão.</small>`}</span></div><button class="btn pri" data-act="cont">Continuar</button>`;
+  const x=QI(st.id);return `<div class="verdict ${z.lastOk?'g':'r'}">${z.lastOk?I.check:I.cross}<span>${z.lastOk?PRAISE[z.i%5]+(z.combo>=3?`<small class="combo">${z.combo} seguidas</small>`:'') :`Errou · a certa é ${L4[x.c]}<small class="study-feedback">Esta questão volta na revisão.</small>`}</span></div><button class="btn pri" data-act="cont">Continuar</button>`;
  }
  if(st.k==='flash'){if(!z.flip)return `<button class="btn pri block" data-act="flip">Mostrar resposta</button>`;return `<button class="btn" data-act="fbad" style="flex:1;min-width:0;background:var(--rbg);color:var(--red)">Errei</button><button class="btn" data-act="fgood" style="flex:1;min-width:0;background:var(--gbg);color:var(--green)">Lembrei</button>`}
  return `<span class="tiny muted hide-s">${st.k==='intro'?'Enter para começar':'Enter para continuar'}</span><button class="btn pri" data-act="cont">${st.k==='intro'?'Começar':st.k==='tip'?'Entendi':'Continuar'}</button>`;
@@ -2793,13 +2802,13 @@ function introHTML(){
 }
 function qHTML(x){
  const z=V.ses,prova=z.mode==='prova',sel=prova?z.pk[z.i]:z.sel,chk=!prova&&z.chk;
- const opts=x.a.map((a,i)=>{let c='';if(chk)c=i===x.c?'ok':i===z.sel?'bad':'dim';else if(sel===i)c='sel';return `<button class="opt ${c}" data-pick="${i}" role="radio" aria-checked="${sel===i}"><span class="l">${L4[i]}</span><span>${esc(a)}</span></button>`}).join('');
+ const opts=x.a.map((a,i)=>{let c='',note='';if(chk){c=i===x.c?'ok':i===z.sel?'bad':'dim';if(i===x.c)note=`<small class="optnote ok">${I.check}Resposta certa</small>`;else if(i===z.sel)note=`<small class="optnote bad">${I.cross}<span>${x.w&&x.w[L4[i]]?`<b>Por que não:</b> ${esc(x.w[L4[i]])}`:'Sua resposta'}</span></small>`}else if(sel===i)c='sel';return `<button class="opt ${c}" data-pick="${i}" role="radio" aria-checked="${sel===i}"><span class="l">${L4[i]}</span><span class="ot">${esc(a)}${note}</span></button>`}).join('');
  return `<article><div class="qhead">${ic(x.d,'s')}<span class="qtag"><b>${esc(D[x.d].nome)}</b> · ${esc(x.tp)}</span><span class="qex">${esc(x.ex)} Exame · ${x.y} · nº ${qnum(x)}</span></div><p class="stem">${esc(x.t)}</p><div class="opts ${chk?'locked':''}" role="radiogroup" aria-label="Alternativas">${opts}</div>${chk?explainHTML(x):''}</article>`;
 }
 function explainHTML(x){
  const ai=!x.why&&EXP[x.id];
  const why=x.why?`<p style="margin-top:8px">${esc(x.why)}</p>`:ai?`<div id="aibox" style="margin-top:8px"><p>${esc(EXP[x.id])}</p><p class="tiny muted" style="margin-top:8px">Explicação gerada pelo Claude a partir do gabarito oficial.</p></div>`:`<div id="aibox" style="margin-top:8px"><p class="muted small">Esta questão ainda não tem comentário escrito. O gabarito oficial é a letra ${L4[x.c]}.</p><button class="btn sm" data-act="ai" style="margin-top:10px">${I.spark} Explicar com o Claude</button></div>`;
- return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law">${esc(x.law)}</div>`:''}${x.w&&Object.keys(x.w).length?`<details><summary>Por que as outras estão erradas</summary>${Object.entries(x.w).map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${esc(v)}</p>`).join('')}</details>`:''}</div>`;
+ return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law">${esc(x.law)}</div>`:''}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${esc(v)}</p>`).join('')}</details>`:''})()}</div>`;
 }
 function flashHTML(i){
  const z=V.ses,c=C.flash[i],d=c[0];
