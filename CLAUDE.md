@@ -13,7 +13,9 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 - Navegação por hash: `#hoje #trilha #explorar #praticar #progresso`, `#m-<materia>`, `#praticar/...`, `#trilha/caso/<id>`. `?mtdebug` expõe `window.__app` (S, PATH, UNITS, save…).
 - Cliques: um despachante global (`document.addEventListener('click'...)`) trata `data-tab`, `data-node`, `data-goal`, `data-jump` (**reservado ao quiz**: não use `data-jump` em outro lugar), etc., e depois `ACT[data-act]`.
 - `render()` = re-render da página atual **preservando** rolagem, `<details>` abertos, carrosséis e a posição do botão tocado (`renderPage()` faz o desenho de fato). Troca de página (`pageKey`) começa do topo; abas lembram a rolagem.
-- Trilha: `PATH` (135 etapas), `UNITS` (20 matérias). Lista é o padrão; montanha 3D é "prêmio" opcional, com fallback para a lista se falhar.
+- Trilha: `PATH` (135 etapas), `UNITS` (20 matérias). **Celular (`isPhone()`, inclusive deitado) = só lista**, a montanha nem carrega (pesada). **Computador abre na montanha** (`S.tv` vazio = montanha; a Lista fica lembrada). No computador a montanha ocupa exatamente a altura que sobra (`mtFit`, `--mth`): a página não rola. Fallback para a lista se o 3D falhar.
+- Dossiê na trilha: botão na barra fixa da lista (`stickCaseHTML`, troca junto com a unidade) e sempre no canto da montanha (mesmo "Em breve").
+- Saltos de tela: fechar algo perto do fim da página encolhe a página e o navegador puxa o conteúdo. `tailHold`/`tailFit` põem um espaço (`.tailpad`) no fim que some conforme a pessoa rola para cima. Use isso em qualquer coisa nova que recolha conteúdo.
 - Dossiês (20 casos reais; só `etica-01` publicado, demais "Em breve"): para publicar, copiar o caso para `casos.json.cases`, conferir na fonte, preencher `reviewedAt` e marcar `published:true`. Texto do piloto ainda aguarda revisão do dono.
 
 ## Decisões de design (aprovadas)
@@ -36,4 +38,4 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 ## Pendências conhecidas
 - Confirmar no iPhone o rodapé após reinstalar.
 - Revisar o texto do dossiê de Ética; publicar os outros 19 aos poucos.
-- Não feitos: arrastar/enquadrar câmera do 3D; Progresso com variação e 7/30 dias; "Ver todos" com filtros no Explorar; animação de virar o flashcard; "Reportar erro" (canal a decidir).
+- Não feitos: arrastar/enquadrar câmera do 3D; Progresso com variação e 7/30 dias; "Ver todos" com filtros no Explorar; "Reportar erro" (canal a decidir).

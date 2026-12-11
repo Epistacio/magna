@@ -2036,10 +2036,11 @@ const curY=()=>mobileLayout.matches?app.scrollTop:window.scrollY;
 const pageKey=()=>[V.tab,V.subj||'',V.practice||'',V.discSubject||'',V.disc??'',V.all||''].join('|');
 const detKey=d=>d.id||(d.querySelector('summary')?.textContent||'').trim();
 let lastPage='';
-function placeKeep(){return{y:curY(),open:new Set([...app.querySelectorAll('details[open]')].map(detKey)),tracks:[...app.querySelectorAll('.track')].map(t=>t.scrollLeft)}}
+function placeKeep(){return{y:curY(),tail:parseFloat(app.querySelector(':scope>.tailpad')?.style.height)||0,open:new Set([...app.querySelectorAll('details[open]')].map(detKey)),tracks:[...app.querySelectorAll('.track')].map(t=>t.scrollLeft)}}
 function placeRestore(k){
  app.querySelectorAll('details').forEach(d=>{if(!d.open&&k.open.has(detKey(d)))d.open=true});
  const tr=[...app.querySelectorAll('.track')];k.tracks.forEach((x,i)=>{if(tr[i]&&x)tr[i].scrollLeft=x});
+ if(k.tail){const sp=document.createElement('div');sp.className='tailpad';sp.setAttribute('aria-hidden','true');sp.style.height=k.tail+'px';sp._y=k.y;app.appendChild(sp)}
  studyScroller().scrollTo({top:k.y,behavior:'instant'});reanchor();
 }
 function reanchor(){
@@ -3141,7 +3142,7 @@ function swipeClose(el){
  el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
 }
 // Fold an element away (height and fade), then run what comes next.
-function collapse(el,done){if(!el||RM()){done();return}const h=el.getBoundingClientRect().height;el.style.overflow='hidden';
+function collapse(el,done){if(!el||RM()){done();return}const h=el.getBoundingClientRect().height;if(app.contains(el))tailHold(h);el.style.overflow='hidden';
  const a=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderWidth:'0px'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});a.onfinish=done}
 function noteSheet(i){const n=NOTES[i];if(!n)return;sheet(`<div class="row">${ic(n.d)}<div><p class="eyebrow">${KIND[n.kind]} · ${esc(D[n.d].nome)}</p><h2 style="margin-top:4px">${esc(n.t)}</h2></div></div><p style="margin-top:16px;font-size:17px;line-height:1.6">${esc(n.p)}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-train="${n.d}">Treinar ${esc(short(n.d))}</button><button class="btn" data-subj="${n.d}">Abrir matéria</button></div>`)}
 function flashSheet(i){const c=C.flash[i];if(!c)return;sheet(`<p class="eyebrow">Flashcard · ${esc(D[c[0]].nome)}</p><h2 style="margin-top:6px">${esc(c[1])}</h2><p style="margin-top:16px;font-size:17px;line-height:1.6">${esc(c[2])}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-deck="${c[0]}">Revisar o baralho</button><button class="btn" data-close>Fechar</button></div>`)}
@@ -3426,7 +3427,7 @@ const ACT={
  units(){unitsSheet()},
  gounit(t){const d=t.dataset.u;V.open=V.open||{};V.open[d]=true;rTrilha(false);requestAnimationFrame(()=>{const b=document.querySelector(`.unit[data-unit="${d}"] .ubanner`);if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})})},
  chance(){sheet(`<h2>O que é a chance de cair</h2><p style="margin-top:12px;line-height:1.6">É a parte das provas do banco do Magna em que o tema apareceu pelo menos uma vez. Classificamos por tema as ${Q.length} questões dos Exames ${esc(C.meta.exames)}. Matérias que entraram no edital há pouco contam só as provas em que já existiam.</p><p class="small muted" style="margin-top:10px">É uma estimativa, não uma garantia. A ordem da trilha usa essa chance e o peso de cada matéria na prova.</p><div class="row" style="margin-top:18px"><button class="btn pri" data-close>Entendi</button></div>`)},
- unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){studyScroller().scrollBy(0,n.getBoundingClientRect().top-y0);n.focus({preventScroll:true})}},
+ unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){const dy=n.getBoundingClientRect().top-y0;tailFit(curY()+dy);studyScroller().scrollBy(0,dy);n.focus({preventScroll:true})}},
  all(t){V.all=t.dataset.k;fillExplorar();scrollStudy()},
  allx(){const k=V.all;V.all=null;V.quick=k;fillExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
  quick(t){const key=t.dataset.k;V.quick=V.quick===key?'':key;const kp=placeKeep();V.tapK=null;fillExplorar();placeRestore(kp);
@@ -3702,6 +3703,21 @@ function endCaseCard(z){
  return `<div class="end-case"><span>${DSI.folder}</span><div><b>${st==='verdict'?'Veredito disponível no dossiê':st==='analysis'?'Pista nova no dossiê':'Dossiê disponível'}</b><small>${esc(caseIdx(id).title)}</small></div><button class="btn sm" data-act="dsopen" data-id="${id}">Abrir</button></div>`;
 }
 
+// Fechar algo perto do fim da página encolhe a página e o navegador puxa tudo para baixo. Um espaço vazio no fim
+// segura a posição e vai sumindo à medida que a pessoa rola para cima: nada se mexe sozinho.
+// Garante que dá para rolar até `target` (o lugar onde a tela deve ficar); falta de página vira espaço no fim.
+function tailFit(target,at=target){
+ const box=mobileLayout.matches?app:document.scrollingElement,need=Math.ceil(target-(box.scrollHeight-box.clientHeight));if(need<=0)return;
+ let sp=app.querySelector(':scope>.tailpad');if(!sp){sp=document.createElement('div');sp.className='tailpad';sp.setAttribute('aria-hidden','true');app.appendChild(sp)}
+ sp.style.height=((parseFloat(sp.style.height)||0)+need)+'px';sp._y=at;
+}
+// Algo de altura `lost` vai sumir: a tela tem que continuar onde está.
+const tailHold=lost=>tailFit(curY()+lost,curY());
+function tailRelease(){
+ const sp=app.querySelector(':scope>.tailpad');if(!sp)return;const y=curY(),up=sp._y-y;sp._y=y;if(up<=0)return;
+ const h=(parseFloat(sp.style.height)||0)-up;if(h>0)sp.style.height=h+'px';else sp.remove();
+}
+app.addEventListener('scroll',tailRelease,{passive:true});window.addEventListener('scroll',tailRelease,{passive:true});
 // Sections that open (details): unfold and fold with height, not a snap.
 document.addEventListener('click',e=>{
  const sm=e.target.closest('summary');if(!sm||RM())return;const d=sm.parentElement;if(!d||d.tagName!=='DETAILS')return;
@@ -3709,7 +3725,7 @@ document.addEventListener('click',e=>{
  if(d._a){d._a.cancel();d._a=null}
  const ease='cubic-bezier(.2,.8,.2,1)';body.style.overflow='hidden';
  if(!d.open){d.open=true;const h=body.getBoundingClientRect().height;d._a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:300,easing:ease});}
- else{const h=body.getBoundingClientRect().height;d.classList.add('closing');d._a=body.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.2,1)'});d._a.onfinish=()=>{d.open=false;d.classList.remove('closing')}}
+ else{const h=body.getBoundingClientRect().height;tailHold(h);d.classList.add('closing');d._a=body.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.2,1)'});d._a.onfinish=()=>{d.open=false;d.classList.remove('closing')}}
  d._a.addEventListener('finish',()=>{body.style.overflow='';d._a=null});
 });
 /* ================= BOOT ================= */
