@@ -1531,6 +1531,8 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .mthost{position:relative}
 .tabbar button{position:relative}
 .tabdot{position:absolute;top:4px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.seg button{position:relative}
+.seg button .tabdot{top:4px;left:auto;right:6px}
 .hj-case{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--atlas-paper);color:var(--atlas-ink);outline:1px solid #ffffff14;outline-offset:-1px}
 .hj-case .ds-lbl{color:var(--atlas-gold)}
 .hj-case h2{font-size:22px;margin-top:4px;color:#fff}
@@ -1581,7 +1583,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
  .seg .segb{flex-direction:column;align-items:stretch;gap:2px}
  .seg button{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;padding:11px 14px;font-size:15px;min-height:44px;position:relative}
  .seg button .segi{display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- .seg button .tabdot{top:12px;left:30px}
+ .seg button .tabdot{top:12px;left:30px;right:auto}
  .seg .ind{left:0;top:0}
  .sndb{order:3;margin:auto 0 0 8px}
  .hud{order:4;flex-wrap:wrap;padding:8px 6px 0;border-top:1px solid var(--line);margin-top:8px}
@@ -3335,12 +3337,14 @@ function whyExam(c){const qs=QBY[c.subjectId]?.filter(x=>x.tp===c.topic)||[],ex=
 const DS=document.createElement('div');DS.id='ds';DS.className='dossie';DS.hidden=true;DS.setAttribute('role','dialog');DS.setAttribute('aria-modal','true');DS.setAttribute('aria-labelledby','ds-t');document.body.appendChild(DS);
 function openCase(id){
  V.caseOpener=V.caseOpener||document.activeElement;
- loadCasos().then(()=>{if(!caseIdx(id)){closeCase(true);toast('Esse dossiê não existe.');return}
+ loadCasos().then(()=>{if(!caseIdx(id)){caseMissing('Esse dossiê não existe.');return}
   const st=caseState(id),c=caseFull(id);
   V.case={id,sel:null,phase:st==='soon'||st==='locked'?'preview':!cs().intro?'intro':phaseFor(st)};
   if(c&&V.case.phase!=='preview'&&V.case.phase!=='intro'&&st!=='archived'&&!(cs().byId[id]?.read?.length))SND.play('tap');
-  drawCase(true)}).catch(()=>{closeCase(true);toast('Não foi possível carregar os dossiês. Tente de novo.')});
+  drawCase(true)}).catch(e=>{console.error(e);caseMissing('Não foi possível carregar os dossiês. Tente de novo.')});
 }
+function caseMissing(msg){closeCase(true);if(location.hash.startsWith('#trilha/caso/'))history.replaceState(null,'','#trilha');toast(msg);
+ if(!S.seen)setTimeout(()=>{if(!V.ses&&!V.case&&!document.querySelector('.sheet'))welcome()},300)}
 function phaseFor(st){return {new:'open',reading:'open',analysis:'analysis',verdict:'verdict',archived:'final',waitLesson:'wait',waitReview:'wait'}[st]||'open'}
 function closeCase(silent){
  if(!V.case&&DS.hidden)return;const calm=V.case&&caseCalm(caseFull(V.case.id));if(calm)V.promoDefer=true;V.case=null;DS.hidden=true;DS.innerHTML='';document.body.classList.remove('lock');clearTimeout(V.caseTimer);
@@ -3353,6 +3357,7 @@ function closeCase(silent){
 function caseRec(id){const b=cs().byId;return b[id]||(b[id]={read:[]})}
 function drawCase(fresh){
  const z=V.case;if(!z)return;const ix=caseIdx(z.id),c=caseFull(z.id),r=cs().byId[z.id]||{read:[]};
+ if(fresh)document.querySelectorAll('.sheet').forEach(x=>x.remove());
  DS.hidden=false;document.body.classList.add('lock');
  const subj=D[ix.subjectId]?.nome||'',head=`<header class="ds-head"><button class="x" data-act="dsclose" aria-label="Fechar dossiê">${I.x}</button><span class="ds-k">Dossiê ${caseNo(z.id)} · ${esc(subj)}</span>${casePips(z.id)}</header>`;
  let body='',foot='';
@@ -3493,8 +3498,8 @@ Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f).then(r=>{if(!r.ok)
   else if(h.startsWith('m-')&&D[h.slice(2)]){V.tab='explorar';V.subj=h.slice(2)}
  }
  render();
- loadCasos().then(()=>{if(caseId)openCase(caseId);else if(!V.ses&&!V.case)render()}).catch(()=>{if(caseId)history.replaceState(null,'','#trilha')});
- let shown=false;const maybeWelcome=()=>{if(shown)return;shown=true;if(!S.seen&&!V.ses&&!V.case&&!document.querySelector('.sheet'))welcome()};
+ loadCasos().then(()=>{if(caseId)openCase(caseId);else if(!V.ses&&!V.case)render()}).catch(()=>{if(caseId)caseMissing('Não foi possível carregar os dossiês. Tente de novo.')});
+ let shown=false;const maybeWelcome=()=>{if(shown)return;shown=true;if(!S.seen&&!V.ses&&!V.case&&!location.hash.startsWith('#trilha/caso/')&&!document.querySelector('.sheet'))welcome()};
  initCloud().finally(maybeWelcome);setTimeout(maybeWelcome,1800);
 }).catch(()=>{app.innerHTML='<div class="card empty"><h2>Não foi possível carregar o material.</h2><p style="margin-top:8px">Recarregue a página para tentar de novo.</p></div>'});
 }
