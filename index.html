@@ -1,22 +1,5 @@
 <meta charset="utf-8">
-<script>document.documentElement.lang="pt-BR";
-/* iPhone, app na tela inicial (viewport-fit=cover + black-translucent): a viewport de layout, e com ela toda
-   camada position:fixed;inset:0, termina uma barra de status antes do fim da tela, deixando um vão sob a barra de abas.
-   Ali 100vh ainda cobre a tela inteira; quando os dois diferem nesse modo, as camadas de tela cheia usam 100vh. */
-(function(){var d=document.documentElement,on=false;
- function fit(){
-  var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none';d.appendChild(p);
-  var vh=p.getBoundingClientRect().height,ih=window.innerHeight;p.remove();
-  var gap=Math.round(vh-ih);
-  if(!sa)on=false;else if(gap>2&&gap<=90)on=true;else if(gap<=2)on=false; /* gap maior: teclado aberto, mantém */
-  d.classList.toggle('vfix',on);d.style.setProperty('--vgap',(on?gap:0)+'px');
-  if(/[?&]vdebug/.test(location.search)){var t=document.getElementById('vdbg')||d.appendChild(Object.assign(document.createElement('div'),{id:'vdbg'}));
-   t.style.cssText='position:fixed;left:8px;top:50%;z-index:999;background:#000c;color:#0f0;font:12px monospace;padding:6px 8px;border-radius:6px;pointer-events:none';
-   t.textContent='standalone '+sa+' · 100vh '+Math.round(vh)+' · innerHeight '+ih+' · screen '+screen.width+'x'+screen.height+' · ajuste '+(on?gap+'px':'não')}
- }
- fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,350)});addEventListener('pageshow',fit);
-})();</script>
+<script>document.documentElement.lang="pt-BR";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Magna · OAB 1ª Fase</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -27,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Magna">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 
 
 <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -1711,15 +1694,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 @media(min-width:1100px) and (max-width:1339px){.study-today .atlas-hero{grid-template-columns:minmax(0,1fr)}.study-today .atlas-session h2{font-size:clamp(34px,3vw,44px)}}
 
 /* Vão do iPhone (app na tela inicial): camadas de tela cheia vão até a borda física */
-/* O iPhone recorta tudo que é position:fixed na altura menor; por isso, nesse modo, o corpo e as camadas
-   deixam de ser fixed: o corpo vira absolute com 100vh e as camadas se prendem a ele. */
-@media(max-width:760px){
- html.vfix{height:100vh;overflow:hidden;overscroll-behavior:none}
- html.vfix body{position:absolute;top:0;left:0;right:0;bottom:auto;height:100vh}
- html.vfix body.typing{height:var(--editing-height,100dvh)}
- html.vfix :is(.focus,.sheet,.dossie,.bgfx,.toast,.jump){position:absolute}
- html.vfix :is(.focus,.sheet,.dossie,.bgfx){inset:0;height:auto}
-}
+
 
 /* ===== Fluidez (11/12) ===== */
 html{-webkit-tap-highlight-color:transparent}
