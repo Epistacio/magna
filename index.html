@@ -1,5 +1,22 @@
 <meta charset="utf-8">
-<script>document.documentElement.lang="pt-BR"</script>
+<script>document.documentElement.lang="pt-BR";
+/* iPhone, app na tela inicial (viewport-fit=cover + black-translucent): a viewport de layout, e com ela toda
+   camada position:fixed;inset:0, termina uma barra de status antes do fim da tela, deixando um vão sob a barra de abas.
+   Ali 100vh ainda cobre a tela inteira; quando os dois diferem nesse modo, as camadas de tela cheia usam 100vh. */
+(function(){var d=document.documentElement,on=false;
+ function fit(){
+  var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none';d.appendChild(p);
+  var vh=p.getBoundingClientRect().height,ih=window.innerHeight;p.remove();
+  var gap=Math.round(vh-ih);
+  if(!sa)on=false;else if(gap>2&&gap<=90)on=true;else if(gap<=2)on=false; /* gap maior: teclado aberto, mantém */
+  d.classList.toggle('vfix',on);d.style.setProperty('--vgap',(on?gap:0)+'px');
+  if(/[?&]vdebug/.test(location.search)){var t=document.getElementById('vdbg')||d.appendChild(Object.assign(document.createElement('div'),{id:'vdbg'}));
+   t.style.cssText='position:fixed;left:8px;top:50%;z-index:999;background:#000c;color:#0f0;font:12px monospace;padding:6px 8px;border-radius:6px;pointer-events:none';
+   t.textContent='standalone '+sa+' · 100vh '+Math.round(vh)+' · innerHeight '+ih+' · screen '+screen.width+'x'+screen.height+' · ajuste '+(on?gap+'px':'não')}
+ }
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,350)});addEventListener('pageshow',fit);
+})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Magna · OAB 1ª Fase</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -13,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 
-<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* MAGNA  study app for the OAB 1st phase. Calm and exact like Apple's own apps; a Duolingo-style path for the daily habit;
    a Netflix-style catalogue for browsing. White cards on a soft grey ground, one blue for action, subject gradients carry colour,
@@ -461,7 +478,7 @@ textarea{width:100%;min-height:190px;border-radius:14px;border:1px solid var(--l
 .fbody{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .fin{max-width:760px;margin:0 auto;padding-block:14px 28px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));animation:slide .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{opacity:0;transform:translateX(18px)}}
-.ffoot{border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ffoot{border-top:1px solid var(--line);background:var(--bg);padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 8px))}
 .ffoot.ok,.ffoot.bad{transition:background .2s}
 .ffoot.ok{background:var(--gbg);border-color:transparent}.ffoot.bad{background:color-mix(in srgb,var(--red) 6%,var(--bg));border-color:transparent}
 .ffin{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:14px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));min-height:80px}
@@ -1692,6 +1709,53 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .rail-note{margin-top:10px}
 /* PC estreito: a coluna do Hoje não comporta herói em duas colunas ao lado do painel do dia */
 @media(min-width:1100px) and (max-width:1339px){.study-today .atlas-hero{grid-template-columns:minmax(0,1fr)}.study-today .atlas-session h2{font-size:clamp(34px,3vw,44px)}}
+
+/* Vão do iPhone (app na tela inicial): camadas de tela cheia vão até a borda física */
+html.vfix :is(.focus,.sheet,.dossie,.bgfx){bottom:auto;height:100vh}
+@media(max-width:760px){
+ html.vfix body{bottom:auto;height:100vh}
+ html.vfix body.typing{height:var(--editing-height,100dvh)}
+ html.vfix .toast,html.vfix .jump{bottom:calc(96px + env(safe-area-inset-bottom,0px) - var(--vgap,0px))}
+}
+
+/* ===== Fluidez (11/12) ===== */
+html{-webkit-tap-highlight-color:transparent}
+/* troca de aba: a página nova chega com um esmaecer curto */
+#app.enter>*{animation:pagein .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pagein{from{opacity:0}}
+/* folhas: saem deslizando; trocam de conteúdo sem piscar; acompanham o dedo */
+.sheet.out{animation:sheetfade .24s ease forwards;pointer-events:none}
+.sheet.out>div{animation:sheetout .24s cubic-bezier(.4,0,1,1) forwards}
+@keyframes sheetfade{to{opacity:0}}@keyframes sheetout{to{transform:translateY(70px);opacity:0}}
+.sheet>div.swap>*{animation:swapin .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes swapin{from{opacity:0;transform:translateY(8px)}}
+.sheet>div.drag{animation:none!important;transition:none}
+.sheet>div{overscroll-behavior:contain}
+/* questões: a camada sobe ao abrir e desce ao fechar */
+.focus.enter{animation:focusin .34s cubic-bezier(.2,.8,.2,1) both}
+.focus.out{animation:focusout .23s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+@keyframes focusin{from{opacity:0;transform:translateY(32px)}}@keyframes focusout{to{opacity:0;transform:translateY(32px)}}
+.ffoot.ok .ffin,.ffoot.bad .ffin{animation:footin .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes footin{from{transform:translateY(12px);opacity:.3}}
+.optnote,.fin .explain{animation:notein .3s cubic-bezier(.2,.8,.2,1) both}
+.fin .explain{animation-delay:.08s}
+@keyframes notein{from{opacity:0;transform:translateY(-6px)}}
+.opt{transition:background-color .22s,border-color .22s,color .22s,opacity .22s,transform .12s,box-shadow .12s}
+/* seções que abrem: a seta gira junto */
+.study-details summary>svg{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.study-details.closing summary>svg{transform:none}
+/* toque: tudo que é tocável responde ao dedo, sem retângulo cinza */
+:is(.hj-row,.pmode,.study-tile,.dscover,.top10,.poster,.excard,.node .dot,.ds-chip,.ts-unit,.lg-head,.rail-units button,.atlas-map,.hj-case .btn){transition:transform .14s cubic-bezier(.2,.8,.2,1)}
+:is(.pmode,.study-tile,.dscover,.top10,.atlas-map,.ds-chip,.lg-head):active{transform:scale(.98)}
+.atlas-today .atlas-hero .hj-go:active{transform:scale(.98)}
+.atlas-today .atlas-hero .hj-go{transition:transform .14s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){#app.enter>*,.sheet.out,.sheet.out>div,.focus.enter,.focus.out{animation:none!important}}
+
+/* entrar numa página interna vem da direita; voltar, da esquerda */
+#app.push>*{animation:pushin .32s cubic-bezier(.2,.8,.2,1) both}
+#app.pop>*{animation:popin .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pushin{from{opacity:0;transform:translateX(28px)}}@keyframes popin{from{opacity:0;transform:translateX(-28px)}}
+@media (prefers-reduced-motion:reduce){#app.push>*,#app.pop>*{animation:none!important}}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1790,7 +1854,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pct=(a,b)=>b?Math.round(100*a/b):0;
-const app=$('#app'),F=$('#focus');
+const app=$('#app'),F=$('#focus');F.addEventListener('animationend',e=>{if(e.target===F)F.classList.remove('enter')});
 let Q=[],QM=new Map(),QBY={},C=null,D={},PATH=[],UNITS=[],NAME='',EXP={};
 let V={tab:'hoje',subj:null,practice:'',discSubject:'',disc:null,ses:null,q:'',qset:{d:'all',n:20,wrong:false},resetAsk:false};
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
@@ -1972,8 +2036,53 @@ function scrollStudy(top=0){studyScroller().scrollTo({top,behavior:'instant'})}
 function openSubj(id){if(!D[id])return;V.prevY=mobileLayout.matches?app.scrollTop:window.scrollY;V.subjPushed=true;location.hash='m-'+id}
 // Smooth page changes where the browser supports view transitions; instant otherwise.
 function vt(fn){if(document.startViewTransition&&!document.hidden&&!matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
-function render(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:rTrilha,explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
-function go(tab){V.subjPushed=false;if(tab!=='trilha')V.tvOnce=null;if(tab!==V.tab)V.promoDefer=false;vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();scrollStudy();queueMobileViewport()})}
+function renderPage(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:()=>rTrilha(!V._keep),explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
+// Re-rendering the page you are on (after a tap) must not move it: scroll, open sections, carousels and the
+// tapped control stay where they were. A different page starts fresh.
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const curY=()=>mobileLayout.matches?app.scrollTop:window.scrollY;
+const pageKey=()=>[V.tab,V.subj||'',V.practice||'',V.discSubject||'',V.disc??'',V.all||''].join('|');
+const detKey=d=>d.id||(d.querySelector('summary')?.textContent||'').trim();
+let lastPage='';
+function placeKeep(){return{y:curY(),open:new Set([...app.querySelectorAll('details[open]')].map(detKey)),tracks:[...app.querySelectorAll('.track')].map(t=>t.scrollLeft)}}
+function placeRestore(k){
+ app.querySelectorAll('details').forEach(d=>{if(!d.open&&k.open.has(detKey(d)))d.open=true});
+ const tr=[...app.querySelectorAll('.track')];k.tracks.forEach((x,i)=>{if(tr[i]&&x)tr[i].scrollLeft=x});
+ studyScroller().scrollTo({top:k.y,behavior:'instant'});reanchor();
+}
+function reanchor(){
+ const k=V.tapK;V.tapK=null;if(!k||performance.now()-V.tapAt>1500)return;
+ let el=null;try{el=app.querySelector(k)}catch(_){}
+ if(!el||!el.getClientRects().length)return;const dy=el.getBoundingClientRect().top-V.tapY;if(Math.abs(dy)>1)studyScroller().scrollBy(0,dy);
+}
+const depthOf=k=>k.split('|').slice(1).filter(Boolean).length;
+function render(){
+ const prev=lastPage,k=pageKey(),same=k===prev&&app.childElementCount>0,keep=same?placeKeep():null;
+ V._keep=same;try{renderPage()}finally{V._keep=false}lastPage=k;
+ if(keep)placeRestore(keep);
+ else if(prev&&prev.split('|')[0]===k.split('|')[0]&&mobileLayout.matches&&!RM()){const d=depthOf(k)-depthOf(prev);if(d){app.classList.remove('enter','push','pop');void app.offsetWidth;app.classList.add(d>0?'push':'pop')}}
+}
+// iOS-style edge swipe: from the left edge of an inner page, drag right to go back.
+(function(){
+ let x0=null,y0=0,dx=0,dir=null,t0=0;
+ const backBtn=()=>app.querySelector('[data-act=back],[data-act=practice-back],[data-act=allx]');
+ app.addEventListener('touchstart',e=>{x0=null;if(!mobileLayout.matches||e.touches.length>1||e.target.closest('.track'))return;const t=e.touches[0];if(t.clientX>24||!backBtn())return;x0=t.clientX;y0=t.clientY;dx=0;dir=null;t0=performance.now()},{passive:true});
+ app.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+  if(!dir){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;dir=dx>0&&Math.abs(dx)>Math.abs(dy)*1.2?'x':'y'}
+  if(dir!=='x'){x0=null;return}e.preventDefault();const tx=`translateX(${Math.max(0,dx)}px)`;for(const c of app.children)c.style.transform=tx},{passive:false});
+ const end=()=>{if(x0==null)return;x0=null;if(dir!=='x')return;const v=dx/Math.max(1,performance.now()-t0),kids=[...app.children];
+  if(dx>90||(dx>30&&v>.5)){const b=backBtn();kids.forEach(c=>c.animate([{transform:c.style.transform,opacity:1},{transform:`translateX(${innerWidth}px)`,opacity:.5}],{duration:170,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));setTimeout(()=>{if(b&&b.isConnected)b.click();else kids.forEach(c=>{c.getAnimations().forEach(a=>a.cancel());c.style.transform=''})},160)}
+  else kids.forEach(c=>{c.animate([{transform:c.style.transform},{transform:'translateX(0)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});c.style.transform=''})};
+ app.addEventListener('touchend',end);app.addEventListener('touchcancel',end);
+})();
+const atRoot=()=>!V.subj&&!V.practice&&V.disc==null&&!V.discSubject&&!V.all;
+function go(tab){V.subjPushed=false;if(tab!=='trilha')V.tvOnce=null;if(tab!==V.tab)V.promoDefer=false;
+ V.scrollMem=V.scrollMem||{};if(tab!==V.tab&&atRoot()&&V.tab!=='trilha')V.scrollMem[V.tab]=curY();
+ const changed=tab!==V.tab,mem=changed&&tab!=='trilha'?V.scrollMem[tab]||0:0;
+ vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);lastPage='';render();scrollStudy(mem);queueMobileViewport()});
+ if(changed&&mobileLayout.matches&&!RM()){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
+}
+app.addEventListener('animationend',e=>{if(e.target.parentElement===app)app.classList.remove('enter','push','pop')});
 function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
@@ -2546,7 +2655,7 @@ function rTrilha(anchor=true){
   const list=$('.climb');
   if(typeof ResizeObserver==='function'){trailRO=new ResizeObserver(drawTrail);trailRO.observe(list);}
   requestAnimationFrame(()=>{if(!list.isConnected)return;drawTrail();if(anchor)scrollTrail('instant');trailStick()});
-  if(CASOS&&!V.case&&!V.promoDefer&&rankNow()>cs().rankSeen&&!document.querySelector('.sheet'))setTimeout(()=>{if(V.tab==='trilha'&&!V.case)promoSheet(rankNow())},400);
+  if(CASOS&&!V.case&&!V.promoDefer&&rankNow()>cs().rankSeen&&!document.querySelector('.sheet:not(.out)'))setTimeout(()=>{if(V.tab==='trilha'&&!V.case)promoSheet(rankNow())},400);
   trailScroll=()=>{if(trailScroll._r)return;trailScroll._r=requestAnimationFrame(()=>{trailScroll._r=0;trailStick()})};
   studyScroller().addEventListener('scroll',trailScroll,{passive:true});
   return;
@@ -2998,7 +3107,33 @@ function rProgresso(){
 }
 
 /* ---------- sheets ---------- */
-function sheet(html){const opener=document.activeElement;document.querySelectorAll('.sheet').forEach(s=>s.remove());const el=document.createElement('div');const rm=el.remove.bind(el);el.remove=()=>{rm();if(opener&&opener.isConnected&&opener!==document.body)opener.focus({preventScroll:true})};el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML=`<div>${html}</div>`;el.addEventListener('click',e=>{if(e.target===el)el.remove()});document.body.appendChild(el);const b=el.querySelector('button');if(b)b.focus({preventScroll:true});return el}
+function sheet(html){
+ const old=document.querySelector('.sheet:not(.out)');
+ if(old&&old._live){ // another step of the same conversation: keep the panel, change what is in it
+  old._closing=false;clearTimeout(old._t);old.classList.remove('out');const box=old.firstElementChild;box.style.transform='';
+  const h0=box.getBoundingClientRect().height;box.innerHTML=html;box.classList.remove('swap');void box.offsetWidth;box.classList.add('swap');
+  if(!RM()){const h1=box.getBoundingClientRect().height;if(Math.abs(h1-h0)>2)box.animate([{height:h0+'px'},{height:h1+'px'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  const b=box.querySelector('button');if(b)b.focus({preventScroll:true});return old}
+ const opener=document.activeElement;document.querySelectorAll('.sheet').forEach(s=>s.remove());
+ const el=document.createElement('div');const rm=el.remove.bind(el);el._live=true;
+ el.remove=()=>{if(el._closing||!el.isConnected)return;el._closing=true;el.classList.add('out');
+  el._t=setTimeout(()=>{rm();if(opener&&opener.isConnected&&opener!==document.body&&!document.querySelector('.sheet:not(.out)'))opener.focus({preventScroll:true})},RM()?0:240)};
+ el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML=`<div>${html}</div>`;
+ el.addEventListener('click',e=>{if(e.target===el)el.remove()});swipeClose(el);
+ document.body.appendChild(el);const b=el.querySelector('button');if(b)b.focus({preventScroll:true});return el}
+// Pull a sheet down by its top (or anywhere once its content is at the top) to close it, like an iOS sheet.
+function swipeClose(el){
+ let y0=null,dy=0,t0=0,box=null;
+ el.addEventListener('touchstart',e=>{box=el.firstElementChild;if(!box||e.touches.length>1)return;if(box.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;t0=performance.now()},{passive:true});
+ el.addEventListener('touchmove',e=>{if(y0==null||!box)return;dy=e.touches[0].clientY-y0;if(dy<=0||box.scrollTop>0){if(dy<0)y0=null;box.style.transform='';return}
+  e.preventDefault();box.classList.add('drag');box.style.transform=`translateY(${dy<60?dy:60+(dy-60)*.85}px)`},{passive:false});
+ const end=()=>{if(y0==null||!box)return;y0=null;box.classList.remove('drag');const v=dy/Math.max(1,performance.now()-t0);
+  if(dy>110||(dy>40&&v>.6))el.remove();else if(dy>0){box.animate([{transform:box.style.transform},{transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});box.style.transform=''}};
+ el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
+}
+// Fold an element away (height and fade), then run what comes next.
+function collapse(el,done){if(!el||RM()){done();return}const h=el.getBoundingClientRect().height;el.style.overflow='hidden';
+ const a=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderWidth:'0px'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});a.onfinish=done}
 function noteSheet(i){const n=NOTES[i];if(!n)return;sheet(`<div class="row">${ic(n.d)}<div><p class="eyebrow">${KIND[n.kind]} · ${esc(D[n.d].nome)}</p><h2 style="margin-top:4px">${esc(n.t)}</h2></div></div><p style="margin-top:16px;font-size:17px;line-height:1.6">${esc(n.p)}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-train="${n.d}">Treinar ${esc(short(n.d))}</button><button class="btn" data-subj="${n.d}">Abrir matéria</button></div>`)}
 function flashSheet(i){const c=C.flash[i];if(!c)return;sheet(`<p class="eyebrow">Flashcard · ${esc(D[c[0]].nome)}</p><h2 style="margin-top:6px">${esc(c[1])}</h2><p style="margin-top:16px;font-size:17px;line-height:1.6">${esc(c[2])}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-deck="${c[0]}">Revisar o baralho</button><button class="btn" data-close>Fechar</button></div>`)}
 // First run, two short questions: where to start (from zero, or a placement test up to a subject already studied)
@@ -3040,7 +3175,7 @@ function welcome(guide){
 let tick=null;
 const PRAISE=['Correta!','Isso aí!','Mandou bem!','Exato!','Perfeito!'];
 const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return `${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`};
-function openSession(o){V.ses=Object.assign({i:0,sel:null,chk:false,ok:0,n:0,fok:0,fn:0,xp:0,pk:{},flip:false,t0:Date.now(),wr:[],rq:{},xp0:xpToday()},o);drawFocus(true)}
+function openSession(o){lastPage='';V.ses=Object.assign({i:0,sel:null,chk:false,ok:0,n:0,fok:0,fn:0,xp:0,pk:{},flip:false,t0:Date.now(),wr:[],rq:{},xp0:xpToday()},o);drawFocus(true)}
 function closeSession(){
  const z=V.ses,viaTrail=Boolean(z?.returnTrail||(z?.node&&(z.fin||z.res)));
  V.ses=null;V.daySes=false;clearInterval(tick);drawFocus();
@@ -3067,13 +3202,19 @@ function fmeta(){const z=V.ses;if(z.mode==='prova'&&!z.res)return `<span class="
 function progressNow(){const z=V.ses,N=z.steps.length;if(z.res||z.i>=N)return 100;if(z.mode==='prova')return pct(Object.keys(z.pk).length,N);const st=z.steps[z.i];return pct(z.i+((z.chk||(st.k==='flash'&&z.flip))?1:0),N)}
 function drawFocus(fresh){
  const z=V.ses;
- if(!z){F.hidden=true;document.body.classList.remove('lock');clearInterval(tick);return}
+ if(!z){document.body.classList.remove('lock');clearInterval(tick);if(F.hidden)return;
+  if(RM()){F.hidden=true;return}F.classList.remove('enter');F.classList.add('out');clearTimeout(F._t);F._t=setTimeout(()=>{F.hidden=true;F.classList.remove('out')},230);return}
+ clearTimeout(F._t);const leaving=F.classList.contains('out');F.classList.remove('out');
  const wasHidden=F.hidden;F.hidden=false;document.body.classList.add('lock');
+ if(wasHidden&&!leaving&&!RM()){F.classList.remove('enter');void F.offsetWidth;F.classList.add('enter')}
+ const bw0=$('#fhead .bar i')?.style.width,selY=!fresh&&z.sel!=null?document.querySelectorAll('#fbody .opt')[z.sel]?.getBoundingClientRect().top:null;
  const N=z.steps.length;
  $('#fhead').innerHTML=`<button class="x" data-act="fclose" aria-label="Fechar sessão">${I.x}</button>${z.res?'':`<div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressNow()}"><i style="width:${progressNow()}%"></i></div><div class="meta" id="fmeta">${fmeta()}</div>`}`;
  const body=$('#fbody'),top=body.scrollTop;
  body.innerHTML=`<div class="fin" ${fresh?'':'style="animation:none"'}>${z.res?provaResult():z.i>=N?endScreen():stepHTML(z.steps[z.i])}</div>`;
  body.scrollTop=fresh?0:top;
+ if(selY!=null){const n=document.querySelectorAll('#fbody .opt')[z.sel];if(n){const d=n.getBoundingClientRect().top-selY;if(Math.abs(d)>1)body.scrollTop+=d}}
+ const bi=$('#fhead .bar i');if(bi&&bw0&&!wasHidden&&bw0!==bi.style.width){const w=bi.style.width;bi.style.width=bw0;requestAnimationFrame(()=>requestAnimationFrame(()=>{bi.style.width=w}))}
  drawFoot();bindSwipe();
  clearInterval(tick);
  if(z.mode==='prova'&&!z.res)tick=setInterval(()=>{const m=$('#fmeta');if(!V.ses){clearInterval(tick);return}if(m)m.innerHTML=fmeta();if(remaining()<=0){clearInterval(tick);submitProva()}},1000);
@@ -3142,7 +3283,7 @@ function checkQ(){
  const z=V.ses;if(!z||z.chk||z.sel==null)return;const x=QI(z.steps[z.i].id);
  const ok=record(x,z.sel);z.chk=true;z.lastOk=ok;z.n++;z.combo=ok?(z.combo||0)+1:0;SND.play(ok?'ok':'bad',Math.max(0,(z.combo||1)-1));if(ok)z.ok++;else z.wr.push(x.id);
  const g=ok?10:2;addXP(g);z.xp+=g;save();nav();drawFocus();
- const ex=$('#fbody .explain');if(ex)requestAnimationFrame(()=>ex.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))
+ const ex=$('#fbody .explain'),fb=$('#fbody');if(ex&&fb)requestAnimationFrame(()=>{const bot=fb.getBoundingClientRect().bottom,t=ex.getBoundingClientRect().top,d=t-(bot-190);if(d>0)fb.scrollBy({top:d,behavior:RM()?'instant':'smooth'})}) // only reveal the start of the explanation; the verdict is already in the footer
 }
 function advance(){const z=V.ses;z.i++;z.sel=null;z.chk=false;z.flip=false;if(z.i>=z.steps.length)finish();drawFocus(true)}
 function finish(){
@@ -3271,7 +3412,7 @@ const ACT={
  rewardno(){V.reward=null;rTrilha(false)},
  pop(t){nodeSheet(t.dataset.n)},
  lockinfo(t){lockSheet(t.dataset.u)},
- lockmore(){V.lockOpen=!V.lockOpen;rTrilha(false);$('.lg-head')?.focus({preventScroll:true})},
+ lockmore(){V.lockOpen=!V.lockOpen;rTrilha(false);reanchor();$('.lg-head')?.focus({preventScroll:true})},
  jump(t){startJump(t.dataset.u)},
  units(){unitsSheet()},
  gounit(t){const d=t.dataset.u;V.open=V.open||{};V.open[d]=true;rTrilha(false);requestAnimationFrame(()=>{const b=document.querySelector(`.unit[data-unit="${d}"] .ubanner`);if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})})},
@@ -3279,8 +3420,8 @@ const ACT={
  unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){studyScroller().scrollBy(0,n.getBoundingClientRect().top-y0);n.focus({preventScroll:true})}},
  all(t){V.all=t.dataset.k;fillExplorar();scrollStudy()},
  allx(){const k=V.all;V.all=null;V.quick=k;fillExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
- quick(t){const key=t.dataset.k;V.quick=V.quick===key?'':key;fillExplorar();
-  if(V.quick){const panel=$('#consulta-resultado');panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})}
+ quick(t){const key=t.dataset.k;V.quick=V.quick===key?'':key;const kp=placeKeep();V.tapK=null;fillExplorar();placeRestore(kp);
+  if(V.quick){const panel=$('#consulta-resultado');panel.focus({preventScroll:true});const r=panel.getBoundingClientRect(),vh=(mobileLayout.matches?app.getBoundingClientRect().bottom:innerHeight);if(r.top>vh-120)panel.scrollIntoView({block:'nearest',behavior:RM()?'instant':'smooth'})}
   else document.querySelector(`[data-act="quick"][data-k="${key}"]`)?.focus({preventScroll:true});
  },
  qf(t){V.qf=t.dataset.d||null;V.qAll=false;fillExplorar()},
@@ -3300,10 +3441,11 @@ const ACT={
 };
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,.cell,#fcard,[data-act]');if(!t)return;const ds=t.dataset;
+ if(app.contains(t)){const at=Object.entries(ds).filter(([k,v])=>!/^(keep|scroll)$/.test(k)&&v.length<80).map(([k,v])=>`[data-${k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}="${CSS.escape(v)}"]`).join('');V.tapK=at||(t.id?'#'+CSS.escape(t.id):null);V.tapY=t.getBoundingClientRect().top;V.tapAt=performance.now()}
  const sh=t.closest('.sheet');if(sh&&!('keep' in ds))sh.remove();
  if(t.id==='fcard'){if(t._sw){t._sw=false;return}flipCard();return}
  if(t.classList.contains('cell')){openSubj(ds.d);return}
- if(ds.tab){if(V.ses)return;if(ds.tab===V.tab){V.subj=null;V.disc=null}go(ds.tab);return}
+ if(ds.tab){if(V.ses)return;if(ds.tab===V.tab&&atRoot()&&!(V.q&&V.q.trim())){if(curY()>4)studyScroller().scrollTo({top:0,behavior:RM()?'instant':'smooth'});return}if(ds.tab===V.tab){V.subj=null;V.disc=null}go(ds.tab);return}
  if(ds.subj){openSubj(ds.subj);return}
  if(ds.node){const n=nodeById(ds.node);if(n)startNode(n);else{const p=ds.node.split(':');const d=p[1],tp=p.slice(2).join(':');startTreino(fresh(pool(d,tp)).slice(0,10),tp)}return}
  if(ds.train){startTreino(fresh(pool(ds.train)).slice(0,20),D[ds.train].nome);return}
@@ -3329,9 +3471,9 @@ document.addEventListener('change',e=>{
  rPraticar();document.getElementById(id)?.focus({preventScroll:true});
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){const sh=document.querySelector('.sheet');if(sh){sh.remove();return}if(V.case){closeCase();return}if(V.ses){ACT.fclose();return}}
+ if(e.key==='Escape'){const sh=document.querySelector('.sheet:not(.out)');if(sh){sh.remove();return}if(V.case){closeCase();return}if(V.ses){ACT.fclose();return}}
  if(e.key==='/'&&!V.ses&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus();return}}
- if(!V.ses||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.sheet'))return;
+ if(!V.ses||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.sheet:not(.out)'))return;
  if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
  const z=V.ses,st=z.steps[z.i],k=e.key.toLowerCase();
  if(z.quitAsk||z.subAsk)return;
@@ -3403,13 +3545,13 @@ function openCase(id){
   drawCase(true)}).catch(e=>{console.error(e);caseMissing('Não foi possível carregar os dossiês. Tente de novo.')});
 }
 function caseMissing(msg){closeCase(true);if(location.hash.startsWith('#trilha/caso/'))history.replaceState(null,'','#trilha');toast(msg);
- if(!S.seen)setTimeout(()=>{if(!V.ses&&!V.case&&!document.querySelector('.sheet'))welcome()},300)}
+ if(!S.seen)setTimeout(()=>{if(!V.ses&&!V.case&&!document.querySelector('.sheet:not(.out)'))welcome()},300)}
 function phaseFor(st){return {new:'open',reading:'open',analysis:'analysis',verdict:'verdict',archived:'final',waitLesson:'wait',waitReview:'wait'}[st]||'open'}
 function closeCase(silent){
  if(!V.case&&DS.hidden)return;const calm=V.case&&caseCalm(caseFull(V.case.id));if(calm)V.promoDefer=true;V.case=null;DS.hidden=true;DS.innerHTML='';document.body.classList.remove('lock');clearTimeout(V.caseTimer);
  if(!silent&&location.hash.startsWith('#trilha/caso/')){if(V.casePushed){V.casePushed=false;history.back()}else history.replaceState(null,'','#'+V.tab)}
  const o=V.caseOpener;V.caseOpener=null;render();
- if(!S.seen){setTimeout(()=>{if(!V.ses&&!V.case&&!document.querySelector('.sheet'))welcome()},250);return}
+ if(!S.seen){setTimeout(()=>{if(!V.ses&&!V.case&&!document.querySelector('.sheet:not(.out)'))welcome()},250);return}
  if(o&&o.isConnected)o.focus({preventScroll:true});
  const k=rankNow();if(k>cs().rankSeen&&!V.promoDefer)setTimeout(()=>promoSheet(k),120);
 }
@@ -3490,7 +3632,7 @@ const DACT={
  dspractice(){const c=caseFull(V.case.id),items=c.relatedQuestionIds.map(QI).filter(Boolean);closeCase(true);history.replaceState(null,'','#trilha');startTreino(items,'Dossiê · '+c.topic,true)},
  dsshare(){shareCase(V.case.id)},
  dsform(t){cs().form=t.dataset.f;save();promoSheet(+t.dataset.k)},
- dshide(){cs().hojeOff=today();save();render()}
+ dshide(t){cs().hojeOff=today();save();collapse(t.closest('.hj-case'),render)}
 };
 Object.assign(ACT,DACT);
 function promoSheet(k){
@@ -3545,6 +3687,16 @@ function endCaseCard(z){
  return `<div class="end-case"><span>${DSI.folder}</span><div><b>${st==='verdict'?'Veredito disponível no dossiê':st==='analysis'?'Pista nova no dossiê':'Dossiê disponível'}</b><small>${esc(caseIdx(id).title)}</small></div><button class="btn sm" data-act="dsopen" data-id="${id}">Abrir</button></div>`;
 }
 
+// Sections that open (details): unfold and fold with height, not a snap.
+document.addEventListener('click',e=>{
+ const sm=e.target.closest('summary');if(!sm||RM())return;const d=sm.parentElement;if(!d||d.tagName!=='DETAILS')return;
+ const body=[...d.children].find(c=>c!==sm);if(!body)return;e.preventDefault();
+ if(d._a){d._a.cancel();d._a=null}
+ const ease='cubic-bezier(.2,.8,.2,1)';body.style.overflow='hidden';
+ if(!d.open){d.open=true;const h=body.getBoundingClientRect().height;d._a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:300,easing:ease});}
+ else{const h=body.getBoundingClientRect().height;d.classList.add('closing');d._a=body.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.2,1)'});d._a.onfinish=()=>{d.open=false;d.classList.remove('closing')}}
+ d._a.addEventListener('finish',()=>{body.style.overflow='';d._a=null});
+});
 /* ================= BOOT ================= */
 Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([q,c])=>{
  Q=q;C=c;C.study.forEach(s=>D[s.id]=s);
@@ -3559,7 +3711,7 @@ Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f).then(r=>{if(!r.ok)
  }
  render();
  loadCasos().then(()=>{if(caseId)openCase(caseId);else if(!V.ses&&!V.case)render()}).catch(()=>{if(caseId)caseMissing('Não foi possível carregar os dossiês. Tente de novo.')});
- let shown=false;const maybeWelcome=()=>{if(shown)return;shown=true;if(!S.seen&&!V.ses&&!V.case&&!location.hash.startsWith('#trilha/caso/')&&!document.querySelector('.sheet'))welcome()};
+ let shown=false;const maybeWelcome=()=>{if(shown)return;shown=true;if(!S.seen&&!V.ses&&!V.case&&!location.hash.startsWith('#trilha/caso/')&&!document.querySelector('.sheet:not(.out)'))welcome()};
  initCloud().finally(maybeWelcome);setTimeout(maybeWelcome,1800);
 }).catch(()=>{app.innerHTML='<div class="card empty"><h2>Não foi possível carregar o material.</h2><p style="margin-top:8px">Recarregue a página para tentar de novo.</p></div>'});
 }
