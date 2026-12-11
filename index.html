@@ -1636,6 +1636,17 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .subject-reference article p::selection,.explain p::selection{background:color-mix(in srgb,var(--gold) 45%,transparent)}
 .explain h3,.explain h2{font-family:var(--serif);font-weight:500}
 
+/* Primeiro acesso */
+.onb h2{font-size:28px;margin-top:6px}
+.onb-opts{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.onb-opts li{border-bottom:1px solid var(--line)}
+.onb-opts button{display:grid;grid-template-columns:32px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 2px;text-align:left;color:var(--ink)}
+.onb-opts .num{font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+.onb-opts b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.15}
+.onb-opts small{display:block;margin-top:3px;font-size:13.5px;color:var(--ink2)}
+.onb-opts button>svg{width:16px;height:16px;color:var(--ink3)}
+.onb-opts.units-pick{max-height:52vh;overflow:auto}
+
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -2929,8 +2940,29 @@ function rProgresso(){
 function sheet(html){const opener=document.activeElement;document.querySelectorAll('.sheet').forEach(s=>s.remove());const el=document.createElement('div');const rm=el.remove.bind(el);el.remove=()=>{rm();if(opener&&opener.isConnected&&opener!==document.body)opener.focus({preventScroll:true})};el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML=`<div>${html}</div>`;el.addEventListener('click',e=>{if(e.target===el)el.remove()});document.body.appendChild(el);const b=el.querySelector('button');if(b)b.focus({preventScroll:true});return el}
 function noteSheet(i){const n=NOTES[i];if(!n)return;sheet(`<div class="row">${ic(n.d)}<div><p class="eyebrow">${KIND[n.kind]} · ${esc(D[n.d].nome)}</p><h2 style="margin-top:4px">${esc(n.t)}</h2></div></div><p style="margin-top:16px;font-size:17px;line-height:1.6">${esc(n.p)}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-train="${n.d}">Treinar ${esc(short(n.d))}</button><button class="btn" data-subj="${n.d}">Abrir matéria</button></div>`)}
 function flashSheet(i){const c=C.flash[i];if(!c)return;sheet(`<p class="eyebrow">Flashcard · ${esc(D[c[0]].nome)}</p><h2 style="margin-top:6px">${esc(c[1])}</h2><p style="margin-top:16px;font-size:17px;line-height:1.6">${esc(c[2])}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-deck="${c[0]}">Revisar o baralho</button><button class="btn" data-close>Fechar</button></div>`)}
+// First run, two short questions: where to start (from zero, or a placement test up to a subject already studied)
+// and how many stops a day, each option showing the day the climb would reach the summit.
+function onbStart(){
+ sheet(`<div class="onb"><p class="ds-lbl">Bem-vindo ao Magna · 1 de 2</p><h2>Por onde começar?</h2><p class="muted" style="margin-top:6px">A trilha segue a ordem que mais rende pontos na prova, a partir de Ética.</p>
+ <ol class="onb-opts"><li><button data-act="onbzero" data-keep><span class="num">01</span><span><b>Começar do zero</b><small>A trilha completa, desde Ética Profissional.</small></span>${I.chr}</button></li>
+ <li><button data-act="onbknow" data-keep><span class="num">02</span><span><b>Já estudei, quero achar meu ponto</b><small>Um teste curto libera as matérias que você já domina.</small></span>${I.chr}</button></li></ol>
+ <button class="link study-back" style="justify-content:center;width:100%;margin-top:6px" data-act="later">Agora não</button></div>`);
+}
+function onbKnow(){
+ const sh=document.querySelector('.sheet .onb');if(!sh)return;
+ sh.innerHTML=`<p class="ds-lbl">Bem-vindo ao Magna · 1 de 2</p><h2>Até onde você já estudou?</h2><p class="muted" style="margin-top:6px">Escolha a última matéria que você já domina. O teste traz questões das matérias até ela; com 70% de acerto, elas ficam marcadas na trilha.</p>
+ <ol class="onb-opts units-pick">${UNITS.slice(1,11).map(u=>`<li><button data-act="onbgoal" data-to="${u.d}" data-keep><span class="num">${String(u.idx).padStart(2,'0')}</span><span><b>${esc(D[UNITS[u.idx-1].d].nome)}</b><small>Teste de ${jumpSize(UNITS.slice(0,u.idx))} questões</small></span>${I.chr}</button></li>`).join('')}</ol>`;
+}
+function onbGoal(jump){
+ const sh=document.querySelector('.sheet .onb');if(!sh)return;
+ const pc=pace(),fmt=n=>new Date(Date.now()+Math.ceil(pc.left/n)*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),dl=daysLeft();
+ const opts=[[2,'Leve'],[4,'Regular'],[6,'Firme'],[8,'Intenso']];
+ sh.innerHTML=`<p class="ds-lbl">Bem-vindo ao Magna · 2 de 2</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 8 minutos. Faltam ${dl} ${plural(dl,'dia','dias')} para a prova.</p>
+ <ol class="onb-opts">${opts.map(([n,name])=>{const days=Math.ceil(pc.left/n),ok=days<=dl;return `<li><button data-act="onbdone" data-g="${n}" ${jump?`data-to="${jump}"`:''}><span class="num">${String(n).padStart(2,'0')}</span><span><b>${name} · ${n} por dia</b><small>${ok?`Cume em ${fmt(n)}, antes da prova`:`Cume em ${fmt(n)}, depois da prova`}</small></span>${I.chr}</button></li>`}).join('')}</ol>
+ ${pc.per>2?`<p class="small muted" style="margin-top:10px">Para chegar antes da prova, o Magna pede pelo menos ${pc.per} ${plural(pc.per,'etapa','etapas')} por dia. Você pode mudar a meta depois.</p>`:''}`;
+}
 function welcome(guide){
- if(!guide){sheet(`<h2>Bem-vindo ao Magna</h2><p class="muted" style="margin-top:8px">Comece com uma lição curta ou explore a trilha.</p><button class="btn pri lg block" style="margin-top:20px" data-act="welcome">${I.play} Começar a primeira lição</button><button class="link study-back" style="justify-content:center;width:100%" data-act="later">Agora não</button>`);return}
+ if(!guide){onbStart();return}
  sheet(`<h2>${guide?'Como o Magna funciona':'Bem-vindo ao Magna'}</h2><p class="muted" style="margin-top:6px">Seu estudo para a 1ª fase da OAB já está montado. Você só precisa abrir e continuar.</p>
  <ol class="steps">
   <li><span class="ic" style="--g1:#30d158;--g2:#1e8e3e">${I.lotus}</span><div><b>Trilha</b><span>Lições curtas na ordem que mais rende pontos: leitura, pegadinha e questões reais.</span></div></li>
@@ -3150,6 +3182,10 @@ const ACT={
  back(){if(V.subjPushed){V.subjPushed=false;history.back()}else location.hash=V.tab},
  guide(){welcome(true)},
  welcome(){S.seen=1;save();startNode(curNode())},
+ onbzero(){onbGoal(null)},
+ onbknow(){onbKnow()},
+ onbgoal(t){onbGoal(t.dataset.to)},
+ onbdone(t){S.seen=1;S.goal=Math.max(1,Math.min(12,+t.dataset.g||4));save();nav();const j=t.dataset.to;if(j)startJump(j);else startNode(curNode())},
  later(){S.seen=1;save()},
  fclose(){const z=V.ses;if(!z)return;const N=z.steps.length;if(!z.res&&z.i<N&&((z.mode==='prova'&&Object.keys(z.pk).length)||(z.mode!=='prova'&&z.i>0))){z.quitAsk=true;drawFoot()}else closeSession()},
  qno(){V.ses.quitAsk=false;drawFoot()},
