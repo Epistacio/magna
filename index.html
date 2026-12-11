@@ -3452,8 +3452,9 @@ async function shareCase(id){
  const gold='#d8b46a',ink='#f1ead9';g.textBaseline='alphabetic';
  g.fillStyle=gold;g.font='500 30px "Geist Mono", monospace';g.fillText(`DOSSIÊ ${caseNo(id)} · ${(D[ix.subjectId]?.nome||'').toUpperCase()}`,96,220);
  g.fillStyle='rgba(255,255,255,.3)';g.fillRect(96,250,W-192,2);
- g.fillStyle=ink;g.font='500 108px Newsreader, Georgia, serif';const words=ix.title.split(' ');let line='',y=420;const lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>W-192){lines.push(line);line=w}else line=t});lines.push(line);lines.forEach((l,i)=>g.fillText(l,96,y+i*120));
- y+=lines.length*120+20;g.fillStyle='rgba(241,234,217,.72)';g.font='400 34px Geist, sans-serif';g.fillText(ix.authority.slice(0,60),96,y);
+ const wrap=(txt,max)=>{const out=[];let line='';txt.split(/\s+/).forEach(w=>{const t=line?line+' '+w:w;if(line&&g.measureText(t).width>W-192){out.push(line);line=w}else line=t});if(line)out.push(line);if(out.length>max){out.length=max;let l=out[max-1];while(l&&g.measureText(l+'…').width>W-192)l=l.slice(0,-1);out[max-1]=l.replace(/[\s,·]+$/,'')+'…'}return out};
+ g.fillStyle=ink;g.font='500 108px Newsreader, Georgia, serif';let y=420;const lines=wrap(ix.title,4);lines.forEach((l,i)=>g.fillText(l,96,y+i*120));
+ y+=lines.length*120-30;g.fillStyle='rgba(241,234,217,.72)';g.font='400 34px Geist, sans-serif';wrap(ix.authority||'',2).forEach((l,i)=>g.fillText(l,96,y+50+i*46));
  if(!calm){g.save();g.translate(W/2,1180);g.strokeStyle=gold;g.fillStyle=gold;g.lineWidth=8;g.beginPath();g.arc(0,0,200,0,Math.PI*2);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,176,0,Math.PI*2);g.stroke();g.lineWidth=18;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-70,10);g.lineTo(-18,62);g.lineTo(84,-58);g.stroke();g.font='500 30px "Geist Mono", monospace';g.textAlign='center';g.fillText('ARQUIVADO',0,-110);g.fillText(`${courtOf(c)} · ${yearOf(c)}`,0,140);g.restore();
   const k=rankNow();if(k){g.fillStyle=ink;g.font='500 56px Newsreader, Georgia, serif';g.textAlign='center';g.fillText(`${rankName(k)} de gabinete`,W/2,1500);g.textAlign='left'}}
  g.fillStyle='rgba(241,234,217,.7)';g.font='500 30px "Geist Mono", monospace';g.textAlign='center';g.fillText('MAGNA · ESTUDO PARA A OAB',W/2,H-150);g.textAlign='left';
