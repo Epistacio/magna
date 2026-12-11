@@ -1887,11 +1887,21 @@ html.asc-vt::view-transition-image-pair(climb){isolation:auto}
 .climb.asc .node.fresh.morph .dot{animation:none}
 .climb.asc .node.fresh .dot::before{animation-delay:.48s}
 .climb.asc .node.fresh .dot::after{animation-delay:.58s}
-.climb.asc .node.cur .dot{animation:asc-ignite .62s cubic-bezier(.2,1.45,.4,1) 1.2s both,breathe 2.4s ease-in-out 1.85s infinite}
+.climb.asc .node.cur .dot{animation:asc-ignite .62s cubic-bezier(.2,1.45,.4,1) 1.2s both}
+.climb.asc .node.cur .halo{animation:halo-in .7s cubic-bezier(.16,1,.3,1) 1.3s both}
+@keyframes halo-in{from{opacity:0;transform:scale(.82)}}
 .climb.asc .node.cur .dot svg{position:relative;z-index:1;animation:asc-icon .4s ease-out 1.2s both}
 .climb.asc .node.cur .dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--stone);box-shadow:inset 0 -5px 0 rgba(0,0,0,.14),0 0 0 1px var(--line);animation:asc-unlit .38s ease-out 1.2s both}
 .climb.asc .node.cur .lab{animation:asc-arrive .5s cubic-bezier(.16,1,.3,1) 1.32s both}
-@keyframes asc-ignite{0%{transform:scale(.94);outline-color:transparent;outline-offset:2px}55%{transform:scale(1.08);outline-color:color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:11px}100%{transform:none}}
+@keyframes asc-ignite{0%{transform:scale(.94)}55%{transform:scale(1.08)}100%{transform:none}}
+/* Etapa atual: aro fino na cor da matéria e uma luz dourada que dá a volta nele, como lanterna na subida.
+   Redondo (a bolinha é 74×70) e só rotação, que o celular desenha liso; com movimento reduzido, a luz fica parada. */
+.node.cur .dot{outline:0;animation:none}
+.dot .halo{position:absolute;left:-9px;right:-9px;top:50%;aspect-ratio:1;margin-top:calc(-50% - 9px);border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--g1) 42%,transparent)}
+.dot .halo::before,.dot .halo::after{content:"";position:absolute;border-radius:50%;animation:lantern 4.8s linear infinite;will-change:transform}
+.dot .halo::before{inset:-1px;background:conic-gradient(transparent 0 52%,color-mix(in srgb,var(--gold) 0%,transparent) 56%,color-mix(in srgb,var(--gold) 50%,transparent) 84%,var(--gold) 95.5%,#fff3d2 98.6%,transparent 99%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px))}
+.dot .halo::after{inset:-7px;opacity:.5;background:conic-gradient(transparent 0 78%,color-mix(in srgb,var(--gold) 45%,transparent) 94%,color-mix(in srgb,var(--gold) 80%,transparent) 98.4%,transparent 99.2%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 14px),#000 calc(100% - 8px),transparent);mask:radial-gradient(farthest-side,transparent calc(100% - 14px),#000 calc(100% - 8px),transparent)}
+@keyframes lantern{to{transform:rotate(1turn)}}
 @keyframes asc-icon{from{color:var(--ink3);opacity:.55}}
 @keyframes asc-unlit{to{opacity:0}}
 @keyframes asc-arrive{from{opacity:0;transform:translate(var(--ax,8px),-50%)}to{opacity:1;transform:translate(0,-50%)}}
@@ -2884,7 +2894,7 @@ function nodeHTML(n,g,cur){
  const icon=n.k==='L'?I.lotus:n.k==='R'?I.scale:I.flag;
  const weak=done&&done.a<50,sub=done?`${done.a}% de acerto${weak?' · reforçar':''}`:n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.chance}% de chance de cair`:'5 questões reais';
  const state=done?'concluída':isCur?'próxima etapa':'ainda à frente';
- return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="order:${-g};--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#ffd60a;--g2:#ff9500':''}" ${isCur?`data-node="${esc(n.id)}" aria-current="step"`:`data-act="pop" data-n="${esc(n.id)}"`} aria-label="${esc(n.tp)}, ${state}, ${sub}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
+ return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="order:${-g};--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#ffd60a;--g2:#ff9500':''}" ${isCur?`data-node="${esc(n.id)}" aria-current="step"`:`data-act="pop" data-n="${esc(n.id)}"`} aria-label="${esc(n.tp)}, ${state}, ${sub}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}${isCur?'<span class="halo" aria-hidden="true"></span>':''}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
 }
 function nodeSheet(id){
  const n=nodeById(id);if(!n)return;const u=UNITS[n.unit],done=S.done[n.id],i=u.nodes.indexOf(n);
