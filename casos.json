@@ -1,0 +1,303 @@
+{
+ "schemaVersion": 1,
+ "language": "pt-BR",
+ "note": "Índice dos 20 dossiês; conteúdo completo só dos publicados. Para publicar um caso, copie-o de passagem/casos-magna.json para cases e marque published:true no índice.",
+ "index": [
+  {
+   "id": "etica-01",
+   "subjectId": "etica",
+   "title": "Uma notícia, uma acusação",
+   "hook": "Uma matéria jornalística chegou a um processo disciplinar. O que ela permite concluir sobre captação de clientes?",
+   "authority": "Conselho Federal da OAB, Segunda Turma da Segunda Câmara · 2023",
+   "published": true
+  },
+  {
+   "id": "const-01",
+   "subjectId": "const",
+   "title": "Quem pode formar uma família?",
+   "hook": "Duas ações chegaram ao Supremo com a mesma pergunta: como interpretar a regra da união estável diante da Constituição?",
+   "authority": "STF, Plenário · 2011",
+   "published": false
+  },
+  {
+   "id": "civil-01",
+   "subjectId": "civil",
+   "title": "A disputa pela herança",
+   "hook": "Uma sucessão abriu uma disputa que chegou ao STF: qual regra vale quando o vínculo era uma união estável?",
+   "authority": "STF, Plenário · 2017",
+   "published": false
+  },
+  {
+   "id": "pc-01",
+   "subjectId": "pc",
+   "title": "Recorrer agora ou esperar?",
+   "hook": "Uma decisão é tomada no meio do processo. O tribunal precisa definir quando esperar pela apelação tornaria a revisão inútil.",
+   "authority": "STJ, Corte Especial · 2018",
+   "published": false
+  },
+  {
+   "id": "penal-01",
+   "subjectId": "penal",
+   "title": "O que a pena permite?",
+   "hook": "Uma condenação por tráfico chegou ao Supremo. A controvérsia era se a lei podia impedir, de forma automática, a análise de uma pena alternativa.",
+   "authority": "STF, Plenário · 2010",
+   "published": false
+  },
+  {
+   "id": "pp-01",
+   "subjectId": "pp",
+   "title": "O que autorizava a entrada?",
+   "hook": "Uma apreensão foi usada como prova depois de uma entrada em residência. O STJ examinou o que havia para justificar o ingresso.",
+   "authority": "STJ, Sexta Turma · 2021",
+   "published": false
+  },
+  {
+   "id": "trib-01",
+   "subjectId": "trib",
+   "title": "O imposto entra na conta?",
+   "hook": "Uma empresa contestou a forma de calcular PIS e Cofins. O ponto era o que fazer com o ICMS no cálculo das contribuições.",
+   "authority": "STF, Plenário · mérito em 2017 e embargos em 2021",
+   "published": false
+  },
+  {
+   "id": "adm-01",
+   "subjectId": "adm",
+   "title": "A lei mudou durante o processo",
+   "hook": "A Lei de Improbidade mudou enquanto processos estavam em curso. O Supremo precisou definir quais efeitos chegavam a cada processo.",
+   "authority": "STF, Plenário · 2022",
+   "published": false
+  },
+  {
+   "id": "trab-01",
+   "subjectId": "trab",
+   "title": "Até onde vai a negociação coletiva?",
+   "hook": "O Supremo precisou decidir até onde uma norma coletiva pode restringir um direito trabalhista.",
+   "authority": "STF, Plenário · 2022",
+   "published": false
+  },
+  {
+   "id": "pt-01",
+   "subjectId": "pt",
+   "title": "Qual prova abre a porta da Justiça?",
+   "hook": "Um julgamento repetitivo discutiu como demonstrar insuficiência de recursos para obter justiça gratuita no processo do trabalho.",
+   "authority": "TST, Tribunal Pleno · 2024",
+   "published": false
+  },
+  {
+   "id": "emp-01",
+   "subjectId": "emp",
+   "title": "Quando o crédito nasceu?",
+   "hook": "Um fato ocorreu antes de um pedido de recuperação judicial. A controvérsia era em que momento considerar existente o crédito decorrente daquele fato.",
+   "authority": "STJ, Segunda Seção · 2020",
+   "published": false
+  },
+  {
+   "id": "filo-01",
+   "subjectId": "filo",
+   "title": "O peso de um argumento",
+   "hook": "O STF recebeu uma ação contra pesquisas com células-tronco embrionárias. A investigação é sobre como os argumentos se relacionam com a conclusão.",
+   "authority": "STF, Plenário · 2008",
+   "published": false
+  },
+  {
+   "id": "dh-01",
+   "subjectId": "dh",
+   "title": "O direito de conhecer a verdade",
+   "hook": "Familiares buscavam respostas sobre desaparecimentos relacionados à Guerrilha do Araguaia. O caso chegou à Corte Interamericana.",
+   "authority": "Corte Interamericana de Direitos Humanos · Série C 219",
+   "published": false
+  },
+  {
+   "id": "eca-01",
+   "subjectId": "eca",
+   "title": "O vínculo e a adoção",
+   "hook": "Um pedido de adoção por avô chegou ao STJ. O ponto era saber se o vínculo familiar daquele caso justificava uma exceção.",
+   "authority": "STJ, Terceira Turma · 2024",
+   "published": false
+  },
+  {
+   "id": "cdc-01",
+   "subjectId": "cdc",
+   "title": "A fraude faz parte do risco?",
+   "hook": "O STJ examinou se uma fraude de terceiro em operação bancária pode ser considerada risco do próprio serviço.",
+   "authority": "STJ, Segunda Seção · 2011",
+   "published": false
+  },
+  {
+   "id": "amb-01",
+   "subjectId": "amb",
+   "title": "O dinheiro que não chegou ao clima",
+   "hook": "O Fundo Clima tinha recursos, mas sua destinação foi questionada no Supremo. O que a União podia deixar de fazer?",
+   "authority": "STF, Plenário · 2022",
+   "published": false
+  },
+  {
+   "id": "inter-01",
+   "subjectId": "inter",
+   "title": "Quem decide pela entrega?",
+   "hook": "A Itália pediu a extradição de Cesare Battisti. A autorização judicial e a decisão sobre sua entrega seguiram etapas distintas.",
+   "authority": "STF, Plenário · 2009 e 2011",
+   "published": false
+  },
+  {
+   "id": "eleit-01",
+   "subjectId": "eleit",
+   "title": "Um registro na reta final",
+   "hook": "O TSE recebeu um pedido de registro presidencial acompanhado de impugnações. O ponto era o efeito da situação jurídica sobre a candidatura naquele momento.",
+   "authority": "TSE, Plenário · 2018",
+   "published": false
+  },
+  {
+   "id": "fin-01",
+   "subjectId": "fin",
+   "title": "A despesa precisa cair. O salário também?",
+   "hook": "Uma regra da Lei de Responsabilidade Fiscal propunha uma saída para ajustar gasto com pessoal. O Supremo examinou o limite dessa medida.",
+   "authority": "STF, Plenário · conclusão em 2020",
+   "published": false
+  },
+  {
+   "id": "prev-01",
+   "subjectId": "prev",
+   "title": "Antes de ir à Justiça",
+   "hook": "Era preciso pedir primeiro ao INSS para depois levar uma pretensão previdenciária à Justiça? O STF separou situações que pareciam iguais.",
+   "authority": "STF, Plenário · 2014",
+   "published": false
+  }
+ ],
+ "cases": [
+  {
+   "id": "etica-01",
+   "subjectId": "etica",
+   "subjectName": "Ética Profissional",
+   "title": "Uma notícia, uma acusação",
+   "caseRef": "Recurso 25.0000.2022.000464-7/SCA-STU · Ementa 076/2023",
+   "authority": "Conselho Federal da OAB, Segunda Turma da Segunda Câmara · 2023",
+   "hook": "Uma matéria jornalística chegou a um processo disciplinar. O que ela permite concluir sobre captação de clientes?",
+   "topic": "Publicidade",
+   "anchors": {
+    "open": {
+     "kind": "unit_reached"
+    },
+    "apply": {
+     "kind": "stage_done",
+     "nodeId": "L:etica:Publicidade"
+    },
+    "close": {
+     "kind": "stage_done",
+     "nodeId": "R:etica"
+    }
+   },
+   "relatedQuestionIds": [
+    "33-2",
+    "33-8",
+    "35-8",
+    "36-3",
+    "46-7"
+   ],
+   "evidence": [
+    {
+     "id": "publicacao",
+     "title": "A publicação",
+     "text": "A ementa registra a divulgação de matéria jornalística. O conteúdo integral da publicação não está reproduzido nesse documento.",
+     "sourceIds": [
+      "s1"
+     ]
+    },
+    {
+     "id": "autos",
+     "title": "A prova nos autos",
+     "text": "A turma apontou falta de prova suficiente de captação por meio da publicidade. O art. 34, IV, do Estatuto da Advocacia era o enquadramento examinado.",
+     "sourceIds": [
+      "s1"
+     ]
+    }
+   ],
+   "analysis": {
+    "kind": "triagem de prova",
+    "prompt": "Qual informação deve entrar no seu relatório antes de recomendar uma conclusão?",
+    "choices": [
+     {
+      "id": "prova",
+      "label": "Separar divulgação de prova de captação",
+      "alignment": "aligned",
+      "feedback": "Você identificou a distinção que decidiu o recurso. A matéria publicada pode ser um elemento de análise, mas a turma considerou insuficiente a prova dos autos.",
+      "sourceIds": [
+       "s1"
+      ]
+     },
+     {
+      "id": "presuncao",
+      "label": "Registrar a captação como demonstrada pela publicação",
+      "alignment": "review",
+      "feedback": "Isso transforma a divulgação em prova conclusiva. A turma entendeu que os autos não sustentavam esse salto.",
+      "sourceIds": [
+       "s1"
+      ]
+     },
+     {
+      "id": "licenca",
+      "label": "Tratar toda divulgação jornalística como permitida",
+      "alignment": "review",
+      "feedback": "A decisão avaliou a prova daquele processo. Ela não criou uma autorização geral para publicidade profissional.",
+      "sourceIds": [
+       "s1"
+      ]
+     }
+    ]
+   },
+   "conclusion": {
+    "prompt": "Qual conclusão você levaria ao Conselho?",
+    "choices": [
+     {
+      "id": "dispensa",
+      "label": "Dispensar a análise ética de divulgação na imprensa",
+      "alignment": "review",
+      "feedback": "O resultado dependeu do conjunto probatório e não elimina as normas de publicidade da advocacia.",
+      "sourceIds": [
+       "s1"
+      ]
+     },
+     {
+      "id": "improcedencia",
+      "label": "Dar provimento ao recurso por insuficiência de prova",
+      "alignment": "aligned",
+      "feedback": "Foi o que a turma decidiu, julgando a representação improcedente.",
+      "sourceIds": [
+       "s1"
+      ]
+     },
+     {
+      "id": "sancao",
+      "label": "Manter a sanção apenas com a publicação",
+      "alignment": "review",
+      "feedback": "A ementa explica que os indícios examinados não bastaram para sancionar.",
+      "sourceIds": [
+       "s1"
+      ]
+     }
+    ]
+   },
+   "outcome": {
+    "text": "O Conselho Federal da OAB deu provimento ao recurso por unanimidade e julgou a representação improcedente por insuficiência de prova.",
+    "sourceIds": [
+     "s1"
+    ]
+   },
+   "sources": [
+    {
+     "id": "s1",
+     "title": "OAB · Ementa 076/2023/SCA-STU",
+     "url": "https://www.oab.org.br/jurisprudencia/detementa/19298?search=publicidade",
+     "locator": "Ementa completa e acórdão ao final, publicados em 30/06/2023."
+    }
+   ],
+   "context": {
+    "text": "Um processo disciplinar da OAB apurava se um advogado tinha captado clientes de forma irregular, conduta descrita no art. 34, IV, do Estatuto da Advocacia. Uma matéria publicada na imprensa fazia parte do caso, que chegou ao Conselho Federal em recurso.",
+    "sourceIds": [
+     "s1"
+    ]
+   },
+   "reviewedAt": null
+  }
+ ]
+}
