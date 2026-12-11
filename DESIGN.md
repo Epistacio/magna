@@ -5,7 +5,7 @@ Direção visual "Carta Magna": o app se apresenta como um caderno jurídico edi
 ## Tipografia
 - **Títulos e números de destaque:** Newsreader (serifada, `--serif`), peso 500, entreletra levemente negativa. Usar em h1, h2, títulos de etapa, números grandes (tempo, chance, nota) e capas de matéria.
 - **Interface e texto corrido:** Geist (`--font`).
-- **Datas, rótulos e contagens:** Geist Mono (`--mono`), 10,5–12 px, caixa alta, entreletra 0,06–0,1 em. Exemplos: "SEX, 11 DE DEZ", "31 DIAS PARA A PROVA", "VOL. 01".
+- **Datas, rótulos e contagens:** Geist (`--font`), 12,5–13 px, **caixa normal**, sem entreletra, números tabulares. Exemplos: "Sex, 11 de dez", "31 dias até a prova", "Unidade 2 · 4 de 10". O dono vetou caixa alta + mono: atrapalha a leitura. Única exceção: o texto circular do selo do dossiê.
 - As três fontes ficam em `fonts/`, com subconjunto Latin-1, sem Google Fonts.
 
 ## Cor
