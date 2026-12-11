@@ -1206,7 +1206,7 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .week-slot{height:clamp(44px,8vw,104px);display:flex;align-items:end;border-radius:7px;background:linear-gradient(to top,var(--fill),transparent 90%)}
 .week-bars .week-count{height:14px;font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
 .week-slot i{width:100%;height:var(--height);min-height:2px;border-radius:7px;background:color-mix(in srgb,var(--blue) 58%,var(--card2))}
-.week-slot i.empty{background:var(--fill2)}
+.week-slot i.zero{background:var(--fill2)}
 .week-bars li.current{font-weight:680;color:var(--blue)}
 .week-bars li.current i{background:var(--blue)}
 .week-today{padding-top:var(--sp-3);border-top:1px solid var(--line)}
@@ -1224,7 +1224,7 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .progress-subjects li:has(>.ic){grid-template-columns:auto minmax(0,1fr) auto}
 .progress-subjects li small{display:block;color:var(--ink2);font-size:var(--fs-xs)}
 .progress-subjects li>span.num{color:var(--ink2)}
-.progress-settings{padding-inline:var(--sp-2)}
+.progress-settings{padding:clamp(4px,1vw,8px) clamp(16px,3.5vw,28px)}
 @media(max-width:760px){
  html{touch-action:manipulation}
  body{min-height:100vh;min-height:100svh}
@@ -1649,6 +1649,49 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
 .onb-opts button>svg{width:16px;height:16px;color:var(--ink3)}
 .onb-opts.units-pick{max-height:52vh;overflow:auto}
 
+
+/* ===== Polimento de alinhamento (revisão 11/12) ===== */
+:root{--gold-ink:#8a6512}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gold-ink:var(--gold)}}
+:root[data-theme="dark"]{--gold-ink:var(--gold)}
+.trail-pace b,.rail-units li.cur button,.mode-m b,.study-tile .tile-icon{color:var(--gold-ink)}
+/* Top 10: o título inteiro cabe, sem partir palavra */
+.top10 .wcard .t{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;-webkit-line-clamp:5}
+.top10 .wcard .t.l{font-size:17px;line-height:1.1}
+.top10 .wcard .t.xl{font-size:15.5px;line-height:1.14}
+/* Data do topo e números do Progresso: quebram em vez de encostar */
+.dateline{flex-wrap:wrap;column-gap:16px;row-gap:2px;white-space:normal}
+.dateline>*{white-space:nowrap}
+.summit .dateline{justify-content:center}
+@media (max-width:360px){.outlook-stats dt{letter-spacing:.02em}.outlook-stats div+div{padding-left:8px}.outlook-axis{flex-wrap:wrap}}
+.outlook-axis .outlook-method{white-space:nowrap}
+.career-n span{white-space:nowrap}
+/* Seu ritmo hoje: link alinhado à linha do título */
+.atlas-plan{align-items:baseline}
+/* Trilha: barra de progresso em linha própria, na largura toda */
+.trail3 .trail-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;row-gap:8px}
+.trail3 .trail-progress .bar{grid-column:1/-1;grid-row:2;width:100%;min-width:0}
+.trail3 .trail-progress .link{justify-self:end}
+.ubar{width:100%}
+/* Alvos de toque: área de 44px sem mudar o desenho */
+.tvseg button,.ts-unit,.ds-chip{position:relative}
+.trail3 .tvseg button::after,.ts-unit::after,.ds-chip::after{content:"";position:absolute;inset:-2px 0}
+/* Consulta rápida no mesmo padrão das outras seções */
+.quick-area>h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
+@media(min-width:900px){.explore-library .quick-area{max-width:none}.quick-area .study-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Progresso: o ritmo ocupa a linha toda quando está sozinho */
+.progress-grid>.week-panel:last-child{grid-column:1/-1}
+.hj-week{display:none}
+@media(min-width:1100px){
+ .study-today,.study-shell,.progress-overview,.practice-hub,.subject-page{max-width:none;margin-inline:0}
+ .study-today>.hj-week{display:block;margin-top:var(--sp-4)}
+ .practice-home{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:40px;align-items:start}
+ .practice-home>.dayrail{display:grid;gap:14px;position:sticky;top:24px}
+ .practice-home .modes,.practice-home .modes-lead{max-width:none}
+}
+.rail-note{margin-top:10px}
+/* PC estreito: a coluna do Hoje não comporta herói em duas colunas ao lado do painel do dia */
+@media(min-width:1100px) and (max-width:1339px){.study-today .atlas-hero{grid-template-columns:minmax(0,1fr)}.study-today .atlas-session h2{font-size:clamp(34px,3vw,44px)}}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1740,7 +1783,7 @@ const TABS=[
  ["progresso","Progresso",'<path class="u" d="M23.04 22H5.04Q3.76 22 2.88 21.12Q2 20.24 2 19.04V0.96Q2 0.56 1.72 0.28Q1.44 0 1 0Q0.56 0 0.28 0.28Q0 0.56 0 0.96V18.96Q0 20.32 0.68 21.48Q1.36 22.64 2.52 23.32Q3.68 24 4.96 24H23.04Q23.44 24 23.72 23.72Q24 23.44 24 23Q24 22.56 23.72 22.28Q23.44 22 23.04 22ZM6 20Q6.4 20 6.68 19.72Q6.96 19.44 6.96 19.04V12Q7.04 11.6 6.72 11.28Q6.4 10.96 6 10.96Q5.6 10.96 5.32 11.28Q5.04 11.6 5.04 12V18.96Q5.04 19.44 5.32 19.72Q5.6 20 6 20ZM10 10V18.96Q10 19.44 10.28 19.72Q10.56 20 11 20Q11.44 20 11.72 19.72Q12 19.44 12 18.96V10Q12 9.6 11.72 9.28Q11.44 8.96 11 8.96Q10.56 8.96 10.28 9.28Q10 9.6 10 10ZM15.04 12.96V18.96Q14.96 19.44 15.28 19.72Q15.6 20 16 20Q16.4 20 16.72 19.72Q17.04 19.44 17.04 18.96V12.96Q17.04 12.56 16.72 12.28Q16.4 12 16 12Q15.6 12 15.28 12.28Q14.96 12.56 14.96 12.96ZM20 8.96V18.96Q20 19.44 20.28 19.72Q20.56 20 21 20Q21.44 20 21.72 19.72Q22 19.44 22 18.96V8.96Q22 8.56 21.72 8.28Q21.44 8 21 8Q20.56 8 20.28 8.28Q20 8.56 20 8.96ZM6 8.96Q6.4 8.96 6.72 8.72L10.32 5.12Q10.56 4.8 11 4.8Q11.44 4.8 11.68 5.12L13.84 7.28Q14.72 8.16 16 8.16Q17.28 8.16 18.16 7.28L23.68 1.68Q24 1.44 24 1Q24 0.56 23.72 0.28Q23.44 0 23 0Q22.56 0 22.32 0.32L16.72 5.84Q16.4 6.16 16 6.16Q15.6 6.16 15.28 5.84L13.12 3.68Q12.24 2.8 11 2.8Q9.76 2.8 8.88 3.68L5.28 7.28Q5.04 7.52 5 7.8Q4.96 8.08 5.08 8.36Q5.2 8.64 5.44 8.8Q5.68 8.96 6 8.96Z"/>']];
 const OLDTAB={estudo:'hoje',questoes:'praticar',discursivas:'praticar',flashcards:'praticar',provaveis:'explorar'};
 const ORDER=['etica','const','civil','pc','penal','pp','trib','adm','trab','pt','emp','filo','dh','eca','cdc','amb','inter','eleit','fin','prev'];
-const GOALS=[[2,'Leve','~15 min por dia'],[4,'Firme','~30 min por dia'],[6,'Intenso','~45 min por dia'],[8,'Reta final','~1 hora por dia']];
+const GOALS=[[2,'Leve','~15 min por dia'],[4,'Regular','~30 min por dia'],[6,'Firme','~45 min por dia'],[8,'Intenso','~1 hora por dia']];
 const L4='ABCD';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1976,6 +2019,7 @@ function rHoje(){
    <button class="atlas-map" data-tab="trilha"><img src="img/relevo-magna.webp" width="960" height="760" alt=""><span class="alt-head"><strong>${done?land:'Base da montanha'}</strong><span>${done} de ${N} etapas</span></span><span class="alt" aria-hidden="true"><i style="--p:${alt.toFixed(3)}"></i></span><span class="atlas-map-meta"><span>Base</span><span>Ver trilha ${I.chr}</span><span>Cume</span></span></button>
   </section>
   ${hojeCaseCard()}
+  <div class="hj-week">${studyWeek(today())}</div>
   <aside class="dayrail" aria-label="Painel do dia"><section><p class="ds-lbl">Plano de hoje</p><p class="rail-goal"><b>${daily}</b><span>de ${goal} ${plural(goal,'etapa','etapas')}</span></p><span class="rail-bar" aria-hidden="true"><i style="width:${Math.min(100,pct(daily,goal))}%"></i></span>
    ${first?`<ol class="rail-q">${[first,...more].map((x,i)=>`<li class="${i?'':'now'}"><span class="qi">${x.k==='rev'?I.redo:I.lotus}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="num">${x.min} min</span></li>`).join('')}</ol>`:'<p class="small muted">Nada pendente hoje.</p>'}</section>
    <section><p class="ds-lbl">Prova</p><p class="rail-goal"><b>${days}</b><span>${plural(days,'dia','dias')} · ${esc(C.meta.edicao)}, ${esc(dia)}</span></p></section></aside>
@@ -2592,9 +2636,18 @@ function startJump(d){
  openSession({mode:'jump',title:'Teste para pular até '+D[d].nome,returnTrail:true,jumpTo:d,steps:items.map(x=>({k:'q',id:x.id}))});
 }
 // Keep each curve between the vertical endpoints, even beside a long gap between units.
+function fitLabels(cl){
+ cl.querySelectorAll('.node[style*="margin-top"]').forEach(n=>n.style.marginTop='');
+ cl.querySelectorAll('.nodes').forEach(box=>{
+  const it=[...box.querySelectorAll('.node')].filter(n=>n.closest('.nodes')===box&&n.getClientRects().length&&n.querySelector('.lab')).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+  for(let j=1;j<it.length;j++){const a=it[j-1].querySelector('.lab').getBoundingClientRect(),n=it[j],c=n.querySelector('.lab').getBoundingClientRect();
+   if(Math.min(a.right,c.right)-Math.max(a.left,c.left)<=0)continue;const need=a.bottom+12-c.top;if(need>0)n.style.marginTop=Math.ceil(need)+'px'}
+ })
+}
 function drawTrail(){
  const cl=$('.climb'),svg=cl&&cl.querySelector('.rope');if(!svg)return;
- const b=cl.getBoundingClientRect();if(!b.width)return;
+ const b0=cl.getBoundingClientRect();if(!b0.width)return;fitLabels(cl);
+ const b=cl.getBoundingClientRect();
  const pts=[...cl.querySelectorAll('[data-i]')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{i:+e.dataset.i,u:e.dataset.u,x:r.left+r.width/2-b.left,y:r.top+r.height/2-b.top}}).sort((p,q)=>p.i-q.i);
  const cur=curNode(),reach=cur?PATH.indexOf(cur)+1:PATH.length+1,f=v=>v.toFixed(1);
  const col=u=>u==='S'||!D[u]?'#ff9f0a':D[u].g[0];
@@ -2630,7 +2683,7 @@ function fillExplorar(){
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){const ns=railNotes(V.all);box.innerHTML=`<div class="allhead"><button class="link" data-act="allx">${I.chl} Explorar</button><h2>${KTITLE[V.all]}</h2><p class="small muted">${ns.length} cartões, das matérias em que você mais pode ganhar pontos para as demais</p></div><div class="allgrid">${ns.map(noteCard).join('')}</div>`;return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
+ const wc=(r,extra)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
  const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
  const sections={
@@ -2774,6 +2827,12 @@ function rPraticar(){
    ${mode('flashcards','04','Conceitos para fixar','cartões')}
    ${mode('simulados','05','Prova inteira, com cronômetro','80 questões')}
   </ol>`;
+  const gd=goalToday(),sd=stopsToday();
+  body=`<div class="practice-home"><div class="ph-main">${body}</div><aside class="dayrail" aria-label="Resumo do treino">
+   <section><p class="ds-lbl">Meta de hoje</p><p class="rail-goal"><b>${sd}</b><span>de ${gd} ${plural(gd,'etapa','etapas')}</span></p><span class="rail-bar" aria-hidden="true"><i style="width:${Math.min(100,pct(sd,gd))}%"></i></span><p class="small muted rail-note">Lições, revisões e simulados contam como etapa.</p></section>
+   <section><p class="ds-lbl">Revisão</p><p class="rail-goal"><b>${dk.length}</b><span>${dk.length?plural(dk.length,'item para hoje','itens para hoje'):'nada pendente'}</span></p></section>
+   <section><p class="ds-lbl">Erros guardados</p><p class="rail-goal"><b>${wrongN}</b><span>${plural(wrongN,'questão','questões')}</span></p>${wrongN?`<p class="small muted rail-note">Você pode treinar só elas em Questões.</p>`:''}</section>
+  </aside></div>`;
  }else if(v==='discursivas'){
   const sub=V.discSubject;
   if(sub){title=D[sub].nome;back='Discursivas';parent='discursivas';}
@@ -2879,7 +2938,7 @@ function studyWeek(last){
  return `<section class="study-panel week-panel">
   <header><div><h2>Ritmo de estudo</h2><p class="small muted">Últimos 7 dias</p></div><p class="week-total"><b>${total}</b> ${plural(total,'etapa','etapas')}</p></header>
   <ol class="week-bars" style="--g:${pct(gl,max)}%" aria-label="Etapas concluídas por dia; a linha tracejada é a meta de ${gl} ${plural(gl,'etapa','etapas')}">${week.map(({day,label,stops})=>`<li class="${day===last?'current':''}" aria-label="${dfmt(day)} · ${stops} ${plural(stops,'etapa','etapas')}">
-    <span class="week-count" aria-hidden="true">${stops||''}</span><div class="week-slot" aria-hidden="true"><i class="${stops?'':'empty'}" style="--height:${pct(stops,max)}%"></i></div><span aria-hidden="true">${label}</span>
+    <span class="week-count" aria-hidden="true">${stops||''}</span><div class="week-slot" aria-hidden="true"><i class="${stops?'':'zero'}" style="--height:${pct(stops,max)}%"></i></div><span aria-hidden="true">${label}</span>
    </li>`).join('')}</ol>
   <p class="week-today small muted">Hoje <strong>${stopsToday()} de ${goalToday()} etapas</strong></p>
  </section>`;
@@ -2929,7 +2988,7 @@ function rProgresso(){
   ${hist.length?studyDetails('Histórico de simulados',`<ul class="progress-subjects">${hist.map(h=>`<li><span><b>${esc(h.lb)}</b><small>${dfmt(h.d)}${h.ms?` · ${Math.round(h.ms/6e4)} min`:''}</small></span><span class="num">${h.ok}/${h.n}</span></li>`).join('')}</ul>`):''}
   <details class="study-details" id="projecao-metodo"><summary>Como calculamos a previsão ${I.chr}</summary><div class="study-detail-body"><p class="small muted">A faixa leva em conta seu desempenho por matéria e o peso de cada uma na prova. A previsão muda conforme você responde novas questões.</p></div></details>
  </section>
- <section class="progress-settings" aria-label="Configurações de estudo">
+ <section class="study-panel progress-settings" aria-label="Configurações de estudo">
   <details class="study-details" id="progress-settings" ${settingsOpen?'open':''}><summary>Meta e armazenamento ${I.chr}</summary><div class="study-detail-body"><div class="grid2">
   <div class="card pad"><h3>Meta diária</h3><p class="small muted" style="margin-top:4px">Uma etapa é uma lição, uma revisão ou um simulado. O Magna nunca deixa a meta abaixo do ritmo para chegar ao topo até a prova: hoje, ${pace().per} ${plural(pace().per,'etapa','etapas')}.</p><div class="goals" style="margin-bottom:0">${GOALS.map(g=>`<button class="goal" data-goal="${g[0]}" aria-pressed="${S.goal===g[0]}"><b>${g[1]} · ${g[0]} etapas</b><span>${g[2]}</span></button>`).join('')}</div></div>
   <div class="card pad"><h3>Seu progresso</h3><p class="small muted" style="margin-top:4px">${Sync.ref?'Salvo na sua conta e sincronizado entre os seus aparelhos.':'Salvo neste navegador.'}</p>${V.resetAsk?`<p style="margin-top:16px;font-weight:600">Apagar respostas, trilha, XP e revisões? Não dá para desfazer.</p><div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="resetno">Cancelar</button><button class="btn sm" data-act="resetyes" style="background:var(--red);color:#fff">Apagar tudo</button></div>`:`<button class="btn sm" data-act="reset" style="margin-top:16px">Começar do zero</button>`}</div>
@@ -2958,7 +3017,7 @@ function onbKnow(){
 function onbGoal(jump){
  const sh=document.querySelector('.sheet .onb');if(!sh)return;
  const pc=pace(),fmt=n=>new Date(Date.now()+Math.ceil(pc.left/n)*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),dl=daysLeft();
- const opts=[[2,'Leve'],[4,'Regular'],[6,'Firme'],[8,'Intenso']];
+ const opts=GOALS;
  sh.innerHTML=`<p class="ds-lbl">Bem-vindo ao Magna · 2 de 2</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 8 minutos. Faltam ${dl} ${plural(dl,'dia','dias')} para a prova.</p>
  <ol class="onb-opts">${opts.map(([n,name])=>{const days=Math.ceil(pc.left/n),ok=days<=dl;return `<li><button data-act="onbdone" data-g="${n}" ${jump?`data-to="${jump}"`:''}><span class="num">${String(n).padStart(2,'0')}</span><span><b>${name} · ${n} por dia</b><small>${ok?`Cume em ${fmt(n)}, antes da prova`:`Cume em ${fmt(n)}, depois da prova`}</small></span>${I.chr}</button></li>`}).join('')}</ol>
  ${pc.per>2?`<p class="small muted" style="margin-top:10px">Para chegar antes da prova, o Magna pede pelo menos ${pc.per} ${plural(pc.per,'etapa','etapas')} por dia. Você pode mudar a meta depois.</p>`:''}`;
