@@ -12,13 +12,19 @@ Direção visual "Carta Magna": o app se apresenta como um caderno jurídico edi
 - Azul-noite (`--atlas-paper`) nos cartões principais, nos dois temas.
 - Dourado (`--atlas-gold` / `--gold`) só em destaque: o assunto da etapa, os 3 primeiros do ranking, o progresso da altitude, os contadores de revisão.
 - Capas de matéria: a cor da matéria escurecida (cerca de 60% sobre azul-noite), com a foto quase apagada.
+- Azul só em link de texto. Seleção (alternativa marcada, abas, meta escolhida) usa azul-noite `--blueBtn`; o azul elétrico `#0a84ff` saiu do app.
+- Rótulo de matéria (`.ic`): sigla em serifa com contorno fino na cor da matéria, sem quadradinho preenchido.
 
 ## Composição
 - Listas numeradas no estilo índice ("01 Revisar"), separadas por linhas finas, no lugar de grades de ícones.
 - Números grandes em serifa, com rótulo mono pequeno acima (padrão `hj-facts`).
-- Botão principal: retângulo de 14 px de raio, sem a "borda inferior" de botão de brinquedo.
+- Botão principal: o mesmo do Dossiê ("Voltar à trilha"), pedido do dono: retângulo de 14 px, creme `--act` (#f1ead9) com texto azul-noite, filete interno e sombra suave. Vale para lição, quiz, folhas e montanha. Secundário: contorno fino, sem sombra inferior.
+- Uma só linha de índice (`idxRow`, classe `.pmode`) para Praticar, Consulta rápida, Simulados e Discursivas.
+- Um só seletor de meta (`goalOpts`): primeiro acesso, "Como funciona", folha do topo e Progresso. Mostra etapas, tempo e quando chega ao cume; metas abaixo do ritmo dizem quanto o Magna vai pedir.
+- Tempo de etapa vem de `nodeMin` (10 min por lição ou revisão): o mesmo número em todo lugar.
 - A trilha aparece como altitude: Base → Cume, com marcas para as seis paisagens.
 
 ## Não fazer
 - Grades 2×2 de ícones com seta, cartões no estilo streaming com numerais gigantes e fotos de banco de imagens em primeiro plano.
 - Brilho azul e efeito mola como enfeite.
+- Siglas sem tradução: o resumo da lição expande na primeira vez (`GLOSS`); sigla nova no conteúdo entra no mapa.

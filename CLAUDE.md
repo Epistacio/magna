@@ -20,7 +20,9 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 
 ## Decisões de design (aprovadas)
 - Direção v3 em `DESIGN.md`/`PRODUCT.md`: cartões navy, serifa editorial, dourado só como destaque, mono para rótulos. Celular primeiro; fatos com fonte.
-- Top 10 temas e Provas anteriores: **manter a estrutura em carrossel** (o dono pediu explicitamente), só melhorar o visual.
+- Top 10 temas e Provas anteriores: **manter a estrutura em carrossel** (o dono pediu explicitamente), só melhorar o visual. Top 10 sem numerais gigantes: "Nº 1" pequeno dentro do cartão.
+- Botão principal = o creme do Dossiê ("Voltar à trilha") em todo o app; azul só em link (pedido do dono em 11/12).
+- Discursivas ficam, explicadas como treino para a 2ª fase; a carreira dos dossiês também fica, com uma linha de explicação.
 - Metas: Leve 2 · Regular 4 · Firme 6 · Intenso 8 etapas/dia (constante `GOALS`, usada no primeiro acesso e no Progresso).
 - Computador ≥1100px: menu lateral + painel à direita (Hoje, Trilha, Praticar).
 - Fluidez: folhas saem deslizando e fecham puxando; seções `<details>` animam; quiz sobe/desce; páginas internas entram pela direita e voltam pela esquerda (também arrastando da borda). Sempre respeitar `prefers-reduced-motion`.
@@ -37,5 +39,7 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 
 ## Pendências conhecidas
 - Confirmar no iPhone o rodapé após reinstalar.
-- Revisar o texto do dossiê de Ética; publicar os outros 19 aos poucos.
-- Não feitos: arrastar/enquadrar câmera do 3D; Progresso com variação e 7/30 dias; "Ver todos" com filtros no Explorar; "Reportar erro" (canal a decidir).
+- Revisar o texto do dossiê de Ética; publicar os outros 19 aos poucos. A Pista 2 ("A prova nos autos") adianta o veredito: há uma proposta de texto aguardando o dono.
+- Não feitos: Progresso com variação e 7/30 dias; "Ver todos" com filtros no Explorar; arrastar a câmera do 3D.
+- "Algo errado nesta questão?" abre uma issue já preenchida no GitHub do Magna (`reportLink`). Trocar o canal se o dono preferir outro.
+- Crítica de 11/12/2026 (48 achados) aplicada; o relatório fica em `.impeccable/critique/`.

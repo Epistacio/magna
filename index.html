@@ -1769,6 +1769,109 @@ html{-webkit-tap-highlight-color:transparent}
 #app.pop>*{animation:popin .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes pushin{from{opacity:0;transform:translateX(28px)}}@keyframes popin{from{opacity:0;transform:translateX(-28px)}}
 @media (prefers-reduced-motion:reduce){#app.push>*,#app.pop>*{animation:none!important}}
+
+/* ===== Crítica 11/12: um botão, uma cor de ação =====
+   O botão principal é o mesmo do Dossiê: creme, texto azul-noite, canto de 14 px, sem a "borda de brinquedo".
+   O azul elétrico sai: ação e seleção em azul-noite, dourado só como destaque, azul claro só em link no escuro. */
+:root{--blue:#23407c;--blueBtn:#14284a;--bbg:#e9edf5;--priLip:transparent;--bgGlow:rgba(20,40,74,.10);
+ --act:#f1ead9;--onAct:#0e1c4a;--actEdge:#d3c39a;--actSh:0 8px 18px -12px rgba(7,13,36,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#c4d0ee;--blueBtn:#2b4277;--bbg:rgba(150,170,220,.14);--priLip:transparent;--bgGlow:rgba(60,80,140,.26);--actEdge:transparent;--actSh:0 8px 18px -12px #000}}
+:root[data-theme="dark"]{--blue:#c4d0ee;--blueBtn:#2b4277;--bbg:rgba(150,170,220,.14);--priLip:transparent;--bgGlow:rgba(60,80,140,.26);--actEdge:transparent;--actSh:0 8px 18px -12px #000}
+.btn{border-radius:14px}
+.btn.pri,.mtgo,.mtn.cur .mtgo,.mtscene .mtsheet .btn.pri{background:var(--act);color:var(--onAct);box-shadow:inset 0 0 0 1px var(--actEdge),inset 0 1px 0 #ffffffa6,var(--actSh)}
+.btn.pri:hover,.mtgo:hover,.mtn.cur .mtgo:hover,.mtscene .mtsheet .btn.pri:hover{filter:none;background:#ebe1cb;box-shadow:inset 0 0 0 1px var(--actEdge),inset 0 1px 0 #ffffffa6,0 10px 22px -12px rgba(7,13,36,.6)}
+.btn.pri:active,.mtgo:active{transform:scale(.98);box-shadow:inset 0 0 0 1px var(--actEdge),0 3px 8px -6px rgba(7,13,36,.5)}
+.mtgo{border-radius:12px}
+.btn:not(.pri):not(.white):not(.glass){box-shadow:inset 0 0 0 1px var(--line)}
+.btn:not(.pri):not(.white):not(.glass):active,.btn.white:active{transform:scale(.98);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.white{box-shadow:0 6px 14px -10px rgba(0,0,0,.45)}
+.dossie .btn:not(.pri){box-shadow:inset 0 0 0 1px #ffffff26}
+/* alternativas: borda fina, sem a sombra de baixo; a apagada continua legível */
+.opt{box-shadow:none;border-width:1.5px}
+.opt:active{transform:scale(.995)}
+.opt.sel{border-color:var(--blueBtn)}.opt.sel .l{background:var(--blueBtn);color:#fff}
+.opt.dim{opacity:1;color:var(--ink2);background:transparent}
+.opt.dim .l{opacity:.7}
+/* parada atual na montanha: azul-noite com anel dourado, sombra com deslocamento em vez de halo */
+.mtd.cur{background:linear-gradient(150deg,#2c4884,#14284a);color:#fff;box-shadow:0 0 0 3px #e9c68e,0 8px 16px -8px rgba(0,0,0,.55)}
+@keyframes mtbreathe{50%{box-shadow:0 0 0 6px #e9c68e8c,0 8px 16px -8px rgba(0,0,0,.55)}}
+.node .tag{background:var(--blueBtn)}
+.segc button[aria-pressed=true],.tvseg button[aria-checked=true]{background:var(--blueBtn);color:#fff;box-shadow:0 4px 10px -8px rgba(7,13,36,.6)}
+@media (hover:hover){.btn.pri:hover{box-shadow:inset 0 0 0 1px var(--actEdge),inset 0 1px 0 #ffffffa6,0 10px 22px -12px rgba(7,13,36,.6)}}
+.dossie summary{color:#f1ead9}
+/* texto: nada de palavra sozinha na última linha */
+p,li,dd,small{text-wrap:pretty}
+/* Crítica 11/12, parte 2: Explorar sem numerais gigantes, índices "01", toque de 44px, lição legível */
+.top10,.top10:nth-child(10){flex:none;width:max-content;padding-top:0}
+.top10 .n{display:none}
+.top10 .wcard{width:200px;box-shadow:0 14px 28px -18px rgba(0,0,0,.45)}
+@media(max-width:600px){.top10 .wcard{width:172px}}
+.explain .qreport{display:block;margin-top:8px;width:max-content}
+.wcard .chance .rk{margin-left:auto;font-style:normal;font-family:var(--serif);font-size:15px;color:#f1ead9;font-variant-numeric:lining-nums}
+.top10:nth-child(-n+3) .wcard .chance .rk{color:#e9c68e}
+.quick-modes{margin-top:6px}
+.quick-modes .mode-m:empty{display:none}
+.quick-modes .pmode{grid-template-columns:44px minmax(0,1fr) 20px;min-height:72px}
+.quick-modes .mode-t strong{font-size:23px}
+@media(max-width:420px){.quick-modes .pmode{grid-template-columns:32px minmax(0,1fr) 16px}.quick-modes .mode-t strong{font-size:21px}}
+.pmode[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pmode[aria-expanded=true]>svg{transform:rotate(90deg)}
+.pmode>svg{transition:transform .2s}
+.practice-lead{margin:-4px 0 14px;max-width:62ch}
+/* Plano do dia: cada linha abre a etapa */
+.rail-q li,.hj-q li{display:block;padding:0}
+.rail-q li>button,.hj-q li>button{display:grid;width:100%;text-align:left;color:inherit;border-radius:10px;transition:background .15s}
+.rail-q li>button{grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;min-height:44px}
+.hj-q li>button{grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;min-height:56px}
+@media (hover:hover){.rail-q li>button:hover,.hj-q li>button:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+/* Topo: sequência e meta são botões */
+button.pill{border:0;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.hud .pill{min-height:44px;height:auto;padding-block:6px;background-clip:content-box}
+.hud .pill{background:none;position:relative;isolation:isolate}
+.hud .pill::before{content:"";position:absolute;inset:6px 0;border-radius:99px;background:var(--fill);z-index:-1}
+.hud-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.hud-facts div{padding:14px;border-radius:14px;background:var(--fill)}
+.hud-facts dt{font-size:13px;color:var(--ink3)}
+.hud-facts dd{margin:4px 0 0;font-family:var(--serif);font-size:30px;line-height:1}
+.hud-facts dd small{font-family:var(--font);font-size:14px;color:var(--ink2)}
+/* Seletor de meta único */
+.goal-opts .goal-on{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--blueBtn)}
+.goal-opts .goal-on svg{width:22px;height:22px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.goal-opts button[aria-pressed=true] .goal-on{box-shadow:none}
+.goal-opts button[aria-pressed=true] .goal-on svg{opacity:1;transform:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .goal-opts .goal-on{color:#c4d0ee}}
+:root[data-theme="dark"] .goal-opts .goal-on{color:#c4d0ee}
+.goal-opts button[aria-pressed=true] b{color:var(--ink)}
+.goal-opts button{grid-template-columns:32px minmax(0,1fr) 22px}
+/* Lição: siglas por extenso e resumo em lista */
+.gloss{color:var(--ink2);font-weight:400}
+b .gloss{font-weight:400}
+.concept .ess-list li{display:block;padding-left:18px;position:relative}
+.concept .ess-list li::before{position:absolute;left:0;top:0}
+.concept .ess-list b{font-weight:650}
+.end-climb{margin-top:8px;font-family:var(--serif);font-size:19px;color:var(--ink)}
+.end-climb b{color:var(--gold);font-weight:500}
+.qreport{display:inline-block;margin:4px 0 2px;font-size:13.5px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px;min-height:44px;line-height:44px}
+/* Flashcard: a pergunta em serifa, como os títulos */
+.face .txt{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+.face.b .txt{font-family:var(--font);font-weight:500}
+@media not (pointer:fine){.kbd-only{display:none}}
+/* Toque mínimo de 44px */
+.btn.sm{min-height:44px}
+.sndb{width:44px;height:44px}
+.trail-stick .ts-case{min-height:44px}
+@media(max-width:400px){.trail-stick .ts-case span{display:inline}.trail-stick .ts-case{padding:0 10px;gap:5px}}
+@media(max-width:360px){.trail-stick .ts-case span{display:none}.trail-stick .ts-case{min-width:44px;justify-content:center;padding:0}.trail-stick .btn.sm{padding:0 10px}.trail-stick{gap:6px!important;padding-left:12px!important}.ts-unit{gap:6px}.ts-unit b{font-size:17px}}
+.ts-unit b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.atlas-map:focus-visible{outline-offset:-4px}
+/* Rótulos de matéria: etiqueta em serifa no lugar do quadradinho de app */
+.ic{background:none!important;color:var(--g1);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--g1) 55%,transparent);font-family:var(--serif);font-weight:500;letter-spacing:0;text-shadow:none;border-radius:8px}
+.ic.s{border-radius:6px;font-size:11.5px}
+.ic.l{border-radius:14px;font-size:30px}
+.outlook-stats dd span{font-size:12.5px;color:var(--ink3);font-family:var(--font);font-weight:500;margin-left:4px}
+/* F48: rótulos pequenos sobre foto e vidro com contraste de leitura */
+.poster .vol{color:#ffffffe0}
+.ts-unit .ts-k{color:var(--ink2)}
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1860,7 +1963,9 @@ const TABS=[
  ["progresso","Progresso",'<path class="u" d="M23.04 22H5.04Q3.76 22 2.88 21.12Q2 20.24 2 19.04V0.96Q2 0.56 1.72 0.28Q1.44 0 1 0Q0.56 0 0.28 0.28Q0 0.56 0 0.96V18.96Q0 20.32 0.68 21.48Q1.36 22.64 2.52 23.32Q3.68 24 4.96 24H23.04Q23.44 24 23.72 23.72Q24 23.44 24 23Q24 22.56 23.72 22.28Q23.44 22 23.04 22ZM6 20Q6.4 20 6.68 19.72Q6.96 19.44 6.96 19.04V12Q7.04 11.6 6.72 11.28Q6.4 10.96 6 10.96Q5.6 10.96 5.32 11.28Q5.04 11.6 5.04 12V18.96Q5.04 19.44 5.32 19.72Q5.6 20 6 20ZM10 10V18.96Q10 19.44 10.28 19.72Q10.56 20 11 20Q11.44 20 11.72 19.72Q12 19.44 12 18.96V10Q12 9.6 11.72 9.28Q11.44 8.96 11 8.96Q10.56 8.96 10.28 9.28Q10 9.6 10 10ZM15.04 12.96V18.96Q14.96 19.44 15.28 19.72Q15.6 20 16 20Q16.4 20 16.72 19.72Q17.04 19.44 17.04 18.96V12.96Q17.04 12.56 16.72 12.28Q16.4 12 16 12Q15.6 12 15.28 12.28Q14.96 12.56 14.96 12.96ZM20 8.96V18.96Q20 19.44 20.28 19.72Q20.56 20 21 20Q21.44 20 21.72 19.72Q22 19.44 22 18.96V8.96Q22 8.56 21.72 8.28Q21.44 8 21 8Q20.56 8 20.28 8.28Q20 8.56 20 8.96ZM6 8.96Q6.4 8.96 6.72 8.72L10.32 5.12Q10.56 4.8 11 4.8Q11.44 4.8 11.68 5.12L13.84 7.28Q14.72 8.16 16 8.16Q17.28 8.16 18.16 7.28L23.68 1.68Q24 1.44 24 1Q24 0.56 23.72 0.28Q23.44 0 23 0Q22.56 0 22.32 0.32L16.72 5.84Q16.4 6.16 16 6.16Q15.6 6.16 15.28 5.84L13.12 3.68Q12.24 2.8 11 2.8Q9.76 2.8 8.88 3.68L5.28 7.28Q5.04 7.52 5 7.8Q4.96 8.08 5.08 8.36Q5.2 8.64 5.44 8.8Q5.68 8.96 6 8.96Z"/>']];
 const OLDTAB={estudo:'hoje',questoes:'praticar',discursivas:'praticar',flashcards:'praticar',provaveis:'explorar'};
 const ORDER=['etica','const','civil','pc','penal','pp','trib','adm','trab','pt','emp','filo','dh','eca','cdc','amb','inter','eleit','fin','prev'];
-const GOALS=[[2,'Leve','~15 min por dia'],[4,'Regular','~30 min por dia'],[6,'Firme','~45 min por dia'],[8,'Intenso','~1 hora por dia']];
+const GOALS=[[2,'Leve','cerca de 20 min por dia'],[4,'Regular','cerca de 40 min por dia'],[6,'Firme','cerca de 1 hora por dia'],[8,'Intenso','cerca de 1h20 por dia']];
+// Tempo de uma etapa: o mesmo número no Hoje, no plano e na abertura da lição.
+const nodeMin=n=>!n?10:n.k==='S'?n.n*3:10;
 const L4='ABCD';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1978,19 +2083,21 @@ function simItems(n,subs){
 function pickFlash(d,n){const t=today();const ix=C.flash.map((c,i)=>i).filter(i=>d==='all'||C.flash[i][0]===d);const sc=i=>{const v=S.srs['f:'+i];return !v?1:v[1]<=t?0:2};return shuffle(ix).sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
 function bestEss(s,tp,i){const w=norm(tp).split(/[^a-z0-9]+/).filter(x=>x.length>3);let best=null,bs=0;
  s.essencial.forEach(e=>{const t=norm(e.t),p=norm(e.p);let sc=0;w.forEach(x=>{const r=x.slice(0,6);if(t.includes(r))sc+=3;else if(p.includes(r))sc+=1});if(sc>bs){bs=sc;best=e}});
- return best||(s.essencial.length?s.essencial[i%s.essencial.length]:null)}
+ return bs>=2?best:null}
 const topicWords=tp=>norm(tp).split(/[^a-z0-9]+/).filter(x=>x.length>3).map(x=>x.slice(0,6));
 const topicScore=(txt,w)=>{const t=norm(txt);return w.reduce((a,x)=>a+(t.includes(x)?1:0),0)};
 const overlap=(a,b)=>{const A=new Set(norm(a).split(/[^a-z0-9]+/).filter(x=>x.length>3)),B=norm(b).split(/[^a-z0-9]+/).filter(x=>x.length>3);return B.length?B.filter(x=>A.has(x)).length/B.length:0};
 function lessonSteps(n){
  const s=D[n.d],st=[{k:'intro'}];
- const e=bestEss(s,n.tp,n.i);if(e)st.push({k:'concept',kind:'ess',t:e.t,p:e.p});
- const notes=C.hot[n.tp];if(notes&&notes.length&&!(e&&overlap(e.t+' '+e.p,notes.join(' '))>.55))st.push({k:'concept',kind:'hot',t:'O que mais cai em '+n.tp,list:notes});
+ const e=bestEss(s,n.tp,n.i),notes=C.hot[n.tp];if(e)st.push({k:'concept',kind:'ess',t:e.t,p:e.p});
+ // Sem resumo do próprio tema: uma noção geral da matéria, dita como tal (nunca fingindo ser do tema).
+ else if(!(notes&&notes.length)&&s.essencial.length){const g=s.essencial[n.i%s.essencial.length];st.push({k:'concept',kind:'base',t:g.t,p:g.p})}
+ if(notes&&notes.length&&!(e&&overlap(e.t+' '+e.p,notes.join(' '))>.55))st.push({k:'concept',kind:'hot',t:'O que mais cai em '+n.tp,list:notes});
  let qs=fresh(pool(n.d,n.tp)).slice(0,5);
  if(qs.length<4)qs=qs.concat(fresh(pool(n.d).filter(x=>x.tp!==n.tp)).slice(0,4-qs.length));
  const tips=[...s.macetes.map(m=>({k:'tip',kind:'mac',t:m.t,p:m.p})),...s.pegadinhas.map(p=>({k:'tip',kind:'peg',t:'Pegadinha da FGV',p}))];
  // Tips and flashcards only when they are about this topic; nothing beats an off-topic card.
- const w=topicWords(n.tp),tip=tips.map(t=>[topicScore(t.t+' '+t.p,w),t]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0])[0];
+ const w=topicWords(n.tp),need=Math.min(2,w.length),tip=tips.map(t=>[topicScore(t.t+' '+t.p,w),t]).filter(a=>a[0]>=need).sort((a,b)=>b[0]-a[0])[0];
  qs.forEach((x,j)=>{st.push({k:'q',id:x.id});if(j===1&&tip)st.push(tip[1])});
  C.flash.map((c,i)=>[c[0]===n.d?topicScore(c[1]+' '+c[2],w):0,i]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,2).forEach(a=>st.push({k:'flash',i:a[1]}));
  return st;
@@ -2041,9 +2148,9 @@ function nav(){
  const dsNew=typeof hasNewCase==='function'&&hasNewCase();
  $('#tabbar').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${V.tab===t[0]}" data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='trilha'&&dsNew&&V.tab!=='trilha'?'<i class="tabdot"><span class="sr">, dossiê com novidade</span></i>':''}</button>`).join('');
  const st=streak(),xt=xpToday();
- const eh=stopsToday(),gm=goalToday(),bump=V._eh!=null&&eh>V._eh;V._eh=eh;$('#hud').innerHTML=`<span class="pill flame ${st?'':'off'}" title="Dias seguidos estudando">${I.flame}${st}</span><span class="pill gold ${eh>=gm?'met':''} ${bump?'bump':''}" title="Etapas feitas hoje e meta do dia">${I.check}${eh}/${gm}</span>`;
+ const eh=stopsToday(),gm=goalToday(),bump=V._eh!=null&&eh>V._eh;V._eh=eh;$('#hud').innerHTML=`<button class="pill flame ${st?'':'off'}" data-act="hudinfo" aria-label="${st} ${plural(st,'dia seguido','dias seguidos')} estudando. Ver sequência e meta">${I.flame}${st}</button><button class="pill gold ${eh>=gm?'met':''} ${bump?'bump':''}" data-act="hudinfo" aria-label="${eh} de ${gm} ${plural(gm,'etapa','etapas')} hoje. Ver sequência e meta">${I.check}${eh}/${gm}</button>`;
  setLand();
- placeInd();
+ placeInd();requestAnimationFrame(placeInd);setTimeout(placeInd,450);
 }
 // Open a subject page as its own address, remembering where you were so Back returns to the same spot.
 const studyScroller=()=>mobileLayout.matches?app:window;
@@ -2095,7 +2202,7 @@ const atRoot=()=>!V.subj&&!V.practice&&V.disc==null&&!V.discSubject&&!V.all;
 function go(tab){V.subjPushed=false;if(tab!=='trilha')V.tvOnce=null;if(tab!==V.tab)V.promoDefer=false;
  V.scrollMem=V.scrollMem||{};if(tab!==V.tab&&atRoot()&&V.tab!=='trilha')V.scrollMem[V.tab]=curY();
  const changed=tab!==V.tab,mem=changed&&tab!=='trilha'?V.scrollMem[tab]||0:0;
- vt(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);lastPage='';render();scrollStudy(mem);queueMobileViewport()});
+ (tab==='trilha'&&!isPhone()?f=>f():vt)(()=>{V.tab=tab;V.subj=null;V.practice='';V.discSubject='';V.disc=null;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);lastPage='';render();scrollStudy(mem);queueMobileViewport()});
  if(changed&&mobileLayout.matches&&!RM()){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
 }
 app.addEventListener('animationend',e=>{if(e.target.parentElement===app)app.classList.remove('enter','push','pop')});
@@ -2106,7 +2213,7 @@ function nodeBlurb(n){
  return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de chance de cair`:''}. Leitura rápida e 5 questões reais da FGV sobre o tema.`;
 }
 const lessonOf=(d,tp)=>'L:'+d+':'+tp;
-function poster(s){const p=progress(s.id),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
+function poster(s){const p=progress(s.id),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done>=5?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
 function lane(title,sub,items,id,more){return `<section class="lane"><div class="lanehead"><div><h2>${title}</h2>${sub?`<p class="small muted">${sub}</p>`:''}</div><div class="lacts">${more?`<button class="seeall" data-act="all" data-k="${more.k}">Ver todos (${more.n})</button>`:''}<div class="arrows"><button data-scroll="${id}" data-dir="-1" aria-label="Rolar ${esc(title)} para trás">${I.chl}</button><button data-scroll="${id}" data-dir="1" aria-label="Rolar ${esc(title)} para frente">${I.chr}</button></div></div></div><div class="track" id="${id}">${items}</div></section>`}
 
 /* ---------- HOJE ---------- */
@@ -2115,13 +2222,16 @@ function dayQueue(){
  const left=Math.max(0,goalToday()-stopsToday()),due=dueKeys().length,q=[];
  if(due&&S.revDay!==today()){const m=Math.min(15,Math.max(3,Math.ceil(due*.6)));q.push({k:'rev',t:'Revisão do que voltou',m:`${due} ${plural(due,'item','itens')} que você errou ou está fixando`,min:m})}
  for(const n of PATH){if(q.length>=Math.max(left,1))break;if(S.done[n.id])continue;
-  const min=n.k==='S'?n.n*3:n.k==='R'?10:8;
-  q.push({k:n.k,n,t:n.k==='L'?n.tp:n.tp,m:n.k==='S'?`${n.n} questões com cronômetro`:n.k==='R'?`Revisão de ${short(n.d)} · 10 questões`:`${short(n.d)}${n.chance?` · ${n.chance}% de chance de cair`:''}`,min})}
+  const min=nodeMin(n);
+  q.push({k:n.k,n,t:n.k==='L'?n.tp:n.tp,m:n.k==='S'?`${n.n} questões com cronômetro`:n.k==='R'?`${short(n.d)} · 10 questões`:`${short(n.d)}${n.chance?` · ${n.chance}% de chance de cair`:''}`,min})}
  return {left,q,min:q.reduce((a,x)=>a+x.min,0)};
 }
 // Paisagens da montanha por unidade, na ordem do PATH (as mesmas seis da trilha 3D): base, floresta, vale, paredões, planalto, gelo.
 const landOf=i=>i<1?0:i<4?1:i<7?2:i<11?3:i<14?4:5;
 const HJ_LAND=[['Base','#4f7bff'],['Floresta','#3aa866'],['Vale','#3cb1a6'],['Paredões','#e8832e'],['Planalto','#cdbb98'],['Cume de gelo','#eaf1ff']];
+// Itens do plano: tocar abre a etapa (a mesma folha da trilha); a revisão começa direto.
+const planAttr=x=>x.k==='rev'?'data-act="review"':`data-act="pop" data-n="${esc(x.n.id)}"`;
+const planIcon=x=>x.k==='rev'?I.redo:x.k==='R'?I.scale:x.k==='S'?I.flag:I.lotus;
 function rHoje(){
  const {left,q}=dayQueue(),first=q[0],more=q.slice(1),cur=curNode(),N=PATH.length;
  const done=PATH.filter(n=>S.done[n.id]).length,daily=stopsToday(),goal=goalToday();
@@ -2132,7 +2242,7 @@ function rHoje(){
  const prova=new Date(C.meta.prova+'T12:00:00-03:00'),days=Math.max(0,Math.ceil((prova-Date.now())/864e5));
  const wd=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(/^./,c=>c.toUpperCase());
  const nd=first?.n,qn=!nd?0:nd.k==='S'?nd.n:nd.k==='R'?10:5;
- const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Chance',nd.chance,'%']:first.k==='rev'?['Itens',dueKeys().length,'']:null].filter(Boolean):[];
+ const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Chance de cair',nd.chance,'%']:first.k==='rev'?['Itens',dueKeys().length,'']:null].filter(Boolean):[];
  const alt=N?done/N:0;
  app.innerHTML=`<section class="study-today atlas-today" aria-label="Hoje">
   <header class="atlas-header"><p class="dateline"><span>${esc(wd)}</span><span>${days?`${days} ${plural(days,'dia','dias')} para a prova`:`Prova em ${dia}`}</span></p><h1>${hello()}${NAME?', '+esc(NAME):''}</h1></header>
@@ -2146,10 +2256,10 @@ function rHoje(){
   ${hojeCaseCard()}
   <div class="hj-week">${studyWeek(today())}</div>
   <aside class="dayrail" aria-label="Painel do dia"><section><p class="ds-lbl">Plano de hoje</p><p class="rail-goal"><b>${daily}</b><span>de ${goal} ${plural(goal,'etapa','etapas')}</span></p><span class="rail-bar" aria-hidden="true"><i style="width:${Math.min(100,pct(daily,goal))}%"></i></span>
-   ${first?`<ol class="rail-q">${[first,...more].map((x,i)=>`<li class="${i?'':'now'}"><span class="qi">${x.k==='rev'?I.redo:I.lotus}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="num">${x.min} min</span></li>`).join('')}</ol>`:'<p class="small muted">Nada pendente hoje.</p>'}</section>
+   ${first?`<ol class="rail-q">${[first,...more].map((x,i)=>`<li class="${i?'':'now'}"><button ${planAttr(x)}><span class="qi">${planIcon(x)}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="num">${x.min} min</span></button></li>`).join('')}</ol>`:'<p class="small muted">Nada pendente hoje.</p>'}</section>
    <section><p class="ds-lbl">Prova</p><p class="rail-goal"><b>${days}</b><span>${plural(days,'dia','dias')} · ${esc(C.meta.edicao)}, ${esc(dia)}</span></p></section></aside>
   <div class="atlas-plan"><div><h2>${left?'Seu ritmo hoje':'Meta de hoje concluída'}</h2><p><b class="num">${daily}</b> de ${goal} ${plural(goal,'etapa','etapas')}</p></div><button class="link study-back" data-act="guide">Como funciona</button></div>
-  ${more.length?studyDetails('Ver plano de hoje',`<ol class="hj-q">${more.map(x=>`<li><span class="qi">${x.k==='rev'?I.redo:I.lotus}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="qt">${x.min} min</span></li>`).join('')}</ol>`):''}
+  ${more.length?studyDetails('Ver plano de hoje',`<ol class="hj-q">${more.map(x=>`<li><button ${planAttr(x)}><span class="qi">${planIcon(x)}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="qt">${x.min} min</span></button></li>`).join('')}</ol>`):''}
  </section>`;
 }
 // A luz de fundo toma a cor da paisagem da montanha em que o aluno está (a mesma paleta do perfil do Hoje).
@@ -2521,7 +2631,7 @@ function poseAt(u){const g=u/LEN,p=pathAt(u),n=pathAt(u+AHEAD),a=pathAt(u-40),b=
  let fx=tx/tl*.28,fz=-1+tz/tl*.28;const fl=Math.hypot(fx,fz);fx/=fl;fz/=fl;
  const A=FIRST.map((i,k)=>Math.exp(-(((u-SS[i]-(k===1?40:0))/(k===1?130:k===3?110:75))**2)));
  const sideV=(narrow?55:125)*A[1],sideW=wsd*(narrow?60:80)*A[2];
- const lm=(narrow?.3:.42)+A[0]*.2+A[3]*.25,look=new TH.Vector3(lerp(p.x,n.x,narrow?.12:lm)+sideV+sideW,lerp(p.y,n.y,lm)+26-A[1]*34+A[4]*34+lin*10,lerp(p.z,n.z,lm)+A[1]*40);
+ const lm=(narrow?.3:.32)+A[0]*.2+A[3]*.25,look=new TH.Vector3(lerp(p.x,n.x,narrow?.12:lm)+sideV+sideW,lerp(p.y,n.y,lm)+(narrow?26:12)-A[1]*34+A[4]*34+lin*10,lerp(p.z,n.z,lm)+A[1]*40);
  const D=(narrow?215:150)*(1+.6*g)+lin*24+A[3]*70+A[1]*(narrow?150:0),Hh=(narrow?46:32)+80*g+A[1]*22+A[3]*28-A[4]*12+lin*18;
  const pos=new TH.Vector3((narrow?p.x:look.x*.6)-fx*D*(narrow?.25:.6)-sideV*.45-sideW*.8,p.y+Hh,p.z-fz*D);
  if(A[1]>.01){const vista=new TH.Vector3(vx(FZ)+(narrow?150:260),p.y-75,FZ+10);look.lerp(vista,A[1]*(narrow?.12:.22));pos.y-=A[1]*(narrow?0:6);pos.x-=A[1]*(narrow?0:95)}
@@ -2697,7 +2807,7 @@ function mtFitRO(){if(typeof ResizeObserver!=='function')return null;let raf=0;c
 let trailScroll=null;
 function stickHTML(u){
  const dn=u.nodes.filter(n=>S.done[n.id]).length;
- return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="Escolher unidade"><span class="ts-txt"><span class="ts-k">Unidade ${u.idx+1} · <span class="num">${dn} de ${u.nodes.length}</span></span><b>${esc(D[u.d].nome)}</b></span>${I.chr}</button>${stickCaseHTML(u)}<button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
+ return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="${esc(D[u.d].nome)}. Escolher unidade"><span class="ts-txt"><span class="ts-k">Unidade ${u.idx+1} · <span class="num">${dn} de ${u.nodes.length}</span></span><b>${esc(short(u.d))}</b></span>${I.chr}</button>${stickCaseHTML(u)}<button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
 }
 // O dossiê da unidade que está na tela fica na barra fixa: acompanha a rolagem até a próxima unidade.
 function stickCaseHTML(u){
@@ -2762,8 +2872,8 @@ function lockSheet(d){
  sheet(`<p class="dateline"><span>Unidade ${u.idx+1}</span><span>${D[d].q} questões na prova</span></p><h2 style="margin-top:6px">${esc(D[d].nome)}</h2><p class="muted" style="margin-top:8px">Abre depois de “${esc(last.tp)}”.</p>
  <ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.chance}%</span>`:''}</li>`).join('')}</ol>
  ${(()=>{const ix=caseForSubject(d);return ix?`<p class="small" style="margin-top:14px">${DSI.folder.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"')}Dossiê desta matéria: <b>“${esc(ix.title)}”</b>${ix.published?'':' · em breve'}</p>`:''})()}
- <div class="row" style="margin-top:18px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="jump" data-u="${d}">Pular para cá</button><button class="btn" data-subj="${d}">Estudar pelo Explorar</button></div>
- <p class="tiny muted" style="margin-top:12px">O teste tem ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}. Com 70% de acerto, as etapas anteriores ficam marcadas e esta unidade abre.</p>`);
+ <p class="small" style="margin-top:16px">Para pular até aqui, faça um teste de ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}. Com 70% de acerto, as etapas anteriores ficam marcadas e esta unidade abre. Se não chegar lá, a trilha continua de onde estava.</p>
+ <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="jump" data-u="${d}">Fazer teste de ${nq} questões</button><button class="btn" data-subj="${d}">Estudar pelo Explorar</button></div>`);
 }
 function unitsSheet(){
  const cu=curNode()?.unit??UNITS.length;
@@ -2820,12 +2930,18 @@ const KTITLE={mac:'Macetes',peg:'Pegadinhas da FGV',num:'Números que caem'};
 function noteCard(n){return n.kind==='num'?`<button class="pcard numb" data-note="${n.i}"><span class="h">${ic(n.d,'s')}${esc(short(n.d))}</span><span class="t">${esc(n.t)}</span><span class="p">${esc(n.p)}</span></button>`
   :n.kind==='peg'?`<button class="pcard warn" data-note="${n.i}"><span class="h">${I.warn.replace('<svg','<svg width="16" height="16"')}Pegadinha · ${esc(short(n.d))}</span><span class="p" style="color:var(--ink);font-size:15px;-webkit-line-clamp:5">${esc(n.p)}</span></button>`
   :`<button class="pcard" data-note="${n.i}"><span class="h">${ic(n.d,'s')}${esc(short(n.d))}</span><span class="t">${esc(n.t)}</span><span class="p">${esc(n.p)}</span></button>`}
+// Exames que faltam no banco, para a lista de provas não parecer completa sem ser.
+const toRoman=n=>[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,r])=>{while(n>=v){s+=r;n-=v}return s},'');
+function examGap(){const v=exams().map(e=>romanVal(e.ex)),lo=Math.min(...v),hi=Math.max(...v),miss=[];for(let i=lo;i<=hi;i++)if(!v.includes(i))miss.push(toRoman(i));
+ return miss.length?` O banco ainda não tem ${miss.length>1?'os Exames '+miss.slice(0,-1).join(', ')+' e '+miss[miss.length-1]:'o Exame '+miss[0]}.`:''}
+// Linha de índice ("01 Revisar"): o mesmo desenho em Praticar, Consulta rápida, Simulados e Discursivas.
+function idxRow(attr,n,title,note='',meta='',hot=false){return `<li><button class="pmode${hot?' hot':''}" ${attr}><span class="mode-n">${String(n).padStart(2,'0')}</span><span class="mode-t"><strong>${esc(title)}</strong>${note?`<small>${esc(note)}</small>`:''}</span><span class="mode-m">${meta}</span>${I.chr}</button></li>`}
 function fillExplorar(){
  const box=$('#xbody');if(!box)return;
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){const ns=railNotes(V.all);box.innerHTML=`<div class="allhead"><button class="link" data-act="allx">${I.chl} Explorar</button><h2>${KTITLE[V.all]}</h2><p class="small muted">${ns.length} cartões, das matérias em que você mais pode ganhar pontos para as demais</p></div><div class="allgrid">${ns.map(noteCard).join('')}</div>`;return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
+ const wc=(r,extra,rank)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em>${rank?`<i class="rk">Nº ${rank}</i>`:''}</span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
  const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
  const sections={
@@ -2835,12 +2951,12 @@ function fillExplorar(){
   num:{title:'Prazos e quóruns',icon:I.clock,note:'Números da prova',content:()=>lane('Números que caem','Prazos, quóruns e percentuais',railNotes('num').slice(0,12).map(noteCard).join(''),'lane-num',{k:'num',n:nm('num')})},
  };
  box.innerHTML=`
- ${lane('Matérias','Na ordem da prova',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
- ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" data-node="${esc(lessonOf(r.d,r.tp))}" aria-label="${k+1}º: ${esc(r.tp)}"><span class="n" aria-hidden="true">${k+1}</span><span class="wcard ph" style="${gv(r.d)}">${wc(r)}</span></button>`).join(''),'lane-top')}
+ ${lane('Matérias','Na ordem em que caem no caderno da prova. A trilha segue a ordem de estudo.',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
+ ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" data-node="${esc(lessonOf(r.d,r.tp))}" aria-label="${k+1}º: ${esc(r.tp)}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
  ${caseArchiveLane()}
- ${lane('Provas anteriores','Faça a prova inteira com cronômetro, como no dia',exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">Exame de Ordem</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões</span></button>`}).join(''),'lane-ex')}
+ ${lane('Provas anteriores',`Simulados com as provas reais, com cronômetro como no dia.${examGap()}`,exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">Exame de Ordem</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões</span></button>`}).join(''),'lane-ex')}
  <section class="study-section quick-area"><h2>Consulta rápida</h2>
-  <ul class="study-tiles">${Object.entries(sections).map(([key,section])=>studyTile(`data-act="quick" data-k="${key}" aria-expanded="${quick===key}" aria-controls="consulta-resultado"`,section.icon,section.title,section.note)).join('')}</ul>
+  <ol class="modes quick-modes">${Object.entries(sections).map(([key,section],k)=>idxRow(`data-act="quick" data-k="${key}" aria-expanded="${quick===key}" aria-controls="consulta-resultado"`,k+1,section.title,section.note)).join('')}</ol>
   <div id="consulta-resultado" class="quick-result" tabindex="-1" ${quick?'':'hidden'}>${sections[quick]?.content()||''}</div>
  ${studyDetails('Como calculamos as chances',`<p class="small muted" style="margin-top:8px;max-width:68ch">Classificamos por tema as ${Q.length} questões das ${C.meta.nprovas||''} provas do banco (Exames ${esc(C.meta.exames)}) e contamos em quantas delas cada tema caiu pelo menos uma vez. Matérias que entraram no edital há pouco, como Eleitoral, Financeiro e Previdenciário, contam só as provas em que já existiam. É uma estimativa, não uma garantia. A prova é nacional e unificada: no Tocantins ela é a mesma de todo o país.</p><p class="small" style="margin-top:12px;line-height:1.8"><a href="https://trilhante.com.br/novidade/incidencia-de-assuntos-na-1a-fase-da-oab-ultimas-provas" target="_blank" rel="noopener">Incidência de assuntos, provas 35 a 45 (Trilhante)</a><br><a href="https://oab.estrategia.com/portal/ordem-das-questoes-na-oab" target="_blank" rel="noopener">Distribuição das questões (Estratégia OAB)</a><br><a href="https://blog.grupogen.com.br/juridico/postagens/exameoab/edital-oab-48/" target="_blank" rel="noopener">Datas do 48º Exame (GEN Jurídico)</a></p>`)}
  ${studyDetails('Fontes das questões e imagens',`<p class="foot">Questões e gabaritos das provas oficiais da FGV. As explicações das questões dos Exames XXXIII a XXXVIII foram resumidas do gabarito comentado do seu material (uso individual: não compartilhe esta página publicamente). Nos Exames XLII a XLVII, enunciados e gabaritos definitivos vêm dos cadernos oficiais da FGV, sem as questões anuladas.</p><p class="foot">Fotos do Unsplash: Gylain Omer, Samuel Costa Melo, Scott Graham, Wesley Tingey, Ed Stone, Saúl Bucio, Kelly Sikkema, Taylor Cole, sol, Romain Dancre, Phil Desforges, Ilya Semenov, Teemu Paananen, Artem Kniaz, Franki Chamaki, Levi Arnold, Andrew Stutesman, Element5 Digital, Ibrahim Rifath, Danie Franco e Thomas Bormans.</p>`)}
@@ -2876,7 +2992,7 @@ function searchHTML(q){
  const qs=allQ.filter(o=>inD(o.x.d)).sort((a,b)=>b.sc-a.sc||romanVal(b.x.ex)-romanVal(a.x.ex)).map(o=>o.x);
  V.found=qs.slice(0,20).map(x=>x.id);
  const tot=subs.length+temas.length+notes.length+fl.length+qs.length;
- if(!tot&&!f)return `<div class="card empty" style="margin-top:22px"><h3>Nada encontrado para “${esc(q)}”.</h3><p class="small" style="margin-top:6px">Tente um instituto ou um artigo, como “prescrição”, “art. 5º” ou “8.906”. Ou abra uma matéria:</p><div class="chips" style="justify-content:center;margin-top:14px">${C.study.map(s=>`<button class="chip" data-subj="${s.id}">${ic(s.id,'s')}${esc(short(s.id))}</button>`).join('')}</div></div>`;
+ if(!tot&&!f)return `<div class="card empty" style="margin-top:22px"><h3>Nada encontrado para “${esc(q)}”.</h3><p class="small" style="margin-top:6px">Tente um instituto ou um artigo:</p><div class="chips" style="justify-content:center;margin-top:14px">${['prescrição','art. 5º','habeas corpus','8.906'].map(s=>`<button class="chip" data-act="qset" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div><button class="link" data-act="qset" data-q="" style="margin-top:14px">Ver todas as matérias</button></div>`;
  const ds=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
  const chips=ds.length>1?`<div class="chips rail qfil" role="group" aria-label="Filtrar por matéria"><button class="chip plain" data-act="qf" data-d="" aria-pressed="${!f}">Todas · ${allQ.length}</button>${ds.map(d=>`<button class="chip" data-act="qf" data-d="${d}" aria-pressed="${f===d}">${ic(d,'s')}${esc(short(d))} · ${counts[d]}</button>`).join('')}</div>`:'';
  const g=(t,h)=>h?`<div class="rgroup"><h3>${t}</h3>${h}</div>`:'';
@@ -2903,7 +3019,7 @@ function rSubject(id){
  <button class="link study-back" data-act="back">${I.chl} Voltar</button>
  <header class="thero ph" style="${gv(id)}" data-ab="${esc(s.ab)}">
   <p class="eyebrow">${u?`Unidade ${u.idx+1} da trilha`:'Matéria'}</p><h1>${esc(s.nome)}</h1>
-  <div class="meta"><span>${s.q} de 80 questões na prova</span><span>${p.total} no banco</span>${p.done?`<span>${pct(p.ok,p.done)}% de acerto</span>`:''}</div>
+  <div class="meta"><span>${s.q} de 80 questões na prova</span><span>${p.total} no banco</span>${p.done>=5?`<span>${pct(p.ok,p.done)}% de acerto</span>`:''}</div>
   <p class="lead">${esc(s.frase)}</p>
   <div class="acts">${nx?`<button class="btn white lg" data-node="${esc(nx.id)}">${I.play} ${S.done[nx.id]?'Refazer':'Continuar trilha'}</button>`:''}<button class="btn glass lg" data-train="${id}">Treinar questões</button><button class="btn glass lg" data-deck="${id}">Flashcards</button></div>
  </header>
@@ -2954,6 +3070,8 @@ function openPractice(view='',back=false){
  practicePath(hash.slice(1));render();
  scrollStudy();app.querySelector('h1')?.focus({preventScroll:true});
 }
+// Quantos itens vencem no dia da próxima revisão (d dias a partir de hoje).
+function dueOn(d){const t=today()+d;return Object.values(S.srs).filter(v=>v[1]===t).length}
 function rPraticar(){
  if(V.disc!==null)return rDiscOne(V.disc);
  const v=V.practice, dk=dueKeys(),nd=nextDue(),wrongN=Object.values(S.ans).filter(x=>x===0).length;
@@ -2963,27 +3081,27 @@ function rPraticar(){
  if(!v){
   const mode=(view,n,note,meta,hot)=>`<li><button class="pmode${hot?' hot':''}" data-act="practice" data-view="${view}"><span class="mode-n">${n}</span><span class="mode-t"><strong>${PRACTICE_NAMES[view]}</strong><small>${note}</small></span><span class="mode-m">${meta}</span>${I.chr}</button></li>`;
   body=`<p class="dateline modes-lead"><span>Cinco formas de treinar</span><span>${wrongN} ${plural(wrongN,'erro guardado','erros guardados')}</span></p><ol class="modes">
-   ${mode('revisar','01',dk.length?'O que voltou para revisão hoje':'Nada pendente agora',dk.length?`<b>${dk.length}</b> ${plural(dk.length,'item','itens')}`:'em dia',dk.length>0)}
+   ${mode('revisar','01',dk.length?'O que voltou para revisão hoje':nd!==null?`Nada para hoje. ${dueOn(nd)} ${plural(dueOn(nd),'item volta','itens voltam')} ${nd===1?'amanhã':`em ${nd} dias`}`:'Seus erros voltam aqui no dia seguinte',dk.length?`<b>${dk.length}</b> ${plural(dk.length,'item','itens')}`:'em dia',dk.length>0)}
    ${mode('questoes','02','Questões reais, por matéria','10 · 20 · 50')}
-   ${mode('discursivas','03','Respostas escritas, com correção','escrita')}
+   ${mode('discursivas','03','Treino para a 2ª fase, com correção','escrita')}
    ${mode('flashcards','04','Conceitos para fixar','cartões')}
    ${mode('simulados','05','Prova inteira, com cronômetro','80 questões')}
   </ol>`;
   const gd=goalToday(),sd=stopsToday();
   body=`<div class="practice-home"><div class="ph-main">${body}</div><aside class="dayrail" aria-label="Resumo do treino">
    <section><p class="ds-lbl">Meta de hoje</p><p class="rail-goal"><b>${sd}</b><span>de ${gd} ${plural(gd,'etapa','etapas')}</span></p><span class="rail-bar" aria-hidden="true"><i style="width:${Math.min(100,pct(sd,gd))}%"></i></span><p class="small muted rail-note">Lições, revisões e simulados contam como etapa.</p></section>
-   <section><p class="ds-lbl">Revisão</p><p class="rail-goal"><b>${dk.length}</b><span>${dk.length?plural(dk.length,'item para hoje','itens para hoje'):'nada pendente'}</span></p></section>
+   <section><p class="ds-lbl">Revisão</p><p class="rail-goal"><b>${dk.length}</b><span>${dk.length?plural(dk.length,'item para hoje','itens para hoje'):'nada para hoje'}</span></p>${!dk.length&&nd!==null?`<p class="small muted rail-note">${dueOn(nd)} ${plural(dueOn(nd),'item volta','itens voltam')} ${nd===1?'amanhã':`em ${nd} dias`}.</p>`:''}</section>
    <section><p class="ds-lbl">Erros guardados</p><p class="rail-goal"><b>${wrongN}</b><span>${plural(wrongN,'questão','questões')}</span></p>${wrongN?`<p class="small muted rail-note">Você pode treinar só elas em Questões.</p>`:''}</section>
   </aside></div>`;
  }else if(v==='discursivas'){
   const sub=V.discSubject;
   if(sub){title=D[sub].nome;back='Discursivas';parent='discursivas';}
-  const rows=sub?discItems(sub).map(({d,i})=>studyRow(`data-disc="${i}"`,'',d.tema,discStatus(i))):
-   C.study.map(d=>({d,items:discItems(d.id)})).filter(({items})=>items.length).map(({d,items})=>{
-    const done=items.filter(({i})=>S.disc[i]).length,note=items.length===1?discStatus(items[0].i):`${done} de ${items.length} feitas`;
-    return studyRow(items.length===1?`data-disc="${items[0].i}"`:`data-act="dsubject" data-d="${esc(d.id)}"`,ic(d.id,'s'),d.nome,note);
+  const rows=sub?discItems(sub).map(({d,i},k)=>idxRow(`data-disc="${i}"`,k+1,d.tema,discStatus(i))):
+   C.study.map(d=>({d,items:discItems(d.id)})).filter(({items})=>items.length).map(({d,items},k)=>{
+    const done=items.filter(({i})=>S.disc[i]).length,note=items.length===1?discStatus(items[0].i)||'1 questão · ainda não feita':`${done} de ${items.length} feitas`;
+    return idxRow(items.length===1?`data-disc="${items[0].i}"`:`data-act="dsubject" data-d="${esc(d.id)}"`,k+1,d.nome,note);
    });
-  body=`<section id="disc"><ul class="study-list">${rows.join('')}</ul></section>`;
+  body=`<section id="disc">${sub?'':`<p class="small muted practice-lead">A 1ª fase é só de múltipla escolha. Este treino é para quem já quer adiantar a 2ª fase, que pede respostas escritas.</p>`}<ol class="modes">${rows.join('')}</ol></section>`;
  }else if(v==='questoes'){
   const q=V.qset,avail=pool(q.d,null,q.wrong).length;
   body=`<div class="setup" id="treino">
@@ -3000,7 +3118,7 @@ function rPraticar(){
  }else if(v==='flashcards'){
   body=`<ul class="study-list">${C.study.map(d=>({d,n:C.flash.filter(c=>c[0]===d.id).length})).filter(({n})=>n).map(({d,n})=>studyRow(`data-deck="${esc(d.id)}"`,ic(d.id,'s'),d.nome,`${mastered(d.id)} de ${n} dominados`)).join('')}</ul>`;
  }else if(v==='simulados'){
-  body=`<ul class="study-list">${studyRow('data-act="sim80"',symbol(I.trophy),'Simulado completo','80 questões · 5 horas')}${studyRow('data-act="sim50"',symbol(I.clock),'Simulado de 50','50 questões · cerca de 3 horas')}</ul>`;
+  body=`<p class="small muted practice-lead">Questões sorteadas do banco, com cronômetro. Para refazer uma prova real inteira, use Provas anteriores no Explorar.</p><ol class="modes">${idxRow('data-act="sim80"',1,'Simulado completo','80 questões · 5 horas','prova')}${idxRow('data-act="sim50"',2,'Simulado de 50','50 questões · cerca de 3 horas','treino')}</ol>`;
  }
  app.innerHTML=`<div class="study-shell${v?'':' practice-hub'}">${practiceHeader(title,back,parent)}${body}</div>`;
 }
@@ -3095,13 +3213,13 @@ function examOutlook(pj,p,st){
     <div class="outlook-track" aria-hidden="true" style="--lo:${pj.lo/80*100}%;--span:${(pj.hi-pj.lo)/80*100}%"><i></i><b></b></div>
     <div class="outlook-axis" aria-hidden="true"><span>0</span><span>40 · meta</span><span>80</span></div>
    </div>`:`<p class="outlook-start">${p.done?'Sua estimativa está tomando forma':'Seu estudo começa aqui'}</p>
-   <p class="outlook-note">Responda mais ${missing} ${plural(missing,'questão','questões')} para ver a primeira projeção.</p>
+   <p class="outlook-note">Responda ${missing<20?'mais ':''}${missing} ${plural(missing,'questão','questões')} para ver a primeira projeção.</p>
    <div class="outlook-scale"><div class="outlook-track sampling" role="progressbar" aria-label="Respostas para liberar a previsão" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${pj.n}" style="--lo:0%;--span:${pj.n*5}%"><i></i></div>
     <div class="outlook-axis"><span>${pj.n} de 20 respondidas</span><button class="outlook-method" data-tab="hoje">Estudar hoje ${I.chr}</button></div>
    </div>`}
   <dl class="outlook-stats">
    <div><dt>Respondidas</dt><dd>${p.done}</dd></div>
-   <div><dt>Acerto geral</dt><dd>${p.done?pct(p.ok,p.done)+'%':'—'}</dd></div>
+   <div><dt>Acerto geral</dt><dd>${p.done>=20?`${pct(p.ok,p.done)}% <span>para passar: 50%</span>`:'—'}</dd></div>
    <div><dt>Sequência</dt><dd>${st} <span>${plural(st,'dia','dias')}</span></dd></div>
   </dl>
  </section>`;
@@ -3132,7 +3250,7 @@ function rProgresso(){
  </section>
  <section class="study-panel progress-settings" aria-label="Configurações de estudo">
   <details class="study-details" id="progress-settings" ${settingsOpen?'open':''}><summary>Meta e armazenamento ${I.chr}</summary><div class="study-detail-body"><div class="grid2">
-  <div class="card pad"><h3>Meta diária</h3><p class="small muted" style="margin-top:4px">Uma etapa é uma lição, uma revisão ou um simulado. O Magna nunca deixa a meta abaixo do ritmo para chegar ao topo até a prova: hoje, ${pace().per} ${plural(pace().per,'etapa','etapas')}.</p><div class="goals" style="margin-bottom:0">${GOALS.map(g=>`<button class="goal" data-goal="${g[0]}" aria-pressed="${S.goal===g[0]}"><b>${g[1]} · ${g[0]} etapas</b><span>${g[2]}</span></button>`).join('')}</div></div>
+  <div class="card pad"><h3>Meta diária</h3><p class="small muted" style="margin-top:4px">Uma etapa é uma lição, uma revisão ou um simulado. O Magna nunca deixa a meta abaixo do ritmo para chegar ao topo até a prova: hoje, ${pace().per} ${plural(pace().per,'etapa','etapas')}.</p>${goalOpts('set')}</div>
   <div class="card pad"><h3>Seu progresso</h3><p class="small muted" style="margin-top:4px">${Sync.ref?'Salvo na sua conta e sincronizado entre os seus aparelhos.':'Salvo neste navegador.'}</p>${V.resetAsk?`<p style="margin-top:16px;font-weight:600">Apagar respostas, trilha, XP e revisões? Não dá para desfazer.</p><div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="resetno">Cancelar</button><button class="btn sm" data-act="resetyes" style="background:var(--red);color:#fff">Apagar tudo</button></div>`:`<button class="btn sm" data-act="reset" style="margin-top:16px">Começar do zero</button>`}</div>
   </div></div></details>
  </section></div>`;
@@ -3186,22 +3304,34 @@ function onbGoal(jump){
  const sh=document.querySelector('.sheet .onb');if(!sh)return;
  const pc=pace(),fmt=n=>new Date(Date.now()+Math.ceil(pc.left/n)*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),dl=daysLeft();
  const opts=GOALS;
- sh.innerHTML=`<p class="ds-lbl">Bem-vindo ao Magna · 2 de 2</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 8 minutos. Faltam ${dl} ${plural(dl,'dia','dias')} para a prova.</p>
- <ol class="onb-opts">${opts.map(([n,name])=>{const days=Math.ceil(pc.left/n),ok=days<=dl;return `<li><button data-act="onbdone" data-g="${n}" ${jump?`data-to="${jump}"`:''}><span class="num">${String(n).padStart(2,'0')}</span><span><b>${name} · ${n} por dia</b><small>${ok?`Cume em ${fmt(n)}, antes da prova`:`Cume em ${fmt(n)}, depois da prova`}</small></span>${I.chr}</button></li>`}).join('')}</ol>
- ${pc.per>2?`<p class="small muted" style="margin-top:10px">Para chegar antes da prova, o Magna pede pelo menos ${pc.per} ${plural(pc.per,'etapa','etapas')} por dia. Você pode mudar a meta depois.</p>`:''}`;
+ sh.innerHTML=`<p class="ds-lbl">Bem-vindo ao Magna · 2 de 2</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 10 minutos. Faltam ${dl} ${plural(dl,'dia','dias')} para a prova.${pc.per>2?` Para chegar ao cume antes dela, o Magna pede pelo menos ${pc.per} ${plural(pc.per,'etapa','etapas')} por dia.`:''}</p>
+ ${goalOpts('onb',jump)}
+ <p class="small muted" style="margin-top:10px">Você pode mudar a meta depois, tocando no contador do topo.</p>`;
 }
+// Um seletor de meta só (primeiro acesso, ajuda, topo e Progresso): etapas por dia, tempo e quando chega ao cume.
+function goalOpts(act,jump){
+ const pc=pace(),dl=daysLeft(),fmt=n=>new Date(Date.now()+Math.ceil(pc.left/n)*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+ return `<ol class="onb-opts goal-opts">${GOALS.map(([n,name,tm])=>{const low=n<pc.per,ok=Math.ceil(pc.left/n)<=dl,on=act==='set'&&S.goal===n;
+  const a=act==='onb'?`data-act="onbdone" data-g="${n}"${jump?` data-to="${jump}"`:''}`:`data-goal="${n}" data-keep aria-pressed="${on}"`;
+  return `<li><button ${a}><span class="num">${String(n).padStart(2,'0')}</span><span><b>${name} · ${n} por dia</b><small>${tm} · ${low?`abaixo do ritmo: o Magna vai pedir ${pc.per}`:ok?`cume em ${fmt(n)}, antes da prova`:`cume em ${fmt(n)}, depois da prova`}</small></span>${act==='onb'?I.chr:`<span class="goal-on">${I.check}</span>`}</button></li>`}).join('')}</ol>`}
+function hudSheet(){
+ const st=streak(),bs=bestStreak(),eh=stopsToday(),gm=goalToday();
+ sheet(`<h2>Sequência e meta</h2><dl class="hud-facts"><div><dt>Sequência</dt><dd>${st}<small> ${plural(st,'dia','dias')}</small></dd></div><div><dt>Hoje</dt><dd>${eh}<small> de ${gm} ${plural(gm,'etapa','etapas')}</small></dd></div></dl>
+ <p class="muted" style="margin-top:14px">A chama conta os dias seguidos com pelo menos uma etapa feita.${bs>st?` Seu recorde é ${bs} ${plural(bs,'dia','dias')}.`:''}</p>
+ <p style="margin-top:10px">${gm>S.goal?`Sua meta é ${S.goal} por dia, mas hoje o Magna pede ${gm}: é o ritmo para chegar ao cume antes da prova.`:`Sua meta é ${S.goal} ${plural(S.goal,'etapa','etapas')} por dia.`}</p>
+ <p class="label">Meta diária</p>${goalOpts('set')}`)}
 function welcome(guide){
  if(!guide){onbStart();return}
  sheet(`<h2>${guide?'Como o Magna funciona':'Bem-vindo ao Magna'}</h2><p class="muted" style="margin-top:6px">Seu estudo para a 1ª fase da OAB já está montado. Você só precisa abrir e continuar.</p>
  <ol class="steps">
   <li><span class="ic" style="--g1:#30d158;--g2:#1e8e3e">${I.lotus}</span><div><b>Trilha</b><span>Lições curtas na ordem que mais rende pontos: leitura, pegadinha e questões reais.</span></div></li>
-  <li><span class="ic" style="--g1:#0a84ff;--g2:#0040dd"><svg viewBox="0 0 24 24">${TABS[2][2]}</svg></span><div><b>Explorar</b><span>Temas mais prováveis, provas anteriores, macetes e pegadinhas, como num catálogo.</span></div></li>
-  <li><span class="ic" style="--g1:#ff9f0a;--g2:#c93400">${I.redo}</span><div><b>Praticar</b><span>O que você erra volta sozinho na revisão. Simulados e discursivas também ficam aqui.</span></div></li>
+  <li><span class="ic" style="--g1:#2c4884;--g2:#14284a"><svg viewBox="0 0 24 24">${TABS[2][2]}</svg></span><div><b>Explorar</b><span>Temas mais prováveis, provas anteriores, macetes e pegadinhas, como num catálogo.</span></div></li>
+  <li><span class="ic" style="--g1:#ff9f0a;--g2:#c93400">${I.redo}</span><div><b>Praticar</b><span>O que você erra volta sozinho na revisão. Simulados e o treino da 2ª fase também ficam aqui.</span></div></li>
  </ol>
  ${guide?`<p class="label">Por onde começar</p><ul class="tips"><li><b>Comece por Ética.</b> São 8 questões com leis curtas: a melhor troca de tempo por ponto da prova.</li><li><b>Depois, as matérias de 6.</b> Constitucional, Civil, Processo Civil, Penal e Processo Penal somam 30 questões.</li><li><b>Não pule as de 2.</b> São 9 matérias pequenas que somam 18 pontos e repetem os mesmos temas.</li></ul>`:''}
- <p class="label">Quanto tempo por dia?</p>
- <div class="goals">${GOALS.map(g=>`<button class="goal" data-goal="${g[0]}" data-keep aria-pressed="${S.goal===g[0]}"><b>${g[1]}</b><span>${g[2]}</span></button>`).join('')}</div>
- <button class="btn pri lg block" data-act="welcome">${I.play} Começar a primeira lição</button>
+ <p class="label">Meta diária</p>
+ ${goalOpts('set')}
+ <button class="btn pri lg block" data-act="welcome" style="margin-top:16px">${I.play} ${Object.keys(S.done).length?'Continuar de onde parei':'Começar a primeira lição'}</button>
  <button class="link" data-act="later" style="width:100%;justify-content:center;margin-top:4px">Agora não</button>`)}
 
 /* ================= SESSION (focus mode) ================= */
@@ -3274,7 +3404,7 @@ function footHTML(){
  }
  if(st.k==='q'){
   if(!z.chk)return `<span class="tiny muted hide-s">Escolha uma alternativa · teclas A a D</span><button class="btn pri" data-act="check" ${z.sel==null?'disabled':''}>Verificar</button>`;
-  const x=QI(st.id);return `<div class="verdict ${z.lastOk?'g':'r'}">${z.lastOk?I.check:I.cross}<span>${z.lastOk?PRAISE[z.i%5]+(z.combo>=3?`<small class="combo">${z.combo} seguidas</small>`:'') :`Errou · a certa é ${L4[x.c]}<small class="study-feedback">Esta questão volta na revisão.</small>`}</span></div><button class="btn pri" data-act="cont">Continuar</button>`;
+  const x=QI(st.id);return `<div class="verdict ${z.lastOk?'g':'r'}">${z.lastOk?I.check:I.cross}<span>${z.lastOk?PRAISE[z.i%5]+(z.combo>=3?`<small class="combo">${z.combo} seguidas</small>`:'') :`Errou · a certa é ${L4[x.c]}<small class="study-feedback">Ela volta amanhã na sua revisão.</small>`}</span></div><button class="btn pri" data-act="cont">Continuar</button>`;
  }
  if(st.k==='flash'){if(!z.flip)return `<button class="btn pri block" data-act="flip">Mostrar resposta</button>`;return `<button class="btn" data-act="fbad" style="flex:1;min-width:0;background:var(--rbg);color:var(--red)">Errei</button><button class="btn" data-act="fgood" style="flex:1;min-width:0;background:var(--gbg);color:var(--green)">Lembrei</button>`}
  return `<span class="tiny muted hide-s">${st.k==='intro'?'Enter para começar':'Enter para continuar'}</span><button class="btn pri" data-act="cont">${st.k==='intro'?'Começar':st.k==='tip'?'Entendi':'Continuar'}</button>`;
@@ -3282,15 +3412,34 @@ function footHTML(){
 function stepHTML(st){
  const z=V.ses;
  if(st.k==='intro')return introHTML();
- if(st.k==='concept')return `<article class="concept" style="${gv(z.d)}"><div class="kind">${ic(z.d,'s')}<span class="eyebrow">${st.kind==='hot'?'O que mais cai':'O essencial'} · ${esc(D[z.d].nome)}</span></div><h2>${esc(st.t)}</h2>${st.list?`<ul>${st.list.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul>`:`<p>${esc(st.p)}</p>`}</article>`;
- if(st.k==='tip'){const m=st.kind==='mac';return `<article class="concept tip ${st.kind}"><div class="kind"><span class="ic s" style="--g1:${m?'#0a84ff':'#ff9f0a'};--g2:${m?'#0040dd':'#c93400'}">${m?I.bulb:I.warn}</span><span class="eyebrow">${m?'Macete':'Pegadinha da FGV'} · ${esc(D[z.d].nome)}</span></div><h2>${esc(m?st.t:'Cuidado com isto na prova')}</h2><p>${esc(st.p)}</p></article>`}
+ if(st.k==='concept'){const seen=new Set();return `<article class="concept" style="${gv(z.d)}"><div class="kind">${ic(z.d,'s')}<span class="eyebrow">${st.kind==='hot'?'O que mais cai':st.kind==='base'?'Base da matéria':'O essencial'} · ${esc(D[z.d].nome)}</span></div><h2>${esc(st.t)}</h2>${st.kind==='base'?`<p class="small muted">Este tema ainda não tem resumo próprio. Uma noção geral de ${esc(short(z.d))} que ajuda nas questões:</p>`:''}${st.list?`<ul>${st.list.map(x=>`<li><span>${gloss(x,seen)}</span></li>`).join('')}</ul>`:essHTML(st.p,seen)}</article>`}
+ if(st.k==='tip'){const m=st.kind==='mac';return `<article class="concept tip ${st.kind}"><div class="kind"><span class="ic s" style="--g1:${m?'#2c4884':'#ff9f0a'};--g2:${m?'#14284a':'#c93400'}">${m?I.bulb:I.warn}</span><span class="eyebrow">${m?'Macete':'Pegadinha da FGV'} · ${esc(D[z.d].nome)}</span></div><h2>${esc(m?st.t:'Cuidado com isto na prova')}</h2>${essHTML(st.p,new Set())}</article>`}
  if(st.k==='q')return qHTML(QI(st.id));
  if(st.k==='flash')return flashHTML(st.i);
  return '';
 }
+// Siglas e latim do resumo: a primeira vez em cada cartão vem por extenso, entre parênteses.
+const GLOSS={STF:'Supremo Tribunal Federal',STJ:'Superior Tribunal de Justiça',SV:'súmula vinculante',CF:'Constituição Federal',LOA:'lei orçamentária anual',LDO:'lei de diretrizes orçamentárias',PPA:'plano plurianual',
+ HC:'habeas corpus',HD:'habeas data',MS:'mandado de segurança',MI:'mandado de injunção',EC:'emenda constitucional',CPC:'Código de Processo Civil',LC:'lei complementar',RESE:'recurso em sentido estrito',
+ ADI:'ação direta de inconstitucionalidade',ADC:'ação declaratória de constitucionalidade',ADPF:'arguição de descumprimento de preceito fundamental',ADO:'ação direta de inconstitucionalidade por omissão',PGR:'Procurador-Geral da República',
+ OIT:'Organização Internacional do Trabalho',IOF:'imposto sobre operações financeiras',IPI:'imposto sobre produtos industrializados',IPTU:'imposto predial e territorial urbano',IPVA:'imposto sobre a propriedade de veículos',
+ ICMS:'imposto sobre circulação de mercadorias e serviços',ISS:'imposto sobre serviços',IBS:'imposto sobre bens e serviços',CBS:'contribuição sobre bens e serviços',IVA:'imposto sobre valor agregado',
+ EIA:'estudo de impacto ambiental',RIMA:'relatório de impacto ambiental',APA:'área de proteção ambiental',ARIE:'área de relevante interesse ecológico',RDS:'reserva de desenvolvimento sustentável',RPPN:'reserva particular do patrimônio natural',
+ CDC:'Código de Defesa do Consumidor',ANPP:'acordo de não persecução penal',TJ:'Tribunal de Justiça',TRF:'Tribunal Regional Federal',TRT:'Tribunal Regional do Trabalho',TST:'Tribunal Superior do Trabalho',
+ FGTS:'Fundo de Garantia do Tempo de Serviço',MEI:'microempreendedor individual',EPP:'empresa de pequeno porte',LINDB:'Lei de Introdução às Normas do Direito Brasileiro',
+ 'erga omnes':'vale para todos','ex tunc':'com efeito retroativo','ex nunc':'daqui para a frente','inter partes':'só entre as partes'};
+const GLOSS_RX=new RegExp(`\\b(${Object.keys(GLOSS).sort((a,b)=>b.length-a.length).map(rxe).join('|')})\\b((?:\\s\\d[\\d.]*\\d|\\s\\d)?)(?![\\w(]|\\s*\\()`,'g');
+function gloss(raw,seen){return esc(raw).replace(GLOSS_RX,(m,k,num)=>{if(seen.has(k))return m;seen.add(k);return `${k}${num} <span class="gloss">(${GLOSS[k]})</span>`})}
+// Resumo com três frases ou mais vira lista; o termo antes dos dois-pontos fica em destaque.
+const NOSPLIT=/(?:^|\s)(?:art|arts|n|inc|al|p|par|ex|min|rel|dr|dra|sr|sra)\.$/i;
+function sentences(p){const out=[];let cur='';
+ String(p).trim().split(/(?<=[.!?])\s+/).forEach(s=>{cur=cur?cur+' '+s:s;if(NOSPLIT.test(cur))return;out.push(cur);cur=''});
+ if(cur)out.push(cur);return out}
+function essHTML(p,seen){const ss=sentences(p);if(ss.length<3)return `<p>${gloss(p,seen)}</p>`;
+ return `<ul class="ess-list">${ss.map(s=>{const m=s.match(/^([^:]{2,60}):\s+(.*)$/);return `<li>${m?`<b>${gloss(m[1],seen)}:</b> ${gloss(m[2],seen)}`:gloss(s,seen)}</li>`}).join('')}</ul>`}
 function introHTML(){
  const z=V.ses,n=z.node,s=D[n.d],nq=z.steps.filter(x=>x.k==='q').length;
- return `<div class="intro" style="${gv(n.d)}">${ic(n.d,'l')}<p class="eyebrow" style="margin-top:22px">Unidade ${n.unit+1} · ${esc(s.nome)}</p><h1 style="margin-top:8px">${esc(n.tp)}</h1><div class="facts"><span class="badge n">${nq} ${plural(nq,'questão real','questões reais')}</span>${n.chance?`<span class="badge o">${n.chance}% de chance de cair</span>`:''}<span class="badge n">cerca de ${Math.max(3,Math.round(z.steps.length*1.2))} min</span></div><p class="muted" style="margin:22px auto 0;max-width:46ch">${n.k==='R'?'Dez questões da unidade, começando pelas que você errou. Depois disso, a próxima matéria abre na trilha.':'Você lê o essencial do tema, vê um macete ou uma pegadinha e responde questões de provas anteriores. Cada erro volta sozinho na revisão.'}</p></div>`;
+ return `<div class="intro" style="${gv(n.d)}">${ic(n.d,'l')}<p class="eyebrow" style="margin-top:22px">Unidade ${n.unit+1} · ${esc(s.nome)}</p><h1 style="margin-top:8px">${esc(n.tp)}</h1><div class="facts"><span class="badge n">${nq} ${plural(nq,'questão real','questões reais')}</span>${n.chance?`<span class="badge o">${n.chance}% de chance de cair</span>`:''}<span class="badge n">cerca de ${nodeMin(n)} min</span></div><p class="muted" style="margin:22px auto 0;max-width:46ch">${n.k==='R'?'Dez questões da unidade, começando pelas que você errou. Depois disso, a próxima matéria abre na trilha.':'Você lê o essencial do tema, vê um macete ou uma pegadinha e responde questões de provas anteriores. Cada erro volta sozinho na revisão.'}</p></div>`;
 }
 function qHTML(x){
  const z=V.ses,prova=z.mode==='prova',sel=prova?z.pk[z.i]:z.sel,chk=!prova&&z.chk;
@@ -3300,11 +3449,13 @@ function qHTML(x){
 function explainHTML(x){
  const ai=!x.why&&EXP[x.id];
  const why=x.why?`<p style="margin-top:8px">${esc(x.why)}</p>`:ai?`<div id="aibox" style="margin-top:8px"><p>${esc(EXP[x.id])}</p><p class="tiny muted" style="margin-top:8px">Explicação gerada pelo Claude a partir do gabarito oficial.</p></div>`:`<div id="aibox" style="margin-top:8px"><p class="muted small">Esta questão ainda não tem comentário escrito. O gabarito oficial é a letra ${L4[x.c]}.</p><button class="btn sm" data-act="ai" style="margin-top:10px">${I.spark} Explicar com o Claude</button></div>`;
- return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law">${esc(x.law)}</div>`:''}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${esc(v)}</p>`).join('')}</details>`:''})()}</div>`;
+ return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law">${esc(x.law)}</div>`:''}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${esc(v)}</p>`).join('')}</details>`:''})()}${reportLink(x)}</div>`;
 }
+// Erro numa questão: abre um relato já preenchido no repositório do Magna.
+function reportLink(x){const t=`Questão ${x.ex} Exame nº ${qnum(x)} (${x.id})`;return `<a class="qreport" href="https://github.com/Epistacio/magna/issues/new?title=${encodeURIComponent('Erro: '+t)}&body=${encodeURIComponent(t+'\n\nO que está errado:\n')}" target="_blank" rel="noopener">Algo errado nesta questão?</a>`}
 function flashHTML(i){
  const z=V.ses,c=C.flash[i],d=c[0];
- return `<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt">${esc(c[1])}</div><p class="fhint">Tente lembrar, depois toque para virar · espaço</p></div><div class="face b"><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt">${esc(c[2])}</div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p></div></div></div>`;
+ return `<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt">${esc(c[1])}</div><p class="fhint">Tente lembrar, depois toque para virar<span class="kbd-only"> · espaço</span></p></div><div class="face b"><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt">${esc(c[2])}</div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p></div></div></div>`;
 }
 function pickOpt(i){
  const z=V.ses;if(!z||z.res)return;const st=z.steps[z.i];if(!st||st.k!=='q')return;
@@ -3344,11 +3495,14 @@ function endScreen(){
  const z=V.ses,acc=z.n?pct(z.ok,z.n):(z.fn?pct(z.fok,z.fn):null),st=streak(),eh=stopsToday(),gm=goalToday();
  const tier=acc===null?'mid':acc>=80?'hi':acc>=50?'mid':'lo',R=z.mode==='lesson'&&z.node.k==='R';
  const title=z.mode==='jump'?(z.jumpOk?'Unidade liberada':'Ainda não foi desta vez'):z.mode==='lesson'?(R?'Unidade revisada':'Etapa concluída'):z.mode==='review'?'Revisão feita':z.mode==='deck'?'Baralho concluído':'Treino concluído';
- const msg=z.mode==='jump'?(z.jumpOk?`${D[z.jumpTo].nome} está aberta na trilha.`:`Era preciso 70% de acerto e você fez ${acc}%. A trilha continua de onde estava.`):z.wr.length?'As questões que você errou voltam na revisão.':z.mode==='lesson'?'Seu progresso foi salvo na trilha.':acc===null?'Os cartões que você errou voltam na revisão.':'';
+ const back=z.wr.length?`${z.wr.length} ${plural(z.wr.length,'questão volta','questões voltam')} amanhã na sua revisão.`:'';
+ const low=z.mode==='lesson'&&acc!==null&&acc<60?'Abaixo de 60% é comum na primeira vez num tema. ':'';
+ const msg=z.mode==='jump'?(z.jumpOk?`${D[z.jumpTo].nome} está aberta na trilha.`:`Era preciso 70% de acerto e você fez ${acc}%. A trilha continua de onde estava.`):back?low+back:z.mode==='lesson'?'Seu progresso foi salvo na trilha.':acc===null?'Os cartões que você errou voltam amanhã na revisão.':'';
+ const climb=z.mode==='lesson'?PATH.filter(n=>S.done[n.id]).length:0,cn=curNode(),climbLand=HJ_LAND[cn?landOf(UNITS[cn.unit].idx):5][0];
  const col=tier==='hi'?'var(--greenF)':tier==='mid'?'var(--blue)':'var(--orange)';
- const conf=tier!=='hi'?'':Array.from({length:12},(_,k)=>{const a=k/12*Math.PI*2,r=78+Math.random()*30;return `<i style="--c:${['#34c759','#0a84ff','#ffd60a'][k%3]};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--r:${Math.round(Math.random()*360)}deg;animation-delay:${(.25+Math.random()*.1).toFixed(2)}s"></i>`}).join('');
+ const conf=tier!=='hi'?'':Array.from({length:12},(_,k)=>{const a=k/12*Math.PI*2,r=78+Math.random()*30;return `<i style="--c:${['#34c759','#e9c68e','#f1ead9'][k%3]};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--r:${Math.round(Math.random()*360)}deg;animation-delay:${(.25+Math.random()*.1).toFixed(2)}s"></i>`}).join('');
  const qn=z.n?`${z.ok}/${z.n}`:z.fn?`${z.fok}/${z.fn}`:'—';
- return `<div class="done ${tier}"><div class="burst" aria-hidden="true">${conf}<div class="ring score" style="--sz:120px;--th:9px;--p:${acc||0};--c:${col}"><div><b>${acc===null?'—':acc+'%'}</b><span>acerto</span></div></div></div><h1 style="margin-top:24px">${title}</h1>${msg?`<p class="muted" style="margin-top:8px;max-width:44ch;margin-inline:auto">${msg}</p>`:''}${endCaseCard(z)}
+ return `<div class="done ${tier}"><div class="burst" aria-hidden="true">${conf}<div class="ring score" style="--sz:120px;--th:9px;--p:${acc||0};--c:${col}"><div><b>${acc===null?'—':acc+'%'}</b><span>acerto</span></div></div></div><h1 style="margin-top:24px">${title}</h1>${climb?`<p class="end-climb">Você subiu para a etapa <b class="num">${climb}</b> de ${PATH.length} · ${esc(climbLand)}</p>`:''}${msg?`<p class="muted" style="margin-top:8px;max-width:44ch;margin-inline:auto">${msg}</p>`:''}${endCaseCard(z)}
  <div class="dstats"><div class="dstat"><span>${z.n?'Questões certas':'Cartões lembrados'}</span><b class="num">${qn}</b></div><div class="dstat"><span>Tempo</span><b class="num">${Math.max(1,Math.round((Date.now()-z.t0)/6e4))} min</b></div><div class="dstat"><span>Sequência</span><b>${st} ${plural(st,'dia','dias')}</b></div></div>
  <div class="card pad" style="margin-top:12px;text-align:left"><div class="row" style="justify-content:space-between"><b>${z.goalHit?'Meta de hoje feita':'Meta de hoje'}</b><span class="small muted num">${eh} de ${gm} ${plural(gm,'etapa','etapas')}</span></div><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,pct(eh,gm))}%;background:var(--blue)"></i></div></div>
  ${z.wr.length?`<section class="study-panel review-detail" style="margin-top:12px;text-align:left"><h2>Para rever</h2>${z.wr.map(id=>reviewQuestion(QI(id))).join('')}</section>`:''}
@@ -3364,8 +3518,8 @@ function submitProva(){
  save();nav();z.res={ok,N,by,wrong,blank,kept};z.subAsk=false;drawFocus(true);
 }
 function reviewQuestion(x,selected){
- const label=`${short(x.d)} · questão ${qnum(x)}`;
- return studyDetails(label,`<p>${esc(x.t)}</p><p><b>Resposta certa</b> · ${L4[x.c]}) ${esc(x.a[x.c])}</p>${selected===undefined?'':`<p class="muted">Você marcou ${L4[selected]}.</p>`}${x.why?`<p class="muted">${esc(x.why)}</p>`:''}`);
+ const label=`${x.tp} · ${x.ex} Exame`;
+ return studyDetails(label,`<p class="small muted">${esc(D[x.d].nome)} · questão ${qnum(x)}</p><p>${esc(x.t)}</p><p><b>Resposta certa</b> · ${L4[x.c]}) ${esc(x.a[x.c])}</p>${selected===undefined?'':`<p class="muted">Você marcou ${L4[selected]}.</p>`}${x.why?`<p class="muted">${esc(x.why)}</p>`:''}`);
 }
 function provaResult(){
  const z=V.ses,r=z.res,P=pct(r.ok,r.N),cut=Math.ceil(r.N/2),pass=r.ok>=cut,mins=Math.max(1,Math.round((Date.now()-z.t0)/6e4));
@@ -3416,6 +3570,8 @@ const ACT={
  godisc(){openPractice("discursivas")},
  back(){if(V.subjPushed){V.subjPushed=false;history.back()}else location.hash=V.tab},
  guide(){welcome(true)},
+ qset(t){V.q=t.dataset.q||'';const i=$('#q');if(i)i.value=V.q;fillExplorar();if(!V.q)$('#xbody')?.scrollIntoView({block:'start',behavior:RM()?'instant':'smooth'})},
+ hudinfo(){hudSheet()},
  welcome(){S.seen=1;save();startNode(curNode())},
  onbzero(){onbGoal(null)},
  onbknow(){onbKnow()},
@@ -3610,12 +3766,12 @@ function drawCase(fresh){
   body=`${cover()}${c.context?`<div class="ds-context"><p class="ds-lbl">Contexto</p><p>${esc(c.context.text)}</p></div>`:''}
   <p class="ds-lbl">Pistas · toque para abrir</p><div class="ds-cards">${c.evidence.map((e,i)=>{const on=r.read?.includes(e.id)&&z.flip!==e.id;return `<button class="ds-card ${on?'on':''}" data-act="dsflip" data-e="${esc(e.id)}" aria-expanded="${on}" aria-label="Pista ${i+1}${on?': '+esc(e.title):''}"><span class="ds-back"><span class="num">Pista ${i+1}</span>${DSI.folder}</span><span class="ds-front"><span class="ds-lbl">Pista ${i+1}</span><b>${esc(e.title)}</b><span>${esc(e.text)}</span><small>${srcLinks(c,e.sourceIds)}</small></span></button>`}).join('')}</div>
   ${all?`<p class="ds-note">${applyDone?'Você já fez a lição deste tema: a análise está liberada.':`A próxima pista abre depois da lição “${esc(ln?.tp||c.topic)}”, em ${stepsTo(c.anchors.apply.nodeId)} ${plural(stepsTo(c.anchors.apply.nodeId),'etapa','etapas')}.`}</p>`:''}`;
-  foot=!all?`<span class="tiny muted">Abra as ${c.evidence.length} pistas</span><button class="btn pri" disabled>Continuar</button>`:applyDone?`<button class="btn" data-act="dsclose">Depois</button><button class="btn pri" data-act="dsgo" data-p="analysis">Seguir para a análise</button>`:`<button class="btn pri" data-act="dsclose">Voltar à trilha</button>`;
+  foot=!all?`<span class="tiny muted">Abra as ${c.evidence.length} pistas</span><button class="btn pri" disabled>Continuar</button>`:applyDone?`<button class="btn" data-act="dsclose">Continuar depois</button><button class="btn pri" data-act="dsgo" data-p="analysis">Seguir para a análise</button>`:`<button class="btn pri" data-act="dsclose">Voltar à trilha</button>`;
  }else if(z.phase==='analysis'){
   const ch=c.analysis.choices,sel=z.sel;
   body=`${cover(true)}${recapHTML(c,r,false)}<h2 class="ds-q">${esc(c.analysis.prompt)}</h2><div class="ds-choices" role="radiogroup" aria-label="Ações de investigação">${ch.map(x=>`<button class="ds-choice ${sel===x.id?'sel':''}" role="radio" aria-checked="${sel===x.id}" data-act="dspick" data-c="${esc(x.id)}"><span>${esc(x.label)}</span>${sel===x.id?`<small>${esc(x.feedback)}</small>`:''}</button>`).join('')}</div>
   ${sel?'<p class="ds-note">Você pode testar outra ação antes de confirmar.</p>':''}`;
-  foot=`<button class="btn" data-act="dsclose">Depois</button><button class="btn pri" data-act="dsanalyze" ${sel?'':'disabled'}>Confirmar no relatório</button>`;
+  foot=`<button class="btn" data-act="dsclose">Continuar depois</button><button class="btn pri" data-act="dsanalyze" ${sel?'':'disabled'}>Confirmar no relatório</button>`;
  }else if(z.phase==='wait'){
   const c2=c.anchors.close.nodeId,n2=nodeById(c2),n=stepsTo(c2),waitL=!r.analyzedAt,n1=nodeById(c.anchors.apply.nodeId);
   body=`${cover()}${recapHTML(c,r,true)}<p class="ds-note">${waitL?`A análise abre depois da lição “${esc(n1?.tp||c.topic)}”, em ${stepsTo(c.anchors.apply.nodeId)} ${plural(stepsTo(c.anchors.apply.nodeId),'etapa','etapas')}.`:`O veredito abre depois de “${esc(n2?.tp||'Revisão')}”, em ${n} ${plural(n,'etapa','etapas')}.`}</p>`;
@@ -3623,13 +3779,15 @@ function drawCase(fresh){
  }else if(z.phase==='verdict'){
   const ch=c.conclusion.choices,sel=z.sel;
   body=`${cover(true)}${recapHTML(c,r,true)}<h2 class="ds-q">${esc(c.conclusion.prompt)}</h2><div class="ds-choices" role="radiogroup" aria-label="Conclusões">${ch.map(x=>`<button class="ds-choice ${sel===x.id?'sel':''}" role="radio" aria-checked="${sel===x.id}" data-act="dspick" data-c="${esc(x.id)}"><span>${esc(x.label)}</span></button>`).join('')}</div>`;
-  foot=z.revealing?`<button class="btn pri ds-wait" data-act="dsskip">Abrindo a decisão…</button>`:`<button class="btn" data-act="dsclose">Depois</button><button class="btn pri" data-act="dsverdict" ${sel?'':'disabled'}>Registrar conclusão</button>`;
+  foot=z.revealing?`<button class="btn pri ds-wait" data-act="dsskip">Abrindo a decisão…</button>`:`<button class="btn" data-act="dsclose">Continuar depois</button><button class="btn pri" data-act="dsverdict" ${sel?'':'disabled'}>Registrar conclusão</button>`;
  }else if(z.phase==='final'){
   const mine=c.conclusion.choices.find(x=>x.id===r.conclusionChoiceId),real=c.conclusion.choices.find(x=>x.alignment==='aligned'),same=mine&&mine.id===real.id,calm=caseCalm(c);
   body=`${cover(true)}<div class="ds-verdict ${z.anim&&!calm?'anim':''} ${calm?'calm':''}">
    <div class="ds-vcard mine"><p class="ds-lbl">Sua conclusão</p><b>${esc(mine?mine.label:'—')}</b><small>${same?'Mesma conclusão do tribunal.':'Sua leitura foi por outro caminho.'}${mine&&!same?` ${esc(mine.feedback)}`:''}</small></div>
    <div class="ds-vcard real" aria-live="polite"><p class="ds-lbl">Decisão real</p><b>${esc(real.label)}</b><p>${esc(c.outcome.text)}</p>${calm?'':`<span class="ds-stamp">${DSI.seal(courtOf(c),yearOf(c))}</span>`}</div>
   </div>
+  ${(()=>{const an=c.analysis.choices.find(x=>x.id===r.analysisChoiceId),ok=c.analysis.choices.find(x=>x.alignment==='aligned');if(!an)return '';
+   return `<div class="ds-why"><p class="ds-lbl">Sua análise</p><p><b>${esc(an.label)}</b></p><p>${esc(an.feedback)}</p>${ok&&ok.id!==an.id?`<p class="ds-lbl" style="margin-top:12px">O que decidiu o caso</p><p><b>${esc(ok.label)}</b></p><p>${esc(ok.feedback)}</p>`:''}</div>`})()}
   ${c.timeline?.length?`<div class="ds-time"><p class="ds-lbl">Linha do tempo</p><ol>${c.timeline.map(t=>`<li><span class="num">${esc(t.date)}</span><span>${esc(t.text)}</span></li>`).join('')}</ol></div>`:''}
   <div class="ds-why"><p class="ds-lbl">Por que isso cai na prova</p><p>${whyExam(c)}</p></div>
   <div class="ds-src"><p class="ds-lbl">Fonte oficial</p><p><span class="num">${esc(c.caseRef)}</span></p><p>${srcLinks(c,c.outcome.sourceIds)}</p></div>
@@ -3711,11 +3869,11 @@ function careerCard(){
  if(!CASOS)return '';const k=rankNow(),a=archivedN(),N=CASOS.index.length,next=k<5?RANK_AT[Math.max(2,k+1)]:N;
  return `<section class="study-panel career"><header><div><p class="ds-lbl">Carreira nos dossiês</p><h2>${k?esc(rankName(k))+' de gabinete':'Primeiro dossiê pela frente'}</h2></div><p class="career-n"><b>${a}</b><span>de ${N}</span></p></header>
  <ol class="stamps" aria-label="${a} de ${N} dossiês arquivados">${CASOS.index.map(ix=>`<li class="${(cs().byId[ix.id]||{}).completedAt?'on':''}" title="${esc(ix.title)}">${(cs().byId[ix.id]||{}).completedAt?DSI.seal('',''):''}</li>`).join('')}</ol>
- <p class="small muted">${k<5?`${Math.max(0,next-a)} ${plural(next-a,'dossiê','dossiês')} para ${RANKS[Math.max(2,k+1)][cs().form==='m'?0:cs().form==='f'?1:2]}.`:'Carreira completa.'} Os dossiês abrem pela trilha.</p></section>`;
+ <p class="small muted">Cada dossiê arquivado sobe um degrau no gabinete, de estagiário a ministro. ${k<5?`${Math.max(0,next-a)} ${plural(next-a,'dossiê','dossiês')} para ${RANKS[Math.max(2,k+1)][cs().form==='m'?0:cs().form==='f'?1:2]}.`:'Carreira completa.'} Os dossiês abrem pela trilha.</p></section>`;
 }
 function hojeCaseCard(){
- if(!CASOS||cs().hojeOff===today())return '';const ix=CASOS.index.find(c=>CASE_NEW[caseState(c.id)]);if(!ix)return '';
- return `<section class="hj-case"><div><p class="ds-lbl">Dossiê em aberto · ${esc(short(ix.subjectId))}</p><h2>${esc(ix.title)}</h2><p class="small">${esc(caseLabel(ix.id))}</p></div><div class="row"><button class="btn sm pri" data-act="dsopen" data-id="${ix.id}">Abrir</button><button class="link" data-act="dshide">Depois</button></div></section>`;
+ if(!CASOS||cs().hojeOff===today()||!Object.keys(S.done).length)return '';const ix=CASOS.index.find(c=>CASE_NEW[caseState(c.id)]);if(!ix)return '';
+ return `<section class="hj-case"><div><p class="ds-lbl">Dossiê em aberto · ${esc(short(ix.subjectId))}</p><h2>${esc(ix.title)}</h2><p class="small">${esc(caseLabel(ix.id))}</p></div><div class="row"><button class="btn sm pri" data-act="dsopen" data-id="${ix.id}">Abrir</button><button class="link" data-act="dshide">Hoje não</button></div></section>`;
 }
 function endCaseCard(z){
  if(!CASOS||!z||z.mode!=='lesson'||!z.node)return '';
