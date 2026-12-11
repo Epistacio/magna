@@ -1962,6 +1962,18 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx .au
 .outlook{border-color:transparent;background-image:var(--grain),radial-gradient(90% 70% at 0% 100%,color-mix(in srgb,var(--land) 34%,transparent),transparent 64%),linear-gradient(115deg,#142039 24%,#142039e8 62%,#21345498),url(img/relevo-magna.webp);
   background-size:160px 160px,100% 100%,100% 100%,cover;background-position:0 0,0 0,0 0,right 58%;background-repeat:repeat,no-repeat,no-repeat,no-repeat;background-blend-mode:overlay,normal,normal,normal;
   box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px #ffffff12,0 22px 40px -26px rgba(3,6,16,.8)}
+/* Folhas e menus: mesma luz difusa com grão dos cartões. A página atrás recua (escurece e desfoca de leve);
+   a folha tem a luz da paisagem atual no alto, anil à direita, borda de luz e grão. Barras de cima e de baixo ganham a borda de luz e o grão. */
+:root{--sh-base:linear-gradient(172deg,#141d3a,#0a1022 78%);--sh-g1:color-mix(in srgb,var(--land) 26%,transparent);--sh-g2:#5b6cff2e;--sh-edge:inset 0 1px 0 #ffffff2b,inset 0 0 0 1px #ffffff12;--sh-scrim:rgba(3,6,16,.62);--sh-scrim2:rgba(3,6,16,.38);--bar-sheen:linear-gradient(180deg,#ffffff0f,transparent 62%)}
+:root[data-theme="light"]{--sh-base:linear-gradient(172deg,#fdfdff,#f0f2f8 78%);--sh-g1:color-mix(in srgb,var(--land) 13%,transparent);--sh-g2:#7d6bff14;--sh-edge:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(18,26,46,.07);--sh-scrim:rgba(18,26,46,.34);--sh-scrim2:rgba(18,26,46,.16);--bar-sheen:linear-gradient(180deg,#ffffff8c,transparent 62%)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--sh-base:linear-gradient(172deg,#fdfdff,#f0f2f8 78%);--sh-g1:color-mix(in srgb,var(--land) 13%,transparent);--sh-g2:#7d6bff14;--sh-edge:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(18,26,46,.07);--sh-scrim:rgba(18,26,46,.34);--sh-scrim2:rgba(18,26,46,.16);--bar-sheen:linear-gradient(180deg,#ffffff8c,transparent 62%)}}
+.sheet{background:linear-gradient(to top,var(--sh-scrim),var(--sh-scrim2));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.sheet>div{border-color:transparent;background:var(--grain),radial-gradient(90% 44% at 0% 0%,var(--sh-g1),transparent 70%),radial-gradient(70% 36% at 100% 0%,var(--sh-g2),transparent 70%),var(--sh-base);
+  background-blend-mode:overlay,normal,normal,normal;box-shadow:var(--sh-edge),0 -12px 40px -24px var(--sh-g1),0 34px 70px -24px rgba(0,0,0,.55)}
+.sheet>div::before{background:color-mix(in srgb,var(--ink) 26%,transparent)}
+header.top .topin,nav.tabbar{background-image:var(--grain),var(--bar-sheen);background-blend-mode:overlay,normal;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 14px 30px -18px rgba(3,6,16,.55)}
+@media (prefers-reduced-transparency:reduce){.sheet{-webkit-backdrop-filter:none;backdrop-filter:none}}
+.units-pick li.cur button{color:var(--gold-ink);font-weight:600}.units-pick li.cur .num{color:var(--gold-ink)}
 </style>
 
 <div class="bgfx" aria-hidden="true"><i class="au au2"></i><i class="au au3"></i><i class="au grn"></i></div>
@@ -2968,7 +2980,7 @@ function lockSheet(d){
 }
 function unitsSheet(){
  const cu=curNode()?.unit??UNITS.length;
- sheet(`<h2>Unidades</h2><ol class="lk-themes units-pick">${UNITS.map(u=>{const dn=u.nodes.filter(n=>S.done[n.id]).length,lock=u.idx>cu;return `<li><button data-act="${lock?'lockinfo':'gounit'}" data-u="${u.d}"><span class="num">${String(u.idx+1).padStart(2,'0')}</span><span>${esc(D[u.d].nome)}</span><span class="num">${lock?I.lock:`${dn}/${u.nodes.length}`}</span></button></li>`}).join('')}</ol>`);
+ sheet(`<h2>Unidades</h2><ol class="lk-themes units-pick">${UNITS.map(u=>{const dn=u.nodes.filter(n=>S.done[n.id]).length,lock=u.idx>cu;return `<li class="${u.idx===cu?'cur':''}"><button${u.idx===cu?' aria-current="true"':''} data-act="${lock?'lockinfo':'gounit'}" data-u="${u.d}"><span class="num">${String(u.idx+1).padStart(2,'0')}</span><span>${esc(D[u.d].nome)}</span><span class="num">${lock?I.lock:`${dn}/${u.nodes.length}`}</span></button></li>`}).join('')}</ol>`);
 }
 const jumpSize=skip=>Math.min(15,Math.max(8,skip.length*Math.max(2,Math.ceil(12/Math.max(1,skip.length)))));
 function startJump(d){
