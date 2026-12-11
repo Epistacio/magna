@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<script>document.documentElement.lang="pt-BR"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Magna · OAB 1ª Fase</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -10,9 +11,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Magna">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* MAGNA  study app for the OAB 1st phase. Calm and exact like Apple's own apps; a Duolingo-style path for the daily habit;
    a Netflix-style catalogue for browsing. White cards on a soft grey ground, one blue for action, subject gradients carry colour,
@@ -1229,11 +1230,11 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  body{min-height:100vh;min-height:100svh}
  body::before{display:none}
  html,body{overflow:hidden;overscroll-behavior:none}
- body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;min-height:0}
- body.typing{height:var(--editing-height,100dvh)}
+ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:fixed;inset:0;height:auto;min-height:0}
+ body.typing{bottom:auto;height:var(--editing-height,100dvh)}
  .top{position:relative;grid-row:1;background:transparent;padding-bottom:8px}
  .topin{background:var(--gl-solid);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
- #tabw{position:relative;grid-row:3;inset:auto;margin:6px max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transform:none;view-transition-name:none;background:var(--gl-sheen),var(--gl-solid);box-shadow:none}
+ #tabw{position:relative;grid-row:3;inset:auto;margin:6px max(12px,env(safe-area-inset-right,0px)) max(10px,calc(env(safe-area-inset-bottom,0px) - 14px)) max(12px,env(safe-area-inset-left,0px));transform:none;view-transition-name:none;background:var(--gl-sheen),var(--gl-solid);box-shadow:none}
  .typing #tabw{display:none}
  #app{grid-row:2;width:100%;min-height:0;margin:0;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;scroll-padding-block:12px;padding-bottom:var(--sp-7)}
  #app::-webkit-scrollbar{display:none}
@@ -1251,6 +1252,117 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  .outlook{border-radius:var(--r-md)}
  .week-panel{gap:var(--sp-3)}
 }
+/* ===== Magna v3 · editorial layer: serif display (Newsreader) + Geist UI + Geist Mono figures, self-hosted ===== */
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
+:root{--serif:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--hair:color-mix(in srgb,currentColor 14%,transparent)}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.018em;font-optical-sizing:auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.02}
+.atlas-header h1{font-weight:500;letter-spacing:-.02em;font-size:clamp(36px,5.4vw,56px)}
+.num,.dateline,.hj-facts dt{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dateline{display:flex;justify-content:space-between;gap:12px;white-space:nowrap;width:100%;margin:0 0 10px;font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.atlas-header{flex-direction:column;align-items:stretch;gap:0}
+.atlas-header p.dateline{font-size:11.5px;color:var(--ink3)}
+/* Hoje hero */
+.atlas-session h2{font-family:var(--serif);font-weight:500;letter-spacing:-.022em;line-height:1;font-size:clamp(36px,5vw,60px);max-width:16ch}
+.atlas-subject{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.atlas-subject svg{width:17px;height:17px}
+.hj-facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;margin:22px 0 0;border-top:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f}
+.hj-facts>div{padding:12px 12px 12px 0}
+.hj-facts>div+div{padding-left:14px;border-left:1px solid #ffffff1f}
+.hj-facts dt{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--atlas-muted);opacity:.85}
+.hj-facts dd{margin:4px 0 0;font-family:var(--serif);font-size:30px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.hj-facts dd small{font-family:var(--font);font-size:13px;letter-spacing:0;margin-left:2px;color:var(--atlas-muted)}
+.atlas-hero .hj-go{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:420px;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff80,0 10px 24px -14px #000;padding-inline:20px;font-weight:600}
+.atlas-hero .hj-go svg{width:20px;height:20px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.atlas-hero .hj-go:hover svg{transform:translateX(3px)}
+.atlas-map{gap:10px}
+.atlas-map::after{background:linear-gradient(180deg,rgba(10,17,31,.15) 0%,transparent 35%,rgba(10,17,31,.92) 92%)}
+.alt-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.alt-head strong{font-family:var(--serif);font-weight:500;font-size:clamp(24px,3vw,32px);letter-spacing:-.015em}
+.alt-head>span{font-family:var(--mono);font-size:12px;color:#d7deeb;font-variant-numeric:tabular-nums}
+.alt{position:relative;display:block;height:2px;background:repeating-linear-gradient(90deg,#ffffff59 0 1px,transparent 1px calc(100%/5)),#ffffff2e;border-radius:2px}
+.alt i{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);background:var(--atlas-gold);border-radius:2px}
+.alt i::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--atlas-gold);box-shadow:0 0 0 4px #e9c68e33}
+.atlas-map .atlas-map-meta{display:grid;grid-template-columns:1fr auto 1fr;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#c3ccdc}
+.atlas-map .atlas-map-meta>span:nth-child(2){display:flex;align-items:center;gap:2px;font-family:var(--font);font-size:13px;letter-spacing:0;text-transform:none;color:#fff;font-weight:600}
+.atlas-map .atlas-map-meta>span:last-child{text-align:right}
+.atlas-plan h2{font-size:24px}
+.atlas-plan p .num{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink)}
+.atlas-today .atlas-hero .hj-go,.atlas-today .atlas-hero .hj-go:active{box-shadow:inset 0 1px 0 #ffffff80,0 12px 26px -16px #000;transform:none}
+[data-theme=dark] .atlas-hero,.atlas-hero{outline:1px solid #ffffff14;outline-offset:-1px}
+@media(max-width:760px){.atlas-session{padding:24px 22px 22px}.atlas-hero .hj-go{max-width:none}.hj-facts dd{font-size:27px}.atlas-map{min-height:178px}}
+
+/* Praticar: index of modes */
+.modes-lead{margin:-4px 0 14px}
+.modes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.modes li{border-bottom:1px solid var(--line)}
+.pmode{display:grid;grid-template-columns:44px minmax(0,1fr) auto 20px;align-items:center;gap:12px;width:100%;min-height:84px;padding:14px 4px;text-align:left;color:var(--ink);border-radius:12px;transition:background .15s}
+.pmode:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.mode-n{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink3);align-self:start;padding-top:7px}
+.mode-t strong{display:block;font-family:var(--serif);font-weight:500;font-size:27px;line-height:1.05;letter-spacing:-.015em}
+.mode-t small{display:block;margin-top:5px;font-size:14px;color:var(--ink2)}
+.mode-m{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+.mode-m b{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--gold);letter-spacing:0;text-transform:none}
+.pmode>svg{width:18px;height:18px;color:var(--ink3)}
+.pmode.hot{background:var(--atlas-paper);color:var(--atlas-ink);padding-inline:16px;margin-block:10px;border-radius:16px}
+.pmode.hot .mode-t small,.pmode.hot .mode-n,.pmode.hot>svg,.pmode.hot .mode-m{color:var(--atlas-muted)}
+.pmode.hot .mode-m b{color:var(--atlas-gold)}
+.modes li:has(.pmode.hot){border-bottom:0}
+@media(max-width:420px){.pmode{grid-template-columns:32px minmax(0,1fr) auto 16px;gap:10px}.mode-t strong{font-size:24px}}
+/* Progresso: figures */
+.outlook-score strong,.outlook-start{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
+.outlook-stats dd,.week-total b{font-family:var(--serif);font-weight:500;font-variant-numeric:lining-nums tabular-nums;font-size:30px;line-height:1}
+.outlook-stats dt,.outlook-axis,.week-bars span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.outlook-head h2,.week-panel h2,.progress-details h2{font-size:26px}
+/* Matérias section header + lanes */
+.lanehead h2{font-size:clamp(26px,3vw,32px)}
+
+/* Explorar: subjects as volumes of a code */
+.poster{background:linear-gradient(165deg,color-mix(in srgb,var(--g1) 62%,#0a1020) 0%,color-mix(in srgb,var(--g2) 48%,#060a14) 100%);justify-content:space-between;padding:16px 16px 18px;border:1px solid #ffffff14}
+.poster.ph::before{opacity:.16;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity}
+.poster.ph::after{display:none}
+.poster .vol{position:relative;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffffffb3;padding-bottom:10px;border-bottom:1px solid #ffffff2e;margin:0}
+.poster b{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.02;letter-spacing:-.015em;margin-top:auto}
+.poster b+span{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#ffffffb8;margin-top:8px}
+.poster .pb{height:3px;background:#ffffff26}.poster .pb i{background:var(--atlas-gold)}
+
+/* Trilha: unit banners as volume covers, quieter than the current stop */
+.ubanner{background:linear-gradient(165deg,color-mix(in srgb,var(--g1) 34%,#0b1324),color-mix(in srgb,var(--g2) 26%,#070b16))!important;border:1px solid #ffffff14}
+.ubanner.ph::before{opacity:.14!important;filter:grayscale(1);mix-blend-mode:luminosity}
+.ubanner h2,.ubanner h3{font-family:var(--serif);font-weight:500;letter-spacing:-.015em}
+
+/* Explorar: top 10 and theme cards in the volume language */
+.wcard{background:linear-gradient(165deg,color-mix(in srgb,var(--g1) 60%,#0a1020),color-mix(in srgb,var(--g2) 46%,#060a14));border:1px solid #ffffff14;padding:16px}
+.wcard.ph::before{opacity:.14;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity}
+.wcard.ph::after{display:none}
+.wcard .chance{display:flex;align-items:baseline;gap:6px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 0 10px;border-radius:0;border-bottom:1px solid #ffffff2e;width:100%}
+.wcard .chance b{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1;letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.wcard .chance b small{font-family:var(--font);font-size:13px;margin-left:1px;color:#ffffffc0}
+.wcard .chance em{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#ffffffa8}
+.wcard .t{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.05;letter-spacing:-.012em}
+.wcard .m{display:block;margin-top:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#ffffffb3}
+.top10 .n{font-family:var(--serif);font-weight:500;letter-spacing:-.04em;color:var(--bg);-webkit-text-stroke:1.5px color-mix(in srgb,var(--ink) 45%,transparent);paint-order:stroke fill}
+.top10:nth-child(-n+3) .n{-webkit-text-stroke-color:var(--gold)}
+.top10:nth-child(10) .n{letter-spacing:-.08em}
+.top10:hover .n,.top10:focus-visible .n{-webkit-text-stroke-color:var(--ink)}
+/* Provas anteriores: exam booklets */
+.excard.ph{background:linear-gradient(165deg,#1a2744,#0b1222);--phop:.12}
+.excard{border:1px solid #ffffff17}
+.excard .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;padding-bottom:10px;border-bottom:1px solid #ffffff26;width:100%}
+.excard .rn{font-family:var(--serif);font-weight:500;font-size:56px;letter-spacing:-.01em;color:#f1ead9}
+.excard .m{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+
+.top10 .wcard .t{font-size:18.5px;line-height:1.08;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;-webkit-line-clamp:4}
+.wcard .chance b{font-size:28px}
+/* Consulta rápida tiles: same grid, editorial dress */
+.study-tile{border-radius:16px}
+.study-tile .tile-icon{background:none!important;box-shadow:none;width:auto;height:auto;padding:0;color:var(--gold)}
+.study-tile .tile-icon svg{width:22px;height:22px}
+.study-tile strong{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.05;letter-spacing:-.012em}
+.study-tile small{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:6px}
+
 </style>
 
 <div class="bgfx" aria-hidden="true"></div>
@@ -1532,7 +1644,7 @@ function nodeBlurb(n){
  return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de chance de cair`:''}. Leitura rápida e 5 questões reais da FGV sobre o tema.`;
 }
 const lessonOf=(d,tp)=>'L:'+d+':'+tp;
-function poster(s){const p=progress(s.id);return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
+function poster(s){const p=progress(s.id),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
 function lane(title,sub,items,id,more){return `<section class="lane"><div class="lanehead"><div><h2>${title}</h2>${sub?`<p class="small muted">${sub}</p>`:''}</div><div class="lacts">${more?`<button class="seeall" data-act="all" data-k="${more.k}">Ver todos (${more.n})</button>`:''}<div class="arrows"><button data-scroll="${id}" data-dir="-1" aria-label="Rolar ${esc(title)} para trás">${I.chl}</button><button data-scroll="${id}" data-dir="1" aria-label="Rolar ${esc(title)} para frente">${I.chr}</button></div></div></div><div class="track" id="${id}">${items}</div></section>`}
 
 /* ---------- HOJE ---------- */
@@ -1555,16 +1667,21 @@ function rHoje(){
  const dia=new Date(C.meta.prova+'T12:00:00-03:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
  const subject=first?.k==='rev'?'Revisão de hoje':first?.n?D[first.n.d]?.nome||'Simulado':'Trilha concluída';
  const cta=!first?'Fazer simulado':first.k==='rev'?'Revisar agora':!done?'Começar a estudar':left?'Continuar estudando':'Fazer mais uma etapa';
+ const prova=new Date(C.meta.prova+'T12:00:00-03:00'),days=Math.max(0,Math.ceil((prova-Date.now())/864e5));
+ const wd=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');
+ const nd=first?.n,qn=!nd?0:nd.k==='S'?nd.n:nd.k==='R'?10:5;
+ const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Chance',nd.chance,'%']:first.k==='rev'?['Itens',dueKeys().length,'']:null].filter(Boolean):[];
+ const alt=N?done/N:0;
  app.innerHTML=`<section class="study-today atlas-today" aria-label="Hoje">
-  <header class="atlas-header"><h1>${hello()}${NAME?', '+esc(NAME):''}</h1><p>Prova em ${dia}</p></header>
+  <header class="atlas-header"><p class="dateline"><span>${esc(wd)}</span><span>${days?`${days} ${plural(days,'dia','dias')} para a prova`:`Prova em ${dia}`}</span></p><h1>${hello()}${NAME?', '+esc(NAME):''}</h1></header>
   <section class="atlas-hero" aria-labelledby="hj-t">
    <div class="atlas-session"><p class="atlas-subject">${first?.k==='rev'?I.redo:I.lotus} ${esc(subject)}</p>
    <h2 id="hj-t">${esc(first?.t||'Você chegou ao topo')}</h2>
-   ${first?`<p class="atlas-duration">${I.clock} Cerca de ${first.min} min</p>`:''}
-   <button class="btn lg hj-go" data-act="${first?'session':'sim80'}">${I.play} ${cta}</button></div>
-   <button class="atlas-map" data-tab="trilha"><img src="img/relevo-magna.webp" width="960" height="760" alt=""><strong>${done?land:'Base da montanha'}</strong><span class="atlas-map-meta"><span>${done} de ${N} etapas</span><span>Ver trilha ${I.chr}</span></span></button>
+   ${facts.length?`<dl class="hj-facts">${facts.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>`:''}
+   <button class="btn lg hj-go" data-act="${first?'session':'sim80'}"><span>${cta}</span>${I.chr}</button></div>
+   <button class="atlas-map" data-tab="trilha"><img src="img/relevo-magna.webp" width="960" height="760" alt=""><span class="alt-head"><strong>${done?land:'Base da montanha'}</strong><span>${done} de ${N} etapas</span></span><span class="alt" aria-hidden="true"><i style="--p:${alt.toFixed(3)}"></i></span><span class="atlas-map-meta"><span>Base</span><span>Ver trilha ${I.chr}</span><span>Cume</span></span></button>
   </section>
-  <div class="atlas-plan"><div><h2>${left?'Seu ritmo hoje':'Meta de hoje concluída'}</h2><p>${daily} de ${goal} ${plural(goal,'etapa','etapas')}</p></div><button class="link study-back" data-act="guide">Como funciona</button></div>
+  <div class="atlas-plan"><div><h2>${left?'Seu ritmo hoje':'Meta de hoje concluída'}</h2><p><b class="num">${daily}</b> de ${goal} ${plural(goal,'etapa','etapas')}</p></div><button class="link study-back" data-act="guide">Como funciona</button></div>
   ${more.length?studyDetails('Ver plano de hoje',`<ol class="hj-q">${more.map(x=>`<li><span class="qi">${x.k==='rev'?I.redo:I.lotus}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="qt">${x.min} min</span></li>`).join('')}</ol>`):''}
  </section>`;
 }
@@ -2147,7 +2264,7 @@ function fillExplorar(){
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){const ns=railNotes(V.all);box.innerHTML=`<div class="allhead"><button class="link" data-act="allx">${I.chl} Explorar</button><h2>${KTITLE[V.all]}</h2><p class="small muted">${ns.length} cartões, das matérias em que você mais pode ganhar pontos para as demais</p></div><div class="allgrid">${ns.map(noteCard).join('')}</div>`;return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance">${r.chance}%</span><span><span class="t">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
+ const wc=(r,extra)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?` · feito, ${dn.a}%`:''}</span></span>`};
  const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
  const sections={
@@ -2281,13 +2398,14 @@ function rPraticar(){
  const symbol=icon=>`<span aria-hidden="true" class="study-icon">${icon}</span>`;
  const entry=(view,icon,note)=>studyTile(`data-act="practice" data-view="${view}"`,icon,PRACTICE_NAMES[view],note);
  if(!v){
-  body=`<ul class="study-tiles">
-   ${entry('revisar',I.redo,dk.length?`${dk.length} ${plural(dk.length,'item para revisar','itens para revisar')}`:'')}
-   ${entry('questoes',I.scale,'Escolha uma matéria')}
-   ${entry('discursivas',I.pen,'Respostas escritas')}
-   ${entry('flashcards',I.cards,'Revisão de conceitos')}
-   ${entry('simulados',I.clock,'Com cronômetro')}
-  </ul>`;
+  const mode=(view,n,note,meta,hot)=>`<li><button class="pmode${hot?' hot':''}" data-act="practice" data-view="${view}"><span class="mode-n">${n}</span><span class="mode-t"><strong>${PRACTICE_NAMES[view]}</strong><small>${note}</small></span><span class="mode-m">${meta}</span>${I.chr}</button></li>`;
+  body=`<p class="dateline modes-lead"><span>Cinco formas de treinar</span><span>${wrongN} ${plural(wrongN,'erro guardado','erros guardados')}</span></p><ol class="modes">
+   ${mode('revisar','01',dk.length?'O que voltou para revisão hoje':'Nada pendente agora',dk.length?`<b>${dk.length}</b> ${plural(dk.length,'item','itens')}`:'em dia',dk.length>0)}
+   ${mode('questoes','02','Questões reais, por matéria','10 · 20 · 50')}
+   ${mode('discursivas','03','Respostas escritas, com correção','escrita')}
+   ${mode('flashcards','04','Conceitos para fixar','cartões')}
+   ${mode('simulados','05','Prova inteira, com cronômetro','80 questões')}
+  </ol>`;
  }else if(v==='discursivas'){
   const sub=V.discSubject;
   if(sub){title=D[sub].nome;back='Discursivas';parent='discursivas';}
