@@ -446,9 +446,9 @@ summary{cursor:pointer;font-weight:500;color:var(--blue);font-size:15px;min-heig
 .intro h1{margin-top:22px}
 .intro .facts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
 .flip{perspective:1600px;margin:8px 0 0}
-.fcard{position:relative;width:100%;min-height:360px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.fcard{position:relative;display:grid;width:100%;min-height:360px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
 .fcard.on{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:30px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.fcard>.face{position:relative;grid-area:1/1;min-width:0;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:30px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 .face.b{transform:rotateY(180deg)}
 .face .txt{flex:1;display:grid;place-items:center;text-align:center;font-size:clamp(21px,2.6vw,27px);font-weight:650;letter-spacing:-.02em;line-height:1.35;padding:16px 0;font-family:var(--display)}
 .face.b .txt{font-weight:500;font-size:clamp(18px,2.2vw,21px);font-family:var(--font)}
@@ -2543,6 +2543,7 @@ function splitTopics(){
  for(const list of Object.values(QBY)){
   const counts=new Map();
   for(const x of list.slice().sort((a,b)=>byId.compare(a.id,b.id))){
+   if(x.src==='magna'){exploreIds.add(x.id);continue}
    const i=counts.get(x.tp)||0;
    if(i%3===1)exploreIds.add(x.id);
    counts.set(x.tp,i+1);
@@ -2598,7 +2599,9 @@ const KIND={ess:'O essencial',mac:'Macete',peg:'Pegadinha da FGV',num:'Número q
 function buildNotes(){NOTES=[];C.study.forEach(s=>{(s.essencial||[]).forEach(e=>NOTES.push({d:s.id,kind:'ess',t:e.t,p:e.p}));(s.macetes||[]).forEach(m=>NOTES.push({d:s.id,kind:'mac',t:m.t,p:m.p}));(s.pegadinhas||[]).forEach(p=>NOTES.push({d:s.id,kind:'peg',t:'Pegadinha da FGV',p}));(s.numeros||[]).forEach(n=>NOTES.push({d:s.id,kind:'num',t:n[0],p:n[1]}))})}
 const romanW=r=>[...r].reduce((a,c)=>a+({X:.73,V:.71,I:.35,L:.6,C:.68}[c]||.73),0)*1.03;
 const romanVal=r=>{const v={I:1,V:5,X:10,L:50,C:100};let t=0;for(let i=0;i<r.length;i++){const a=v[r[i]]||0,b=v[r[i+1]]||0;t+=a<b?-a:a}return t};
-function exams(){const m={};Q.forEach(x=>{(m[x.ex]=m[x.ex]||{ex:x.ex,y:x.y,n:0}).n++});return Object.values(m).sort((a,b)=>b.y-a.y||romanVal(b.ex)-romanVal(a.ex))}
+const examQuestions=()=>Q.filter(x=>x.ex);
+const questionSource=x=>x.src==='magna'?'Autoral · Magna':`${x.ex} Exame · ${x.y} · nº ${qnum(x)}`;
+function exams(){const m={};examQuestions().forEach(x=>{(m[x.ex]=m[x.ex]||{ex:x.ex,y:x.y,n:0}).n++});return Object.values(m).sort((a,b)=>b.y-a.y||romanVal(b.ex)-romanVal(a.ex))}
 const dfmt=k=>{const d=new Date(k*864e5);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
 const plural=(n,a,b)=>n===1?a:b;
 const milhar=n=>Number(n).toLocaleString('pt-BR');
@@ -3548,7 +3551,7 @@ function searchHTML(q){
   ${g('Temas',temas.map(n=>`<button class="ritem" ${topicAttrs(n)}>${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.chance}% de chance de cair`:''} · Treinar</div></div></button>`).join(''))}
   ${g('Resumos, macetes e pegadinhas',notes.map(n=>`<button class="ritem" data-note="${n.i}">${ic(n.d)}<div><div class="t">${esc(n.t)}</div><div class="s">${KIND[n.kind]} · ${snip(n.p,P)}</div></div></button>`).join(''))}
   ${g('Flashcards',fl.map(o=>`<button class="ritem" data-fl="${o.i}">${ic(o.c[0])}<div><div class="t">${esc(o.c[1])}</div><div class="s">${esc(D[o.c[0]].nome)}</div></div></button>`).join(''))}
-  ${qs.length?`<div class="rgroup"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Questões · ${qs.length}</h3><button class="btn pri sm" data-act="found">Treinar ${Math.min(20,qs.length)} ${plural(Math.min(20,qs.length),'questão','questões')}</button></div>${shown.map(x=>`<button class="ritem" data-qid="${esc(x.id)}">${ic(x.d)}<div><div class="t">${esc(D[x.d].nome)} · ${x.ex} Exame, questão ${qnum(x)}</div><div class="s">${qMatch(P,x.t)?snip(x.t,P):qMatch(P,x.law||'')?snip(x.law,P):esc(x.t)}</div></div></button>`).join('')}${qs.length>shown.length?`<button class="btn sm block" data-act="qall" style="margin-top:10px">Ver ${V.qAll?'mais':`todas as ${qs.length}`}</button>`:''}</div>`:(f?`<p class="small muted">Nenhuma questão desta matéria para essa busca.</p>`:'')}
+  ${qs.length?`<div class="rgroup"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Questões · ${qs.length}</h3><button class="btn pri sm" data-act="found">Treinar ${Math.min(20,qs.length)} ${plural(Math.min(20,qs.length),'questão','questões')}</button></div>${shown.map(x=>`<button class="ritem" data-qid="${esc(x.id)}">${ic(x.d)}<div><div class="t">${esc(D[x.d].nome)} · ${esc(questionSource(x))}</div><div class="s">${qMatch(P,x.t)?snip(x.t,P):qMatch(P,x.law||'')?snip(x.law,P):esc(x.t)}</div></div></button>`).join('')}${qs.length>shown.length?`<button class="btn sm block" data-act="qall" style="margin-top:10px">Ver ${V.qAll?'mais':`todas as ${qs.length}`}</button>`:''}</div>`:(f?`<p class="small muted">Nenhuma questão desta matéria para essa busca.</p>`:'')}
  </div>`;
 }
 
@@ -3667,7 +3670,9 @@ function rPraticar(){
    ${dk.length?'<button class="btn pri" data-act="review">Começar revisão</button>':nd!==null?`<p class="muted small">Próxima revisão em ${nd} ${plural(nd,'dia','dias')}.</p>`:'<p class="muted small">Questões que você errar voltam aqui no dia da revisão.</p>'}
    </section>${wrongN?`<section class="study-section"><ul class="study-list">${studyRow('data-act="wrongs"',symbol(I.redo),'Refazer erradas',`${wrongN} ${plural(wrongN,'questão','questões')}`)}</ul></section>`:''}`;
  }else if(v==='flashcards'){
-  body=`<ul class="study-list">${C.study.map(d=>({d,n:C.flash.filter(c=>c[0]===d.id).length})).filter(({n})=>n).map(({d,n})=>studyRow(`data-deck="${esc(d.id)}"`,ic(d.id,'s'),d.nome,`${mastered(d.id)} de ${n} dominados`)).join('')}</ul>`;
+  body=`<button class="btn pri lg block" data-deck="all">Começar treino misto${I.chr}</button>
+  <p class="small muted" style="margin:10px 0 24px;text-align:center">10 cartões de 10 matérias diferentes</p>
+  <h2>Por matéria</h2><ul class="study-list">${C.study.map(d=>({d,n:C.flash.filter(c=>c[0]===d.id).length})).filter(({n})=>n).map(({d,n})=>studyRow(`data-deck="${esc(d.id)}"`,ic(d.id,'s'),d.nome,`${mastered(d.id)} de ${n} dominados`)).join('')}</ul>`;
  }else if(v==='simulados'){
   body=`<p class="small muted practice-lead">Treino com cronômetro e questões sorteadas. Provas anteriores ficam em Explorar.</p><div class="simgrid">${simCard('sim80',80,'Simulado completo','questões · 5 horas, como no dia da prova')}${simCard('sim50',50,'Simulado de 50','questões · cerca de 3 horas')}</div>`;
  }
@@ -4032,7 +4037,9 @@ function startReview(){
  for(let i=0;i<Math.max(q.length,f.length);i++){if(q[i])st.push({k:'q',id:q[i].slice(2)});if(f[i])st.push({k:'flash',i:+f[i].slice(2)})}
  openSession({mode:'review',title:'Revisão de hoje',steps:st});
 }
-function startDeck(d){const ix=pickFlash(d,999);if(!ix.length){toast('Nenhum cartão aqui.');return}openSession({mode:'deck',title:d==='all'?'Flashcards':'Flashcards · '+short(d),steps:ix.map(i=>({k:'flash',i}))})}
+function startDeck(d){
+ const ix=d==='all'?shuffle(C.study).flatMap(s=>pickFlash(s.id,1)).slice(0,10):pickFlash(d,C.flash.length);
+ if(!ix.length){toast('Nenhum cartão aqui.');return}openSession({mode:'deck',title:d==='all'?'Treino misto':'Flashcards · '+short(d),steps:ix.map(i=>({k:'flash',i}))})}
 function startProva(o){if(!o.items.length){toast('Sem questões para este simulado.');return}openSession({mode:'prova',title:o.title,key:o.key,node:o.node||null,steps:o.items.map(x=>({k:'q',id:x.id})),limit:Math.round(o.items.length*225e3)})}
 const remaining=()=>V.ses.limit-(Date.now()-V.ses.t0);
 function fmeta(){const z=V.ses;if(z.mode==='prova'&&!z.res)return `<span class="pill">${I.clock}${fmtT(remaining())}</span><span class="hide-s">${Math.min(z.i+1,z.steps.length)}/${z.steps.length}</span>`;return z.i<z.steps.length?`<span aria-label="Passo ${z.i+1} de ${z.steps.length}">${z.i+1} de ${z.steps.length}</span>`:''}
@@ -4132,17 +4139,17 @@ function introHTML(){
 function qHTML(x){
  const z=V.ses,prova=z.mode==='prova',sel=prova?z.pk[z.i]:z.sel,chk=!prova&&z.chk,seen=new Set();
  const opts=x.a.map((a,i)=>{let c='',note='';if(chk){c=i===x.c?'ok':i===z.sel?'bad':'dim';if(i===x.c)note=`<small class="optnote ok">${I.check}Resposta certa</small>`;else if(i===z.sel)note=`<small class="optnote bad">${I.cross}<span>${x.w&&x.w[L4[i]]?`<b>Por que não:</b> ${gloss(x.w[L4[i]],seen)}`:`<b>Sua resposta.</b> Esta alternativa ainda não tem comentário próprio; a explicação abaixo mostra por que a certa é a ${L4[x.c]}.`}</span></small>`}else if(sel===i)c='sel';return `<button class="opt ${c}" data-pick="${i}" role="radio" aria-checked="${sel===i}"><span class="l">${L4[i]}</span><span class="ot">${esc(a)}${note}</span></button>`}).join('');
- return `<article><div class="qhead">${ic(x.d,'s')}<span class="qtag"><b>${esc(D[x.d].nome)}</b>${x.tp?`<span class="qtp">${esc(x.tp)}</span>`:''}</span><span class="qex">${esc(x.ex)} Exame · ${x.y} · nº ${qnum(x)}</span></div><p class="stem">${paras(x.t)}</p><div class="opts ${chk?'locked':''}" role="radiogroup" aria-label="Alternativas">${opts}</div>${chk?explainHTML(x,seen):''}</article>`;
+ return `<article><div class="qhead">${ic(x.d,'s')}<span class="qtag"><b>${esc(D[x.d].nome)}</b>${x.tp?`<span class="qtp">${esc(x.tp)}</span>`:''}</span><span class="qex">${esc(questionSource(x))}</span></div><p class="stem">${paras(x.t)}</p><div class="opts ${chk?'locked':''}" role="radiogroup" aria-label="Alternativas">${opts}</div>${chk?explainHTML(x,seen):''}</article>`;
 }
 // A explicação já cita a lei? Artigo, súmula, lei com número ou §, em qualquer caixa; nomes de código só com maiúscula ("constituição em mora" e "estatuto social" não são lei).
 const citesLaw=t=>/(?:\b(?:arts?\.?\s*\d|artigos?\s+\d|s[úu]mula|lei\s+(?:n[ºo°.]*\s*)?\d)|§)/i.test(t)||/\b(?:CF\b|CF\/88|Constitui[çc][ãa]o|C[óo]digo|CPC|CPP|CLT|ECA|CDC|CTN|Estatuto)/.test(t);
 function explainHTML(x,seen=new Set()){
  const ai=!x.why&&EXP[x.id];
  const why=x.why?`<p style="margin-top:8px">${gloss(x.why,seen)}</p>`:ai?`<div id="aibox" style="margin-top:8px"><p>${esc(EXP[x.id])}</p><p class="tiny muted" style="margin-top:8px">Explicação gerada pelo Claude a partir do gabarito oficial.</p></div>`:`<div id="aibox" style="margin-top:8px"><p class="muted small">Esta questão ainda não tem comentário escrito. O gabarito oficial é a letra ${L4[x.c]}.</p><button class="btn sm" data-act="ai" style="margin-top:10px">${I.spark} Explicar com o Claude</button></div>`;
- return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law"><span class="law-k">Base legal</span>${esc(x.law)}</div>`:citesLaw(x.why||'')?'':'<p class="law-none">Base legal desta questão em revisão.</p>'}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${gloss(v,seen)}</p>`).join('')}</details>`:''})()}${reportLink(x)}</div>`;
+ return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law"><span class="law-k">Base legal</span>${esc(x.law)}${x.src==='magna'?' <a href="https://www2.camara.leg.br/legin/fed/lei/1994/lei-8906-4-julho-1994-349751-normaatualizada-pl.html" target="_blank" rel="noopener">Consultar Estatuto</a>':''}</div>`:citesLaw(x.why||'')?'':'<p class="law-none">Base legal desta questão em revisão.</p>'}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${gloss(v,seen)}</p>`).join('')}</details>`:''})()}${reportLink(x)}</div>`;
 }
 // Erro numa questão: abre um relato já preenchido no repositório do Magna.
-function reportLink(x){const t=`Questão ${x.ex} Exame nº ${qnum(x)} (${x.id})`;return `<a class="qreport" href="https://github.com/Epistacio/magna/issues/new?title=${encodeURIComponent('Erro: '+t)}&body=${encodeURIComponent(t+'\n\nO que está errado:\n')}" target="_blank" rel="noopener">Algo errado nesta questão?</a>`}
+function reportLink(x){const t=`Questão ${questionSource(x)} (${x.id})`;return `<a class="qreport" href="https://github.com/Epistacio/magna/issues/new?title=${encodeURIComponent('Erro: '+t)}&body=${encodeURIComponent(t+'\n\nO que está errado:\n')}" target="_blank" rel="noopener">Algo errado nesta questão?</a>`}
 function flashHTML(i){
  const z=V.ses,c=C.flash[i],d=c[0];
  return `<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt">${gloss(c[1],new Set())}</div><p class="fhint">Tente lembrar, depois toque para virar<span class="kbd-only"> · espaço</span></p></div><div class="face b"><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt">${gloss(c[2],new Set())}</div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p></div></div></div>`;
@@ -4222,7 +4229,7 @@ function submitProva(){
  save();nav();z.res={ok,N,by,wrong,blank,kept};z.subAsk=false;drawFocus(true);
 }
 function reviewQuestion(x,selected){
- const label=`${x.tp} · ${x.ex} Exame`;
+ const label=`${x.tp} · ${questionSource(x)}`;
  return studyDetails(label,`<p class="small muted">${esc(D[x.d].nome)} · questão ${qnum(x)}</p><p>${esc(x.t)}</p><p><b>Resposta certa</b> · ${L4[x.c]}) ${esc(x.a[x.c])}</p>${selected===undefined?'':`<p class="muted">Você marcou ${L4[selected]}.</p>`}${x.why?`<p class="muted">${gloss(x.why,new Set())}</p>`:''}`);
 }
 function provaResult(){
@@ -4434,7 +4441,7 @@ const DSI={
 const yearOf=c=>(c.authority.match(/(19|20)\d\d/g)||[]).pop()||'';
 const courtOf=c=>c.authority.split(/[,·]/)[0].trim().replace('Conselho Federal da OAB','CFOAB').replace('Corte Interamericana de Direitos Humanos','Corte IDH').slice(0,14);
 function srcLinks(c,ids){return (ids||[]).map(i=>c.sources.find(s=>s.id===i)).filter(Boolean).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}
-function whyExam(c){const qs=QBY[c.subjectId]?.filter(x=>x.tp===c.topic)||[],ex=new Set(qs.map(x=>x.ex)).size,all=new Set(Q.map(x=>x.ex)).size;return qs.length?`${esc(c.topic)} caiu em ${qs.length} ${plural(qs.length,'questão','questões')}, em ${ex} dos ${all} exames do banco do Magna.`:''}
+function whyExam(c){const qs=QBY[c.subjectId]?.filter(x=>x.ex&&x.tp===c.topic)||[],ex=new Set(qs.map(x=>x.ex)).size,all=new Set(examQuestions().map(x=>x.ex)).size;return qs.length?`${esc(c.topic)} caiu em ${qs.length} ${plural(qs.length,'questão','questões')}, em ${ex} dos ${all} exames do banco do Magna.`:''}
 
 /* overlay */
 const DS=document.createElement('div');DS.id='ds';DS.className='dossie';DS.hidden=true;DS.setAttribute('role','dialog');DS.setAttribute('aria-modal','true');DS.setAttribute('aria-labelledby','ds-t');document.body.appendChild(DS);
