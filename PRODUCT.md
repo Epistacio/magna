@@ -23,7 +23,7 @@ Levar o aluno da primeira matéria até a prova por uma trilha guiada: lições,
 ## Positioning
 
 - **Trilha guiada:** a ordem de estudo vem pronta, pelo peso da matéria e pela chance de cair, desenhada como a subida de uma montanha até a Carta Magna.
-- **Casos reais (Dossiês, em planejamento):** 20 decisões reais de tribunais, abertas em cenas ao longo da trilha, como prêmio pelo estudo.
+- **Casos reais (Dossiês):** 20 decisões reais de tribunais, abertas em cenas ao longo da trilha, como prêmio pelo estudo. O primeiro (Ética) está publicado; os outros 19 aparecem como "Em breve".
 
 ## Operating Context
 
@@ -33,11 +33,11 @@ Levar o aluno da primeira matéria até a prova por uma trilha guiada: lições,
 
 ## Capabilities and Constraints
 
-- App estático num único index.html, sem build; dados em questoes.json e conteudo.json.
-- Abas: Hoje, Trilha, Explorar, Praticar, Progresso. Trilha com 20 unidades e 135 etapas, com ou sem cenário 3D (three.js via CDN).
+- App estático num único index.html, sem build; dados em questoes.json, conteudo.json e casos.json. Só tema escuro.
+- Abas: Hoje, Trilha, Explorar, Praticar, Progresso. Trilha com 20 unidades e 135 etapas: no celular só a lista; no computador a montanha 3D (three.js via CDN), com a lista como alternativa.
 - XP, chama de dias seguidos, meta diária e sons opcionais.
 - Sem service worker: não funciona offline hoje.
-- Em aberto: lançamento dos Dossiês (plano aprovado, em espera).
+- Em aberto: publicar os outros 19 Dossiês, aos poucos.
 
 ## Brand Commitments
 

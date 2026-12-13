@@ -221,6 +221,7 @@
       "label": "Separar divulgação de prova de captação",
       "alignment": "aligned",
       "feedback": "Você identificou a distinção que decidiu o recurso. A matéria publicada pode ser um elemento de análise, mas a turma considerou insuficiente a prova dos autos.",
+      "neutralFeedback": "Foi essa distinção que decidiu o recurso. A matéria publicada pode ser um elemento de análise, mas a turma considerou insuficiente a prova dos autos.",
       "sourceIds": [
        "s1"
       ]
