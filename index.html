@@ -946,7 +946,7 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .topic-row b{display:block;font-size:var(--fs-md);line-height:1.25;overflow-wrap:anywhere}
 .topic-row small{display:block;color:var(--ink2);font-size:var(--fs-xs);line-height:1.35;margin-top:4px}
 .topic-row .topic-chance{font-size:var(--fs-xs);color:var(--ink2);font-variant-numeric:tabular-nums}
-.topic-row .btn{min-height:40px}
+.topic-row .btn{min-height:44px}
 .subject-reference .study-detail-body{display:grid;gap:var(--sp-3)}
 .subject-reference article{display:grid;gap:4px;line-height:1.5}
 .subject-reference article h3{font-size:var(--fs-sm)}
@@ -2026,9 +2026,8 @@ input,textarea,[contenteditable]{caret-color:var(--gold)}
 .segc button[aria-pressed=true],.tvseg button[aria-checked=true]{background:var(--act);color:var(--onAct);box-shadow:0 4px 10px -8px rgba(7,13,36,.6)}
 /* C7: no celular, o principal ocupa a largura toda em folhas e cartões; secundários lado a lado, da mesma largura */
 @media (max-width:760px){
- .thero .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+ .thero .acts{display:grid;grid-template-columns:1fr;gap:10px}
  .thero .acts .btn{width:100%;justify-content:center;padding-inline:12px}
- .thero .acts .btn.pri{grid-column:1/-1}
  .thero .acts .btn:not(.pri){font-size:15px}
  .sheet>div .btn:not(.sm):not(.link){width:100%;justify-content:center}
  .progress-next .btn.pri{width:100%;justify-content:center}
@@ -2484,7 +2483,8 @@ function bestStreak(){const ks=Object.keys(S.xp).filter(k=>S.xp[k]>0).map(Number
 function daysLeft(){const [y,m,d]=C.meta.prova.split('-').map(Number),n=new Date();return Math.max(0,Math.round((Date.UTC(y,m-1,d)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))}
 // A question's text keeps its paragraphs: each line becomes a block with a little air between them.
 function paras(t){return esc(t).split(/\n+/).filter(Boolean).map(x=>'<span class="sp">'+x+'</span>').join('')}
-function progress(d){const qs=d?(QBY[d]||[]):Q;let done=0,ok=0;qs.forEach(x=>{if(x.id in S.ans){done++;ok+=S.ans[x.id]}});return{total:qs.length,done,ok}}
+function progress(d){return questionStats(d?(QBY[d]||[]):Q)}
+function questionStats(qs){let done=0,ok=0;qs.forEach(x=>{if(x.id in S.ans){done++;ok+=S.ans[x.id]}});return{total:qs.length,done,ok}}
 // Grade projection as a range. Subjects with fewer than 3 answers count as unknown (between guessing and solid);
 // answered subjects use an 80% Wilson interval of their accuracy. The exam map uses the same per-subject floor.
 function projection(){let lo=0,hi=0,mid=0,n=0;const sub={};
@@ -2527,19 +2527,41 @@ function buildPath(){
 }
 const curNode=()=>PATH.find(n=>!S.done[n.id])||null;
 const nodeById=id=>PATH.find(n=>n.id===id);
-const unitNext=d=>{const u=UNITS.find(u=>u.d===d);return u?(u.nodes.find(n=>!S.done[n.id])||u.nodes[0]):null};
+// Progresso antigo pode conter etapas feitas fora de ordem.
+function canStartNode(n){
+ const current=curNode();
+ return !current||PATH.indexOf(n)<=PATH.indexOf(current);
+}
 function pace(){const left=PATH.filter(n=>!S.done[n.id]).length,dl=Math.max(1,daysLeft()-3);return{left,per:Math.max(1,Math.ceil(left/dl))}}
 
+/* A cada três questões do tema, a segunda fica no Explorar. A divisão
+   precede o sorteio e independe das respostas ou do aparelho. */
+const exploreIds=new Set();
+function splitTopics(){
+ exploreIds.clear();
+ const byId=new Intl.Collator('en',{numeric:true});
+ for(const list of Object.values(QBY)){
+  const counts=new Map();
+  for(const x of list.slice().sort((a,b)=>byId.compare(a.id,b.id))){
+   const i=counts.get(x.tp)||0;
+   if(i%3===1)exploreIds.add(x.id);
+   counts.set(x.tp,i+1);
+  }
+ }
+}
+const inExplore=x=>exploreIds.has(x.id);
+const explorePool=(d,tp)=>pool(d,tp).filter(inExplore);
+const trailPool=(d,tp)=>pool(d,tp).filter(x=>!inExplore(x));
 /* question pickers */
 const pool=(d,tp,wrong)=>(d==='all'?Q:(QBY[d]||[])).filter(x=>(!tp||x.tp===tp)&&(!wrong||S.ans[x.id]===0));
 const fresh=list=>{const sc=x=>x.id in S.ans?(S.ans[x.id]?2:1):0;return shuffle(list).sort((a,b)=>sc(a)-sc(b))};
 const weakFirst=list=>{const sc=x=>S.ans[x.id]===0?0:x.id in S.ans?2:1;return shuffle(list).sort((a,b)=>sc(a)-sc(b))};
-function simItems(n,subs){
+function simItems(n,subs,questions=pool){
  const ss=C.study.filter(s=>(!subs||subs.includes(s.id))&&(QBY[s.id]||[]).length),tot=ss.reduce((a,s)=>a+s.q,0);
  const quota=ss.map(s=>{const f=s.q*n/tot;return{d:s.id,k:Math.floor(f),r:f%1}});
  let left=n-quota.reduce((a,b)=>a+b.k,0);quota.slice().sort((a,b)=>b.r-a.r).forEach(x=>{if(left>0){x.k++;left--}});
  const order=C.study.map(s=>s.id);
- return quota.flatMap(x=>fresh(QBY[x.d]).slice(0,x.k)).sort((a,b)=>order.indexOf(a.d)-order.indexOf(b.d));
+ return quota.flatMap(x=>fresh(questions(x.d)).slice(0,x.k)).sort((a,b)=>order.indexOf(a.d)-order.indexOf(b.d));
 }
 function pickFlash(d,n){const t=today();const ix=C.flash.map((c,i)=>i).filter(i=>d==='all'||C.flash[i][0]===d);const sc=i=>{const v=S.srs['f:'+i];return !v?1:v[1]<=t?0:2};return shuffle(ix).sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
 function bestEss(s,tp,i){const w=norm(tp).split(/[^a-z0-9]+/).filter(x=>x.length>3);let best=null,bs=0;
@@ -2554,8 +2576,8 @@ function lessonSteps(n){
  // Sem resumo do próprio tema: uma noção geral da matéria, dita como tal (nunca fingindo ser do tema).
  else if(!(notes&&notes.length)&&s.essencial.length){const g=s.essencial[n.i%s.essencial.length];st.push({k:'concept',kind:'base',t:g.t,p:g.p})}
  if(notes&&notes.length&&!(e&&overlap(e.t+' '+e.p,notes.join(' '))>.55))st.push({k:'concept',kind:'hot',t:'O que mais cai em '+n.tp,list:notes});
- let qs=fresh(pool(n.d,n.tp)).slice(0,5);
- if(qs.length<4)qs=qs.concat(fresh(pool(n.d).filter(x=>x.tp!==n.tp)).slice(0,4-qs.length));
+ let qs=fresh(trailPool(n.d,n.tp)).slice(0,5);
+ if(qs.length<5)qs=qs.concat(fresh(trailPool(n.d).filter(x=>x.tp!==n.tp)).slice(0,5-qs.length));
  const tips=[...s.macetes.map(m=>({k:'tip',kind:'mac',t:m.t,p:m.p})),...s.pegadinhas.map(p=>({k:'tip',kind:'peg',t:'Pegadinha da FGV',p}))];
  // Tips and flashcards only when they are about this topic; nothing beats an off-topic card.
  const w=topicWords(n.tp),need=Math.min(2,w.length),tip=tips.map(t=>[topicScore(t.t+' '+t.p,w),t]).filter(a=>a[0]>=need).sort((a,b)=>b[0]-a[0])[0];
@@ -2565,7 +2587,7 @@ function lessonSteps(n){
 }
 function unitReviewSteps(n){
  const st=[{k:'intro'}];
- weakFirst(QBY[n.d]).slice(0,10).forEach(x=>st.push({k:'q',id:x.id}));
+ weakFirst(trailPool(n.d)).slice(0,10).forEach(x=>st.push({k:'q',id:x.id}));
  pickFlash(n.d,2).forEach(i=>st.push({k:'flash',i}));
  return st;
 }
@@ -2677,10 +2699,10 @@ function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom 
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
  if(n.k==='R')return `Dez questões de ${short(n.d)}, começando pelas que você errou. Fecha a unidade.`;
- return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de chance de cair`:''}. Leitura rápida e 5 questões reais da FGV sobre o tema.`;
+ return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de chance de cair`:''}. Leitura rápida e 5 questões reais da FGV, com prioridade para este tema.`;
 }
-const lessonOf=(d,tp)=>'L:'+d+':'+tp;
-function poster(s){const p=progress(s.id),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done>=5?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
+const topicAttrs=r=>`data-topic="${esc(r.tp)}" data-d="${esc(r.d)}"`;
+function poster(s){const p=questionStats(explorePool(s.id)),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done>=5?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
 function lane(title,sub,items,id,more){return `<section class="lane"><div class="lanehead"><div><h2>${title}</h2>${sub?`<p class="small muted">${sub}</p>`:''}</div><div class="lacts">${more?`<button class="seeall" data-act="all" data-k="${more.k}">Ver todos (${more.n})</button>`:''}<div class="arrows"><button data-scroll="${id}" data-dir="-1" aria-label="Rolar ${esc(title)} para trás">${I.chl}</button><button data-scroll="${id}" data-dir="1" aria-label="Rolar ${esc(title)} para frente">${I.chr}</button></div></div></div><div class="track" id="${id}">${items}</div></section>`}
 
 /* ---------- HOJE ---------- */
@@ -3357,15 +3379,20 @@ function nodeHTML(n,g,cur){
 }
 function nodeSheet(id){
  const n=nodeById(id);if(!n)return;const u=UNITS[n.unit],done=S.done[n.id],i=u.nodes.indexOf(n);
- sheet(`<p class="dateline"><span>${esc(D[n.d].nome)}</span><span>Etapa ${i+1} de ${u.nodes.length}</span></p><h2 style="margin-top:6px">${esc(n.tp)}</h2><p class="muted" style="margin-top:10px">${esc(nodeBlurb(n))}</p>${done?(done.j?'<p class="small" style="margin-top:10px">Pulada pelo teste. Fazendo a etapa, você passa a ver o seu acerto nela.</p>':`<p class="small" style="margin-top:10px">Último acerto: <b class="num">${done.a}%</b>${done.a<50?' · vale reforçar':''}</p>`):`<p class="small muted" style="margin-top:10px">Esta etapa ainda está à frente na trilha. Dá para fazer agora, fora de ordem.</p>`}<div class="row" style="margin-top:20px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-node="${esc(n.id)}">${done?'Refazer':'Fazer agora'}</button>${done?'':'<button class="btn" data-act="tocur">Ir à etapa atual</button>'}</div>`);
+ const locked=!canStartNode(n);
+ const status=locked?'Conclua as etapas anteriores para liberar esta etapa.':!done?'':done.j?'Liberada pelo teste.':`Último acerto: ${done.a}%${done.a<50?' · vale reforçar':''}`;
+ sheet(`<p class="dateline"><span>${esc(D[n.d].nome)}</span><span>Etapa ${i+1} de ${u.nodes.length}</span></p>
+ <h2 style="margin-top:6px">${esc(n.tp)}</h2><p class="muted" style="margin-top:10px">${esc(nodeBlurb(n))}</p>
+ ${status?`<p class="small" style="margin-top:10px">${status}</p>`:''}
+ <div class="row" style="margin-top:20px;flex-wrap:wrap;gap:10px">${locked?'<button class="btn pri" data-act="tocur">Ir à etapa atual</button>':`<button class="btn pri" data-node="${esc(n.id)}">${done?'Refazer':'Começar'}</button>`}</div>`);
 }
 function lockSheet(d){
  const u=UNITS.find(x=>x.d===d);if(!u)return;const prev=UNITS[u.idx-1],last=prev.nodes[prev.nodes.length-1],cu=curNode()?.unit??0;
- const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),nq=jumpSize(skip);
+ const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),per=jumpPer(skip),nq=skip.length*per;
  sheet(`<p class="dateline"><span>Unidade ${u.idx+1}</span><span>${D[d].q} questões na prova</span></p><h2 style="margin-top:6px">${esc(D[d].nome)}</h2><p class="muted" style="margin-top:8px">Abre depois de “${esc(last.tp)}”.</p>
  <p class="dateline lk-head"><span>Temas</span><span>Chance de cair</span></p><ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.chance}%</span>`:''}</li>`).join('')}</ol>
  ${(()=>{const ix=caseForSubject(d);return ix?`<p class="small muted" style="margin-top:16px">Dossiê desta matéria: “${esc(ix.title)}”</p>${caseChip(ix.id,'',true)}`:''})()}
- <p class="small" style="margin-top:16px">Para pular até aqui, faça um teste de ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}${skip.length>1?`, ${jumpPer(skip.length)} de cada`:''}. ${skip.length>1?`Cada matéria em que você acertar ${jumpNeed(jumpPer(skip.length))} de ${jumpPer(skip.length)} fica marcada na trilha; passando em todas, esta unidade abre. As outras seguem na trilha, na ordem de sempre.`:`Acertando ${jumpNeed(nq)}, as etapas dela ficam marcadas e esta unidade abre. Se não chegar lá, a trilha continua de onde estava.`}</p>
+ <p class="small" style="margin-top:16px">Para pular até aqui, faça um teste de ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}${skip.length>1?`, ${per} de cada`:''}. ${skip.length>1?`Cada matéria em que você acertar ${jumpNeed(per)} de ${per} fica marcada na trilha; passando em todas, esta unidade abre. As outras seguem na trilha, na ordem de sempre.`:`Acertando ${jumpNeed(nq)}, as etapas dela ficam marcadas e esta unidade abre. Se não chegar lá, a trilha continua de onde estava.`}</p>
  <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="jump" data-u="${d}">Fazer teste de ${nq} questões</button><button class="btn" data-subj="${d}">Estudar pelo Explorar</button></div>`);
 }
 function unitsSheet(){
@@ -3373,13 +3400,12 @@ function unitsSheet(){
  sheet(`<h2>Unidades</h2><ol class="lk-themes units-pick">${UNITS.map(u=>{const dn=u.nodes.filter(n=>S.done[n.id]).length,lock=u.idx>cu;return `<li class="${u.idx===cu?'cur':''}"><button${u.idx===cu?' aria-current="true"':''} data-act="${lock?'lockinfo':'gounit'}" data-u="${u.d}"><span class="num">${String(u.idx+1).padStart(2,'0')}</span><span>${esc(D[u.d].nome)}</span><span class="num">${lock?I.lock:`${dn}/${u.nodes.length}`}</span></button></li>`}).join('')}</ol>`);
 }
 // Teste para pular: algumas questões de cada matéria pulada e nota por matéria; só as aprovadas ficam marcadas.
-const jumpPer=n=>Math.max(3,Math.floor(12/Math.max(1,n))); // 12 para uma matéria, 3 a partir de quatro
+const jumpPer=skip=>Math.min(Math.max(3,Math.floor(12/Math.max(1,skip.length))),...skip.map(u=>trailPool(u.d).length));
 const jumpNeed=per=>Math.ceil(per*2/3); // dois terços de cada matéria
-const jumpSize=skip=>skip.length*jumpPer(skip.length);
 function startJump(d){
  const u=UNITS.find(x=>x.d===d),cu=curNode()?.unit??UNITS.length;if(!u||u.idx<=cu){toast('Esta unidade já está aberta.');return}
- const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),per=jumpPer(skip.length);
- const items=shuffle(skip.flatMap(x=>fresh(pool(x.d)).slice(0,per)));
+ const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),per=jumpPer(skip);
+ const items=shuffle(skip.flatMap(x=>fresh(trailPool(x.d)).slice(0,per)));
  if(!items.length){toast('Sem questões para o teste.');return}
  openSession({mode:'jump',title:'Teste para pular até '+D[d].nome,returnTrail:true,jumpTo:d,jumpPer:per,steps:items.map(x=>({k:'q',id:x.id}))});
 }
@@ -3460,19 +3486,19 @@ function fillExplorar(){
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){rExplorar();return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra,rank)=>{const id=lessonOf(r.d,r.tp),dn=S.done[id];return `${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}${dn?(dn.j?' · pulado pelo teste':` · feito, ${dn.a}%`):''}</span></span>`};
- const t10=(r,k)=>{const dn=S.done[lessonOf(r.d,r.tp)];return `${k+1}º: ${r.tp}, ${D[r.d].nome}, ${r.chance}% de chance de cair${dn?`, ${dn.j?'etapa pulada pelo teste':`feito com ${dn.a}% de acerto`}`:''}`};
+ const wc=(r,extra,rank)=>`${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}</span></span>`;
+ const t10=(r,k)=>`${k+1}º: ${r.tp}, ${D[r.d].nome}, ${r.chance}% de chance de cair. Treinar tema`;
   const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
  const sections={
-  temas:{title:'Mais temas da prova',icon:I.scale,note:'Do 11º ao 30º tema',content:()=>lane('Também caem muito','Do 11º ao 30º tema mais provável',top.slice(10,30).map(r=>`<button class="wcard ph" style="${gv(r.d)}" data-node="${esc(lessonOf(r.d,r.tp))}">${wc(r,' style="display:block;margin-top:4px"')}</button>`).join(''),'lane-tp')},
+  temas:{title:'Mais temas da prova',icon:I.scale,note:'Do 11º ao 30º tema',content:()=>lane('Também caem muito','Do 11º ao 30º tema mais provável',top.slice(10,30).map(r=>`<button class="wcard ph" style="${gv(r.d)}" ${topicAttrs(r)}>${wc(r,' style="display:block;margin-top:4px"')}</button>`).join(''),'lane-tp')},
   mac:{title:'Macetes',icon:I.bulb,note:'Atalhos de memória',content:()=>lane('Macetes','Atalhos de memória que a banca adora, das matérias que mais podem te dar pontos',railNotes('mac').slice(0,12).map(noteCard).join(''),'lane-mac',{k:'mac',n:nm('mac')})},
   peg:{title:'Pegadinhas da FGV',icon:I.warn,note:'Pontos de atenção',content:()=>lane('Pegadinhas da FGV','Onde a maioria erra',railNotes('peg').slice(0,12).map(noteCard).join(''),'lane-peg',{k:'peg',n:nm('peg')})},
   num:{title:'Prazos e números',icon:I.clock,note:'Números da prova',content:()=>lane('Números que caem','Prazos, quóruns e percentuais',railNotes('num').slice(0,12).map(noteCard).join(''),'lane-num',{k:'num',n:nm('num')})},
  };
  box.innerHTML=`
  ${lane('Matérias','Na ordem da prova',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
- ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" data-node="${esc(lessonOf(r.d,r.tp))}" aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
+ ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" ${topicAttrs(r)} aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
  ${caseArchiveLane()}
  ${lane('Provas anteriores',`Simulados com as provas reais, com cronômetro como no dia.${examGap()}`,exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">${b?'Sua melhor nota':'Exame de Ordem'}</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn fit" style="--w:${romanW(e.ex).toFixed(3)}">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões</span></button>`}).join(''),'lane-ex')}
  <section class="study-section quick-area"><h2>Consulta rápida</h2>
@@ -3504,10 +3530,10 @@ function searchHTML(q){
  const P=qParse(q);if(!P.length)return `<div class="card empty" style="margin-top:22px"><h3>Digite um tema, artigo ou lei.</h3></div>`;
  const f=V.qf,inD=d=>!f||d===f;
  const subs=C.study.filter(s=>qMatch(P,s.nome+' '+(s.frase||'')));
- const temas=PATH.filter(n=>n.k==='L'&&inD(n.d)&&qMatch(P,n.tp+' '+D[n.d].nome)).slice(0,12);
+ const temas=PATH.filter(n=>n.k==='L'&&inD(n.d)&&explorePool(n.d,n.tp).length&&qMatch(P,n.tp+' '+D[n.d].nome)).slice(0,12);
  const notes=NOTES.map((n,i)=>({...n,i})).filter(n=>inD(n.d)&&qMatch(P,n.t+' '+n.p)).slice(0,12);
  const fl=C.flash.map((c,i)=>({c,i})).filter(o=>inD(o.c[0])&&qMatch(P,o.c[1]+' '+o.c[2])).slice(0,10);
- const allQ=Q.map(x=>{const sc=(qMatch(P,x.law||'')?3:0)+(qMatch(P,x.tp)?2:0)+(qMatch(P,x.t)?1:0)+(qMatch(P,x.why||'')?1:0);return{x,sc:sc||(qMatch(P,x.t+' '+x.tp+' '+(x.law||'')+' '+(x.why||''))?.5:0)}}).filter(o=>o.sc>0);
+ const allQ=Q.filter(inExplore).map(x=>{const sc=(qMatch(P,x.law||'')?3:0)+(qMatch(P,x.tp)?2:0)+(qMatch(P,x.t)?1:0)+(qMatch(P,x.why||'')?1:0);return{x,sc:sc||(qMatch(P,x.t+' '+x.tp+' '+(x.law||'')+' '+(x.why||''))?.5:0)}}).filter(o=>o.sc>0);
  const counts={};allQ.forEach(o=>counts[o.x.d]=(counts[o.x.d]||0)+1);
  const qs=allQ.filter(o=>inD(o.x.d)).sort((a,b)=>b.sc-a.sc||romanVal(b.x.ex)-romanVal(a.x.ex)).map(o=>o.x);
  V.found=qs.slice(0,20).map(x=>x.id);
@@ -3519,7 +3545,7 @@ function searchHTML(q){
  const shown=V.qAll?qs.slice(0,60):qs.slice(0,8);
  return `<div class="results">${chips}
   ${f?'':g('Matérias',subs.map(s=>`<button class="ritem" data-subj="${s.id}">${ic(s.id)}<div><div class="t">${esc(s.nome)}</div><div class="s">${s.q} questões na prova</div></div></button>`).join(''))}
-  ${g('Temas',temas.map(n=>`<button class="ritem" data-node="${esc(n.id)}">${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.chance}% de chance de cair`:''}${S.done[n.id]?(S.done[n.id].j?' · pulado pelo teste':` · feito, ${S.done[n.id].a}%`):''}</div></div></button>`).join(''))}
+  ${g('Temas',temas.map(n=>`<button class="ritem" ${topicAttrs(n)}>${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.chance}% de chance de cair`:''} · Treinar</div></div></button>`).join(''))}
   ${g('Resumos, macetes e pegadinhas',notes.map(n=>`<button class="ritem" data-note="${n.i}">${ic(n.d)}<div><div class="t">${esc(n.t)}</div><div class="s">${KIND[n.kind]} · ${snip(n.p,P)}</div></div></button>`).join(''))}
   ${g('Flashcards',fl.map(o=>`<button class="ritem" data-fl="${o.i}">${ic(o.c[0])}<div><div class="t">${esc(o.c[1])}</div><div class="s">${esc(D[o.c[0]].nome)}</div></div></button>`).join(''))}
   ${qs.length?`<div class="rgroup"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Questões · ${qs.length}</h3><button class="btn pri sm" data-act="found">Treinar ${Math.min(20,qs.length)} ${plural(Math.min(20,qs.length),'questão','questões')}</button></div>${shown.map(x=>`<button class="ritem" data-qid="${esc(x.id)}">${ic(x.d)}<div><div class="t">${esc(D[x.d].nome)} · ${x.ex} Exame, questão ${qnum(x)}</div><div class="s">${qMatch(P,x.t)?snip(x.t,P):qMatch(P,x.law||'')?snip(x.law,P):esc(x.t)}</div></div></button>`).join('')}${qs.length>shown.length?`<button class="btn sm block" data-act="qall" style="margin-top:10px">Ver ${V.qAll?'mais':`todas as ${qs.length}`}</button>`:''}</div>`:(f?`<p class="small muted">Nenhuma questão desta matéria para essa busca.</p>`:'')}
@@ -3528,7 +3554,7 @@ function searchHTML(q){
 
 /* ---------- MATÉRIA (title page) ---------- */
 function rSubject(id){
- const s=D[id],p=progress(id),u=UNITS.find(u=>u.d===id),nx=unitNext(id),topics=u?.nodes.filter(n=>n.k==='L')||[];
+ const s=D[id],p=questionStats(explorePool(id)),u=UNITS.find(u=>u.d===id),topics=u?.nodes.filter(n=>n.k==='L')||[];
  const references=[
   ['O essencial',s.essencial.map(e=>`<article><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p></article>`).join('')],
   ['Macetes',s.macetes.map(m=>`<article><h3>${esc(m.t)}</h3><p>${esc(m.p)}</p></article>`).join('')],
@@ -3539,15 +3565,17 @@ function rSubject(id){
  <button class="link study-back" data-act="back">${I.chl} Voltar</button>
  <header class="thero ph" style="${gv(id)}" data-ab="${esc(s.ab)}">
   <h1>${esc(s.nome)}</h1>
-  <div class="meta">${u?`<span>Unidade ${u.idx+1}</span>`:''}<span>${s.q} de 80 questões na prova</span><span>${p.total} no banco</span>${p.done>=5?`<span>${pct(p.ok,p.done)}% de acerto</span>`:''}</div>
+  <div class="meta"><span>${s.q} de 80 questões na prova</span><span>${p.done} de ${p.total} respondidas</span>${p.done?`<span>${pct(p.ok,p.done)}% de acerto</span>`:''}</div>
   <p class="lead">${esc(s.frase)}</p>
-  <div class="acts">${nx?`<button class="btn pri lg" data-node="${esc(nx.id)}">${S.done[nx.id]?'Refazer':'Continuar trilha'}${I.chr}</button>`:''}<button class="btn glass lg" data-train="${id}">Treinar questões</button><button class="btn glass lg" data-deck="${id}">Flashcards</button></div>
+  <div class="acts"><button class="btn pri lg" data-train="${id}">Treinar questões${I.chr}</button><button class="btn glass lg" data-deck="${id}">Flashcards</button></div>
+  <p class="small muted">Treine sem avançar na Trilha. As questões são diferentes.</p>
  </header>
  <div class="subject-content">
   ${(()=>{const ix=caseForSubject(id);return ix?`<section class="study-panel subj-case"><p class="ds-lbl">Dossiê da matéria</p><h2>${esc(ix.title)}</h2><p class="small muted">${esc(ix.hook)}</p>${caseChip(ix.id)}</section>`:''})()}
   ${topics.length?`<section class="study-panel"><h2>Temas</h2>${topics.map(n=>{
-    const done=S.done[n.id];
-    return `<div class="topic-row"><div><b>${esc(n.tp)}</b><small>${n.n} ${plural(n.n,'questão','questões')}${done?` · ${done.j?'pulada pelo teste':`${done.a}% de acerto`}`:''}</small></div>${n.chance?`<span class="topic-chance">${n.chance}% de chance</span>`:'<span></span>'}<button class="btn sm" data-node="${esc(n.id)}" aria-label="${done?'Refazer':'Estudar'} ${esc(n.tp)}">${done?'Refazer':'Estudar'}</button></div>`;
+    const stats=questionStats(explorePool(id,n.tp));
+    const summary=stats.done?`${stats.done} de ${stats.total} · ${pct(stats.ok,stats.done)}% de acerto`:`${stats.total} ${plural(stats.total,'questão','questões')}`;
+    return `<div class="topic-row"><div><b>${esc(n.tp)}</b><small>${stats.total?summary:'Questão exclusiva da Trilha'}</small></div>${n.chance?`<span class="topic-chance">${n.chance}% de chance</span>`:'<span></span>'}${stats.total?`<button class="btn sm" ${topicAttrs(n)} aria-label="Treinar ${esc(n.tp)}">Treinar</button>`:''}</div>`;
    }).join('')}</section>`:''}
   ${references.some(([,html])=>html)?`<section class="study-panel subject-reference"><h2>Material de apoio</h2>${references.filter(([,html])=>html).map(([label,html])=>studyDetails(label,html)).join('')}</section>`:''}
  </div></div>`;
@@ -3991,9 +4019,10 @@ function ascend(z){
  t.ready.catch(()=>{});t.finished.then(end,end);
 }
 function startNode(n){
+ if(n&&!canStartNode(n)){nodeSheet(n.id);return}
  if(!n){toast('Você concluiu a trilha inteira.');return}
  if(trailReach===null){const active=curNode();trailReach=active?PATH.indexOf(active)+1:PATH.length+1}
- if(n.k==='S'){const subs=UNITS.filter(u=>u.idx<=n.upto).map(u=>u.d);return startProva({items:simItems(n.n,n.n>=80?null:subs),title:n.tp,key:'node:'+n.id,node:n})}
+ if(n.k==='S'){const subs=UNITS.filter(u=>u.idx<=n.upto).map(u=>u.d);return startProva({items:simItems(n.n,n.n>=80?null:subs,trailPool),title:n.tp,key:'node:'+n.id,node:n})}
  openSession({mode:'lesson',node:n,title:n.tp,d:n.d,steps:n.k==='L'?lessonSteps(n):unitReviewSteps(n)});
 }
 function startTreino(items,title,returnTrail=false){items=items.filter(Boolean);if(!items.length){toast('Nenhuma questão encontrada com esse filtro.');return}openSession({mode:'treino',title,returnTrail,steps:items.map(x=>({k:'q',id:x.id}))})}
@@ -4310,7 +4339,7 @@ const ACT={
  reset(){V.resetAsk=true;render()},
  resetno(){V.resetAsk=false;render()},
  'projection-method'(){const details=$('#projecao-metodo');details.open=true;details.querySelector('summary').focus({preventScroll:true});details.scrollIntoView({block:'nearest'})},
- tocur(){scrollTrail(matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')},
+ tocur(){if(V.tab!=='trilha'){go('trilha');return}scrollTrail(matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')},
  resetyes(){const keep=S.goal;S={goal:keep,seen:1};try{localStorage.removeItem(PV)}catch(e){}migrate();save();V.resetAsk=false;render();toast('Progresso apagado.')}
 };
 document.addEventListener('click',e=>{
@@ -4321,8 +4350,9 @@ document.addEventListener('click',e=>{
  if(t.classList.contains('cell')){openSubj(ds.d);return}
  if(ds.tab){if(V.ses)return;if(ds.tab===V.tab&&atRoot()&&!(V.q&&V.q.trim())){if(curY()>4)studyScroller().scrollTo({top:0,behavior:RM()?'instant':'smooth'});return}if(ds.tab===V.tab){V.subj=null;V.disc=null}go(ds.tab);return}
  if(ds.subj){openSubj(ds.subj);return}
- if(ds.node){const n=nodeById(ds.node);if(n)startNode(n);else{const p=ds.node.split(':');const d=p[1],tp=p.slice(2).join(':');startTreino(fresh(pool(d,tp)).slice(0,10),tp)}return}
- if(ds.train){startTreino(fresh(pool(ds.train)).slice(0,20),D[ds.train].nome);return}
+ if(ds.node){const n=nodeById(ds.node);if(n)startNode(n);return}
+ if(ds.topic){startTreino(fresh(explorePool(ds.d,ds.topic)).slice(0,10),ds.topic);return}
+ if(ds.train){startTreino(fresh(explorePool(ds.train)).slice(0,20),D[ds.train].nome);return}
  if(ds.deck){startDeck(ds.deck);return}
  if(ds.ex){startProva({items:Q.filter(x=>x.ex===ds.ex).sort((a,b)=>qnum(a)-qnum(b)),title:ds.ex+' Exame de Ordem',key:'ex:'+ds.ex});return}
  if(ds.note!==undefined){noteSheet(+ds.note);return}
@@ -4514,7 +4544,7 @@ const DACT={
   if(fast){reveal();return}
   z.revealing=true;drawCase(false);DS.classList.add('dim');SND.play('reveal');V.caseTimer=setTimeout(()=>{DS.classList.remove('dim');reveal()},900)},
  dsskip(){DS.classList.remove('dim');const z=V.case;if(z&&z.revealing){clearTimeout(V.caseTimer);z.revealing=false;z.phase='final';z.anim=true;drawCase(true);if(!caseCalm(caseFull(z.id)))SND.play('stamp')}},
- dspractice(){const c=caseFull(V.case.id),items=c.relatedQuestionIds.map(QI).filter(Boolean);closeCase(true);history.replaceState(null,'','#trilha');startTreino(items,'Dossiê · '+c.topic,true)},
+ dspractice(){const c=caseFull(V.case.id),items=c.relatedQuestionIds.map(QI).filter(x=>x&&!inExplore(x));closeCase(true);history.replaceState(null,'','#trilha');startTreino(items,'Dossiê · '+c.topic,true)},
  dsshare(){shareCase(V.case.id)},
  dsform(t){cs().form=t.dataset.f;save();promoSheet(+t.dataset.k)},
  dshide(t){cs().hojeOff=today();save();collapse(t.closest('.hj-case'),render)}
@@ -4602,7 +4632,7 @@ Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f).then(r=>{if(!r.ok)
  Q=q.map(tidyQ);C=c;C.study.forEach(s=>D[s.id]=s);
  Q.forEach(x=>{if(!D[x.d])return;QM.set(x.id,x);(QBY[x.d]=QBY[x.d]||[]).push(x)});
  Q=Q.filter(x=>D[x.d]);
- buildNotes();buildPath();
+ splitTopics();buildNotes();buildPath();
  const h=location.hash.slice(1),tab=OLDTAB[h]||h,caseId=h.startsWith('trilha/caso/')?decodeURIComponent(h.slice(12)):null;
  if(caseId)V.tab='trilha';
  else if(!practicePath(h)){
