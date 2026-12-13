@@ -989,6 +989,9 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .outlook-stats div+div{padding-left:clamp(9px,2vw,18px);border-left:1px solid #e8eeff29}
 .outlook-stats dd{margin:2px 0 0;font-size:22px;line-height:1.2;font-weight:690;font-variant-numeric:tabular-nums}
 .outlook-stats dd span{font-size:var(--fs-xs);font-weight:520}
+.study-range{display:flex;background:var(--fill);border-radius:14px}
+.study-range button{flex:1;min-height:44px;color:var(--ink2);border-radius:14px;font-size:14px}
+.study-range button[aria-pressed=true]{background:var(--fill2);color:var(--blue);font-weight:650}
 .week-panel{display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-4)}
 .week-panel header,.week-today{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .week-panel header div>p{margin-top:3px}
@@ -1703,18 +1706,14 @@ html.asc-vt::view-transition-image-pair(climb){isolation:auto}
  --blue-edge:inset 0 1px 0 #d5edff42,inset 0 0 0 1px #7fc1ff42,0 4px 10px -5px #010c20a3;
  --panel-light:linear-gradient(142deg,#1a2a47ed,#101a30f5 64%,#10192ef5);
  --rim:inset 0 1px 0 #d6ebff12,0 14px 32px -23px #010714b3}
-.bgfx{isolation:isolate;background:radial-gradient(92% 55% at 96% -6%,#153d75,transparent 82%),linear-gradient(155deg,#0b1428,#070d1c 52%,#080d19)}
+.bgfx{isolation:isolate;background:radial-gradient(92% 55% at 96% -6%,#25425b,transparent 82%),linear-gradient(155deg,#0b1428,#070d1c 52%,#080d19)}
 .bgfx::before{background:radial-gradient(ellipse at 24% 0,#3895f02b,transparent 46%);mask-image:none;-webkit-mask-image:none}
 .bgfx::after{top:-27vh;height:61vh;width:148%;left:9%;transform:rotate(-17deg);
- background:radial-gradient(closest-side,color-mix(in srgb,var(--land) 38%,transparent),transparent 84%);animation:none}
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--land) 14%,transparent),transparent 84%);animation:none}
 .bgfx .au{position:absolute;display:block;pointer-events:none}
-.bgfx .au2{right:-38%;top:-6%;width:108%;height:min(33vh,430px);transform:rotate(-36deg);background:radial-gradient(closest-side,#bcacff52,#7a54ff29 40%,transparent 89%)}
+.bgfx .au2{inset:0 0 auto;height:clamp(280px,42vh,520px);background:url(img/curvas.svg) right top/auto 100% no-repeat;opacity:.16;mask-image:linear-gradient(black,transparent 96%);-webkit-mask-image:linear-gradient(black,transparent 96%)}
 .bgfx .au3{left:-68%;bottom:-26%;width:120%;height:76%;background:radial-gradient(closest-side,#25559e40,transparent 88%)}
 .bgfx .grn{inset:0;background:var(--grain);opacity:var(--grnA);mix-blend-mode:overlay}
-@media(prefers-reduced-motion:no-preference){
- .bgfx .au2{animation:sky-tide 24s ease-in-out infinite alternate}
- @keyframes sky-tide{to{transform:translate(-8%,5%) rotate(-26deg)}}
-}
 
 /* Acabamento dos painéis: borda de luz fina no alto, brilho suave descendo e sombra com profundidade (sem foto, sem enfeite). */
 .study-panel,.card{background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),transparent 46%);
@@ -2184,12 +2183,12 @@ header.top .topin,#tabw{
  .alt-head strong{font-size:20px}
  .alt-head>span{font-size:12px}
 }
-/* Um caminho direto para treinar. A balança é uma gravura própria do Magna. */
+/* Um caminho direto para treinar. A subida retoma o mapa da trilha. */
 .ph-main{min-width:0}
 .quick-start{position:relative;padding:24px;isolation:isolate;overflow:hidden;border-radius:22px;
- background:radial-gradient(ellipse at 86% 45%,#284b8e 0,transparent 54%),linear-gradient(145deg,#172c52,#0b1529 80%);box-shadow:var(--rim);
+ background:radial-gradient(ellipse at 86% 45%,#264864 0,transparent 54%),linear-gradient(145deg,#182f48,#0b1529 80%);box-shadow:var(--rim);
  display:flex;align-items:flex-start;flex-direction:column;gap:20px}
-.quick-start::before{content:"";position:absolute;inset:0 1% 0 auto;width:45%;background:url(img/balanca.svg) no-repeat center /contain;z-index:-1}
+.quick-start::before{content:"";position:absolute;inset:0 1% 0 auto;width:45%;background:url(img/subida.svg) no-repeat center /contain;z-index:-1}
 .quick-start h2{font-size:clamp(28px,3vw,38px);line-height:1.12;color:#faf4e7}
 .quick-start p{font-size:14px;color:var(--ink2);margin-top:3px}
 .quick-start .effort{display:inline-flex;align-items:center;gap:8px;padding:0 14px;min-height:44px;border-radius:24px;margin-top:15px;font:600 14px var(--font);color:#d3eaff}
@@ -2224,7 +2223,7 @@ header.top .topin,#tabw{
  .ph-main .pmode{gap:6px;grid-template-columns:26px minmax(0,1fr) 16px}
 }
 /* Uma marca por questão até a primeira projeção. */
-.progress-overview .outlook{position:relative;isolation:isolate;background:radial-gradient(ellipse at 93% 12%,#284882,transparent 58%),linear-gradient(135deg,#162746,#0b1427 76%);border:1px solid #c9dfff24;box-shadow:var(--rim)}
+.progress-overview .outlook{position:relative;isolation:isolate;background:radial-gradient(ellipse at 93% 12%,#25425b,transparent 58%),linear-gradient(135deg,#162746,#0b1427 76%);border:1px solid #c9dfff24;box-shadow:var(--rim)}
 .outlook:has(.sampling)::after{content:"";position:absolute;z-index:-1;right:1%;top:6px;width:31%;max-width:117px;aspect-ratio:1;background:url(img/bussola.svg) center/contain no-repeat;opacity:.9}
 .outlook:has(.sampling) .outlook-head h2{font:500 14px var(--font);color:#d1def1}
 .outlook .outlook-start{font-size:clamp(28px,3.5vw,42px);margin:12px 0 4px;color:#fff2d6;max-width:73%;text-wrap:balance}
@@ -3805,17 +3804,25 @@ function growWeek(){
  onSeen(ol,grow,.5);
 }
 function studyWeek(last){
+ const days=V.studyDays===30?30:7,step=days===30?5:1;
  const fmt=new Intl.DateTimeFormat('pt-BR',{weekday:'short',timeZone:'UTC'});
- const week=Array.from({length:7},(_,i)=>{
-  const day=last-6+i;
-  return {day,label:fmt.format(new Date(day*864e5)).replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()),stops:S.day[day]||0};
+ const date=d=>new Date(d*864e5);
+ const sum=(first,n)=>{let total=0;for(let i=0;i<n;i++)total+=S.day[first+i]||0;return total};
+ const first=last-days+1,total=sum(first,days),delta=total-sum(first-days,days);
+ const change=delta===0?'Mesmo total':Math.abs(delta)+' '+plural(Math.abs(delta),'etapa','etapas')+(delta>0?' a mais':' a menos');
+ const bars=Array.from({length:days/step},(_,i)=>{
+  const start=first+i*step,end=start+step-1;
+  const label=step===1?fmt.format(date(start)).replace(/\.$/,'').replace(/^./,c=>c.toUpperCase()):date(start).getUTCDate()+'–'+date(end).getUTCDate();
+  return {end,label,range:step===1?dfmt(start):dfmt(start)+' a '+dfmt(end),stops:sum(start,step)};
  });
- const total=week.reduce((sum,d)=>sum+d.stops,0),gl=goalToday(),max=Math.max(1,gl,...week.map(d=>d.stops));
+ const gl=goalToday()*step,max=Math.max(1,gl,...bars.map(d=>d.stops));
  return `<section class="study-panel week-panel">
-  <header><div><h2>Ritmo de estudo</h2><p class="small muted">Últimos 7 dias</p></div><p class="week-total"><b><data value="${total}">${total}</data></b> ${plural(total,'etapa','etapas')}</p></header>
-  <ol class="week-bars" style="--g:${pct(gl,max)}%" aria-label="Etapas concluídas por dia; a linha tracejada é a meta de ${gl} ${plural(gl,'etapa','etapas')}">${week.map(({day,label,stops})=>`<li class="${day===last?'current':''}" aria-label="${dfmt(day)} · ${stops} ${plural(stops,'etapa','etapas')}">
+  <header><div><h2>Ritmo de estudo</h2><p class="small muted">${step===1?'Etapas por dia':'Etapas a cada 5 dias'}</p></div><p class="week-total"><b><data value="${total}">${total}</data></b> ${plural(total,'etapa','etapas')}</p></header>
+  <div class="study-range" role="group" aria-label="Período de estudo">${[7,30].map(n=>`<button data-act="studyRange" data-days="${n}" aria-pressed="${days===n}">${n} dias</button>`).join('')}</div>
+  <ol class="week-bars" style="grid-template-columns:repeat(${bars.length},minmax(0,1fr));--g:${pct(gl,max)}%" aria-label="Etapas concluídas. A linha tracejada indica a meta de ${gl} ${plural(gl,'etapa','etapas')} por ${step===1?'dia':'bloco de 5 dias'}">${bars.map(({end,label,range,stops})=>`<li class="${end===last?'current':''}" aria-label="${range} · ${stops} ${plural(stops,'etapa','etapas')}">
     <span class="week-count" aria-hidden="true">${stops||''}</span><div class="week-slot" aria-hidden="true"><i class="${stops?'':'zero'}" style="--height:${pct(stops,max)}%"></i></div><span aria-hidden="true">${label}</span>
    </li>`).join('')}</ol>
+  <p class="small muted">${change} em relação aos ${days} dias anteriores.</p>
   <p class="week-today small muted">Hoje <strong>${goalTxt(stopsToday(),goalToday())}</strong></p>
  </section>`;
 }
@@ -4232,6 +4239,13 @@ const ACT={
  sim50(){startProva({items:simItems(50),title:'Simulado de 50',key:'sim50'})},
  wrongs(){startTreino(shuffle(Q.filter(x=>S.ans[x.id]===0)).slice(0,30),'Refazer erradas')},
  reload(){location.reload()},
+ studyRange(t){
+  if(t.getAttribute('aria-pressed')==='true')return;
+  V.studyDays=+t.dataset.days;
+  const panel=t.closest('.week-panel'),parent=panel.parentElement;
+  panel.outerHTML=studyWeek(today());
+  parent.querySelector('.study-range [aria-pressed=true]').focus({preventScroll:true});
+ },
  quickOptions(){sheet(`<h2>Treino rápido</h2><p class="small muted">Quantas questões você quer responder?</p>
   <div class="quick-choices">${FAST_SIZES.map(n=>`<button data-act="quickSize" aria-pressed="${(V.fastN||5)===n}" data-n="${n}">${n} questões ${I.check}</button>`).join('')}</div>`)},
  quickSize(t){V.fastN=+t.dataset.n;const b=$('.quick-start .effort');if(b){b.innerHTML=quickLabel();b.setAttribute('aria-label',`Quantidade do treino rápido, ${V.fastN} questões`)}},
