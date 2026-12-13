@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 210" fill="none">
+ <defs>
+  <linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#b9844d"/><stop offset=".27" stop-color="#ffefc1"/><stop offset=".52" stop-color="#deb677"/><stop offset=".73" stop-color="#fff0c6"/><stop offset="1" stop-color="#c48c51"/></linearGradient>
+  <linearGradient id="pan"><stop stop-color="#684225"/><stop offset=".25" stop-color="#c58e55"/><stop offset=".43" stop-color="#ffeaba"/><stop offset=".7" stop-color="#a37953"/><stop offset=".92" stop-color="#473c3c"/><stop offset="1" stop-color="#e5ae68"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#649efb" stop-opacity=".62"/><stop offset=".7" stop-color="#518afd" stop-opacity=".16"/><stop offset="1" stop-color="#477bf5" stop-opacity="0"/></radialGradient>
+  <g id="bowl" stroke-linejoin="round">
+   <path d="M0 0 -25 58 M0 0 25 58 M0 0V60" stroke="url(#metal)" stroke-width="1.35"/>
+   <path d="M-27 58Q0 53 27 58Q0 65 -27 58" stroke="#f4c580" fill="#634731"/>
+   <path d="M-27 58Q0 64 27 58Q21 72 0 73Q-21 72 -27 58" fill="url(#pan)" stroke="url(#metal)"/>
+   <path d="M-23 63Q0 69 23 63M-27 58Q0 64 27 58" stroke="#ffdd9c"/>
+   <circle cy="1" r="3" stroke="#fee1a0" stroke-width="1.4"/>
+  </g>
+  <path id="spark" d="M0-6Q.5-.6 4 0Q.5.6 0 6Q-.5.6-4 0Q-.5-.6 0-6" fill="#ffebbc"/>
+ </defs>
+ <circle cx="130" cy="109" r="128" fill="url(#light)"/>
+ <g stroke="#afcdff" stroke-width=".7" opacity=".45">
+  <circle cx="130" cy="109" r="93" stroke-dasharray="1 4"/>
+  <circle cx="130" cy="109" r="83"/>
+  <circle cx="130" cy="109" r="79" opacity=".36"/>
+  <ellipse cx="130" cy="109" rx="124" ry="52" transform="rotate(-21 130 109)"/>
+  <path d="M130 0V210M18 109H242" stroke-dasharray="2 5"/>
+ </g>
+ <use href="#spark" x="44" y="76"/><use href="#spark" x="197" y="39"/><use href="#spark" x="70" y="165"/><use href="#spark" x="223" y="111"/>
+ <g stroke="url(#metal)">
+  <path fill="url(#pan)" d="M126 63L127 135 123 147 111 153 149 153 137 147 133 135 134 63Z"/>
+  <path fill="url(#pan)" d="M107 153H153L159 158H101Z M98 159H162V163H98Z"/>
+  <path stroke-width="2" d="M124 140H136M124 132H136M124 76H136M121 145H139"/>
+  <path fill="url(#metal)" d="M130 31Q131 38 137 46L133 55H127L123 46Q129 38 130 31"/>
+  <path fill="url(#pan)" d="M67 78Q64 68 76 69Q99 71 122 55L138 55Q156 64 184 51Q196 46 194 57Q190 52 182 57Q160 70 138 63L122 64Q101 78 76 74Q70 73 67 78"/>
+  <circle cx="130" cy="60" r="11" fill="url(#pan)"/><circle cx="130" cy="60" r="7" fill="#283d6e"/><circle cx="130" cy="60" r="3" fill="#ffdfa5"/>
+ </g>
+ <use href="#bowl" x="67" y="78"/><use href="#bowl" x="194" y="57"/>
+</svg>

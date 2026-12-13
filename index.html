@@ -21,7 +21,7 @@
 :root{
  color-scheme:dark;
  /* fundo, superfícies e tinta */
- --bg:#0a0f1d;--card:#121a2e;--card2:#1a2340;--ink:#e9ecf6;--ink2:#a3abc4;--ink3:#8a93ad;
+ --bg:#070c18;--card:#101b30;--card2:#1a2943;--ink:#f3f5fc;--ink2:#becae0;--ink3:#a6b5cf;
  --line:rgba(255,255,255,.08);--edge:rgba(233,236,246,.24);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.36);--shadow:0 0 0 1px rgba(255,255,255,.04);
  --glass:rgba(10,15,29,.74);--dot:rgba(255,255,255,.1);--bgGlow:rgba(60,80,140,.26);--land:#4f7bff;--glowA:40%;
  /* cores de estado e destaque */
@@ -1697,23 +1697,24 @@ html.asc-vt::view-transition-image-pair(climb){isolation:auto}
 .top10:nth-child(10) .wcard .rk{letter-spacing:-.1em}
 .top10:hover .wcard .rk,.top10:focus-visible .wcard .rk{transform:translate(-4px,-54%)}
 @media(max-width:600px){.top10 .wcard .rk{font-size:118px}}
-/* Fundo do app: luz ambiente em camadas (referência: telas de entrada dos apps de IA, adaptada ao Magna).
-   Luz principal no alto na cor da paisagem da montanha (--land, .bgfx::after); anil que deriva à direita (.au2);
-   brasa dourada baixa à esquerda, eco do ouro do Magna (.au3); micropontos finos só onde a luz bate; grão de filme por cima.
-   Só transform/opacity, deriva lenta; parado com prefers-reduced-motion (regra global). */
-:root{--au2:#6a5cff38;--au3:#e9c68e1c;--grnA:.28}
-.bgfx{isolation:isolate}
-.bgfx::before{background-image:radial-gradient(var(--dot) .75px,transparent 1.15px);background-size:18px 18px;
-  -webkit-mask-image:radial-gradient(85% 62% at 50% 0%,#000 18%,rgba(0,0,0,.45) 52%,transparent 86%);mask-image:radial-gradient(85% 62% at 50% 0%,#000 18%,rgba(0,0,0,.45) 52%,transparent 86%)}
-.bgfx::after{top:-44vh;height:96vh;width:min(1300px,170vw);
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--land) calc(var(--glowA) + 8%),transparent) 0%,color-mix(in srgb,var(--land) var(--glowA),transparent) 38%,transparent 74%)!important;animation:glow 18s ease-in-out infinite alternate}
-.bgfx .au{position:absolute;display:block;pointer-events:none;will-change:transform}
-.bgfx .au2{right:-38vmax;top:-26vmax;width:92vmax;height:92vmax;border-radius:50%;background:radial-gradient(closest-side,var(--au2),transparent 72%);animation:au-a 26s ease-in-out infinite alternate}
-.bgfx .au3{left:-40vmax;bottom:-46vmax;width:100vmax;height:100vmax;border-radius:50%;background:radial-gradient(closest-side,var(--au3),transparent 70%);animation:au-b 32s ease-in-out infinite alternate}
-.bgfx .grn{inset:0;background:var(--grain);opacity:var(--grnA);mix-blend-mode:overlay;will-change:auto}
-@keyframes au-a{to{transform:translate(-7vmax,6vmax) scale(1.12)}}
-@keyframes au-b{to{transform:translate(6vmax,-5vmax) scale(1.08)}}
-body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx .au{opacity:.6}
+/* A luz acompanha a paisagem da trilha. Núcleo escuro sob os textos e brilho nas margens. */
+:root{--au2:#6a5cff38;--au3:#e9c68e1c;--grnA:.11;--blue-text:#b0d9ff;
+ --blue-lens:linear-gradient(125deg,#235797,#193c74 82%);
+ --blue-edge:inset 0 1px 0 #d5edff42,inset 0 0 0 1px #7fc1ff42,0 4px 10px -5px #010c20a3;
+ --panel-light:linear-gradient(142deg,#1a2a47ed,#101a30f5 64%,#10192ef5);
+ --rim:inset 0 1px 0 #d6ebff12,0 14px 32px -23px #010714b3}
+.bgfx{isolation:isolate;background:radial-gradient(92% 55% at 96% -6%,#153d75,transparent 82%),linear-gradient(155deg,#0b1428,#070d1c 52%,#080d19)}
+.bgfx::before{background:radial-gradient(ellipse at 24% 0,#3895f02b,transparent 46%);mask-image:none;-webkit-mask-image:none}
+.bgfx::after{top:-27vh;height:61vh;width:148%;left:9%;transform:rotate(-17deg);
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--land) 38%,transparent),transparent 84%);animation:none}
+.bgfx .au{position:absolute;display:block;pointer-events:none}
+.bgfx .au2{right:-38%;top:-6%;width:108%;height:min(33vh,430px);transform:rotate(-36deg);background:radial-gradient(closest-side,#bcacff52,#7a54ff29 40%,transparent 89%)}
+.bgfx .au3{left:-68%;bottom:-26%;width:120%;height:76%;background:radial-gradient(closest-side,#25559e40,transparent 88%)}
+.bgfx .grn{inset:0;background:var(--grain);opacity:var(--grnA);mix-blend-mode:overlay}
+@media(prefers-reduced-motion:no-preference){
+ .bgfx .au2{animation:sky-tide 24s ease-in-out infinite alternate}
+ @keyframes sky-tide{to{transform:translate(-8%,5%) rotate(-26deg)}}
+}
 
 /* Acabamento dos painéis: borda de luz fina no alto, brilho suave descendo e sombra com profundidade (sem foto, sem enfeite). */
 .study-panel,.card{background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),transparent 46%);
@@ -2088,6 +2089,246 @@ span.ds-chip{margin-top:10px}
 .skel i:last-child{width:62%}
 @keyframes skel{from{background-position:100% 0}to{background-position:-150% 0}}
 @media (prefers-reduced-motion:reduce){.skel i{animation:none}}
+/* Magna · Alvorada. Azul para controle, ouro para marcos e creme para avançar. */
+:root{--fs-h1:clamp(34px,4.2vw,46px);--line:#bacdf521;--study-edge:#bfd6ff21;--blue:#a6cfff}
+header.top .topin,#tabw{
+ background:linear-gradient(132deg,#1d3053db,#101a30f5 68%),#0e18284d;
+ box-shadow:inset 0 1px 0 #ffffff12,0 8px 28px -20px #02071799;
+ border:1px solid #c2d6ff29}
+.topin .brand,.atlas-header h1,.pg-t h1{color:#faf5eb}
+#sndb{background:transparent;color:#c3d4ee}
+#sndb[aria-pressed=false]{color:var(--ink3)}
+.hud .pill{font:600 14px var(--font);font-variant-numeric:tabular-nums;gap:6px}
+.hud .flame::before{background:none}
+.hud .gold{color:#d3ecff}
+.hud .pill.gold::before{inset:4px 0}
+.hud .gold .goal-ring{color:#a6d6ff;width:18px;height:18px}
+.hud .met .goal-ring{color:var(--atlas-gold)}
+.hud .gold svg:last-child,.effort svg:last-child{width:15px;height:15px;color:inherit;transform:rotate(90deg)}
+.hud .gold::before,.seg .ind,.tabbar .ind,.segc button[aria-pressed=true],.tvseg button[aria-checked=true],.chip[aria-pressed=true],.effort,.quick-choices [aria-pressed=true]{
+ background:var(--blue-lens);box-shadow:var(--blue-edge);color:#d6edff;border-color:transparent}
+.seg button[aria-selected=true],.tabbar button[aria-selected=true]{color:#d7edff}
+.seg button[aria-selected=true] svg,.tabbar button[aria-selected=true] svg{color:var(--blue-text)}
+.segc,.tvseg{background:#060e218c;box-shadow:inset 0 0 0 1px #afc9ff1c}
+.tabbar button{font-size:11.5px;line-height:1.3;gap:3px}
+.tabbar svg{width:23px;height:23px}
+.tabbar .tabb{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){
+ .topin{gap:4px;padding-inline:17px 8px}
+ .topin .brand{margin-right:auto}
+ .hud{gap:3px}
+ .hud .pill{padding-inline:10px}
+ .topin .brand small{font-size:12px}
+ .atlas-header,.pghead{margin-bottom:16px}
+ .atlas-header p.dateline{margin:5px 0 0;color:#c2cee2;font-size:13px}
+}
+@media(max-width:360px){
+ .topin{padding-left:12px}
+ .brand svg.wm{height:15px}
+ .hud .pill{padding-inline:7px;gap:4px;font-size:13px}
+ .tabbar button{font-size:10px}
+}
+@media(min-width:761px) and (max-width:1099px){
+ .topin{padding-inline:14px 8px;gap:4px}
+ .seg button{padding-inline:clamp(8px,1vw,14px);min-height:44px}
+ .hud .pill{padding-inline:8px}
+ .topin .brand small{display:none}
+}
+@media(min-width:1100px){
+ header.top .topin{background:linear-gradient(165deg,#192e50c9,#0e172bde 44%,#101c34eb)}
+ .seg .segb{gap:5px}
+ .seg button{font-weight:500}
+ .topin .hud{justify-content:space-between}
+ .topin .sndb{background:#bcd7ff0f}
+ .dayrail section,.trail3>.trail-rail{background:var(--panel-light);box-shadow:var(--rim)}
+ .rail-q li.now .qi{color:var(--atlas-gold)}
+ .dayrail section .ds-lbl{font-size:14px;color:#d4e0f5}
+ .study-today>.dayrail{max-height:calc(100dvh - 48px);overflow-y:auto;scrollbar-width:thin}
+}
+.study-today.atlas-today .atlas-hero{position:relative;background:radial-gradient(ellipse at 1% -15%,#29477891,transparent 52%),linear-gradient(130deg,#111f39,#081326 75%);border-radius:24px}
+.atlas-hero::after,.quick-start::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #edf8ff28,inset 0 0 0 1px #dbeaff14}
+.atlas-session{min-width:0;padding:clamp(24px,3vw,46px)}
+.atlas-session h2{line-height:1.04;overflow-wrap:anywhere;hyphens:auto;letter-spacing:-.028em}
+.atlas-subject{font-size:14px;color:var(--atlas-gold)}
+.atlas-subject svg{width:20px;height:20px}
+.hj-facts{grid-auto-columns:auto;margin-top:18px;border-bottom:0}
+.hj-facts>div,.hj-facts>div+div{padding:0 8px 0 0;border:0}
+.hj-facts>div+div{padding-left:8px}
+.hj-facts>div:last-child{padding-right:0}
+.hj-facts{padding:16px 0 0}
+.hj-facts dt{opacity:1;line-height:1.35}
+.hj-facts dd{padding-top:7px}
+.hj-facts .ch small{color:var(--atlas-gold)}
+.atlas-hero .hj-go{margin-top:20px}
+.atlas-map{overflow:hidden;min-width:0;padding:24px;gap:12px;background:#081326;border:0}
+.atlas-map img{object-position:center 14%}
+.atlas-map::after{background:linear-gradient(180deg,transparent 28%,#050e2080 53%,#060f20e0 88%),linear-gradient(90deg,#081326,transparent 24%)}
+.alt-head{flex-wrap:wrap;gap:4px 8px}
+.alt-head>span{font-size:13px;font-weight:500}
+.alt-head strong{font-size:clamp(22px,1.75vw,28px)}
+.atlas-map .atlas-map-meta>span:nth-child(2){color:#e9f5ff}
+.today-panel,.study-list,.study-panel,.progress-overview .career{background:var(--panel-light);box-shadow:var(--rim)}
+@media(max-width:760px),(min-width:1100px) and (max-width:1339px){
+ .atlas-map{min-height:clamp(198px,49vw,258px);padding:18px 22px;gap:10px}
+ .atlas-map::after{background:linear-gradient(180deg,#081326,transparent 16%,transparent 34%,#071125bb 59%,#060f20ed 88%)}
+ .atlas-map img{object-position:50% 10%}
+ .atlas-session{padding:24px 22px 12px}
+ .today-panel{margin-top:16px}
+}
+@media(max-width:360px){
+ .atlas-session{padding:20px 16px 10px}
+ .atlas-session h2{font-size:31px}
+ .atlas-map{padding-inline:16px}
+ .hj-facts dt{font-size:12px}
+ .hj-facts>div+div{padding-left:3px}
+ .alt-head strong{font-size:20px}
+ .alt-head>span{font-size:12px}
+}
+/* Um caminho direto para treinar. A balança é uma gravura própria do Magna. */
+.ph-main{min-width:0}
+.quick-start{position:relative;padding:24px;isolation:isolate;overflow:hidden;border-radius:22px;
+ background:radial-gradient(ellipse at 86% 45%,#284b8e 0,transparent 54%),linear-gradient(145deg,#172c52,#0b1529 80%);box-shadow:var(--rim);
+ display:flex;align-items:flex-start;flex-direction:column;gap:20px}
+.quick-start::before{content:"";position:absolute;inset:0 1% 0 auto;width:45%;background:url(img/balanca.svg) no-repeat center /contain;z-index:-1}
+.quick-start h2{font-size:clamp(28px,3vw,38px);line-height:1.12;color:#faf4e7}
+.quick-start p{font-size:14px;color:var(--ink2);margin-top:3px}
+.quick-start .effort{display:inline-flex;align-items:center;gap:8px;padding:0 14px;min-height:44px;border-radius:24px;margin-top:15px;font:600 14px var(--font);color:#d3eaff}
+.effort svg:first-child{height:18px;width:18px;color:#9fd5ff}
+.quick-start .btn{gap:16px;justify-content:space-between}
+.quick-start .btn svg{width:18px;height:18px}
+.quick-choices{display:grid;gap:6px;margin-top:18px}
+.quick-choices button{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;font:500 16px var(--font)}
+.quick-choices svg{width:19px;height:19px}
+.quick-choices [aria-pressed=false] svg{visibility:hidden}
+.ph-main .modes{display:block;margin:14px 0 0;border:1px solid var(--study-edge);border-radius:20px;padding-inline:18px;background:linear-gradient(135deg,#14233cde,#0e182be6);box-shadow:var(--rim)}
+.ph-main .modes li:last-child{border:0}
+.ph-main .pmode{grid-template-columns:32px minmax(0,1fr) 20px;min-height:80px;padding:14px 0;gap:10px}
+.ph-main .mode-n{font:500 17px var(--serif);color:#9ab8e6;padding-top:3px}
+.ph-main .mode-t strong{font-size:24px;color:#f9f2e4}
+.ph-main .mode-t small{font-size:13.5px;margin-top:3px;line-height:1.4}
+.ph-main .pmode.hot{padding-left:12px;margin-block:7px}
+.ph-main .pmode.hot :is(.mode-n,small){color:var(--atlas-gold)}
+.ph-main .pmode>svg{justify-self:end;color:#9fbbe3}
+@media(max-width:600px){
+ .quick-start{padding:20px;gap:16px}
+ .quick-start::before{width:46%;inset:0 1% 29% auto}
+ .quick-start .btn{width:100%}
+ .ph-main .pmode{min-height:74px}
+}
+@media(max-width:360px){
+ .quick-start{padding:16px}
+ .quick-start h2{font-size:24px}
+ .quick-start::before{width:42%;right:0}
+ .quick-start .effort{padding-inline:11px;gap:6px;font-size:13px}
+ .ph-main .modes{padding-inline:14px}
+ .ph-main .pmode{gap:6px;grid-template-columns:26px minmax(0,1fr) 16px}
+}
+/* Uma marca por questão até a primeira projeção. */
+.progress-overview .outlook{position:relative;isolation:isolate;background:radial-gradient(ellipse at 93% 12%,#284882,transparent 58%),linear-gradient(135deg,#162746,#0b1427 76%);border:1px solid #c9dfff24;box-shadow:var(--rim)}
+.outlook:has(.sampling)::after{content:"";position:absolute;z-index:-1;right:1%;top:6px;width:31%;max-width:117px;aspect-ratio:1;background:url(img/bussola.svg) center/contain no-repeat;opacity:.9}
+.outlook:has(.sampling) .outlook-head h2{font:500 14px var(--font);color:#d1def1}
+.outlook .outlook-start{font-size:clamp(28px,3.5vw,42px);margin:12px 0 4px;color:#fff2d6;max-width:73%;text-wrap:balance}
+.outlook:has(.sampling) .outlook-note{max-width:69%;line-height:1.45;text-wrap:pretty}
+.outlook-track.sampling{height:16px;border-radius:2px;mask:repeating-linear-gradient(to right,#000 0 calc(5% - 3px),transparent calc(5% - 3px) 5%);-webkit-mask:repeating-linear-gradient(to right,#000 0 calc(5% - 3px),transparent calc(5% - 3px) 5%)}
+.outlook-track.sampling i{background:linear-gradient(to top,#539ae9,#bde8ff)}
+.outlook .outlook-method{min-height:44px}
+.outlook .outlook-method::after,.outlook .outlook-method::before{content:none}
+.outlook .outlook-axis{margin-top:1px}
+.outlook:has(.sampling) .outlook-stats{margin-top:2px}
+.outlook-stats div+div{border-left:none;padding-left:7px}
+.outlook-stats dd{padding-top:4px}
+.progress-grid .plenary{background:radial-gradient(70% 65% at 50% 11%,color-mix(in srgb,#fbc47f var(--pw,8%),transparent),transparent 76%),radial-gradient(68% 90% at 100% 80%,#24387673,transparent 93%),linear-gradient(165deg,#14223f,#0b1427)}
+.plen-seats circle:not(.won):not(.on){stroke:#b8d5ff59;fill:#9bbeff1c}
+.plen-maj-t{font-family:var(--font)}
+.plenary .maplabel{min-height:44px}
+@media(min-width:761px){
+ .outlook:has(.sampling) .outlook-head{margin-bottom:auto;min-height:46px}
+ .outlook:has(.sampling) .outlook-note{font-size:15px}
+ .outlook:has(.sampling) .outlook-scale{margin-block:32px auto}
+ .outlook:has(.sampling)::after{top:22px;right:4%;width:27%;max-width:142px}
+ .outlook:has(.sampling) .outlook-stats{margin-top:16px}
+}
+@media(min-width:1100px){.study-today .today-panel{display:none}}
+@media(max-width:360px){
+ .outlook .outlook-start{font-size:24px}
+ .outlook .outlook-axis{font-size:12px}
+ .outlook .outlook-axis .outlook-method{font-size:12px}
+}
+.explore-library .search input{border:1px solid #c3dcff36;border-radius:18px;background:#0a172dc7;box-shadow:inset 0 1px 2px #0207162e}
+.explore-library .search input:focus{border-color:#96cfff;box-shadow:0 0 0 3px #8dc1ff24}
+.explore-library .search input::placeholder{color:#b5c4df}
+.explore-library .lanehead h2{letter-spacing:-.018em}
+.lanehead .muted,.explore-library .lanehead p{color:#becde5}
+.poster .t,.thero h1,.wcard .t{text-wrap:balance}
+.quick-area .modes,.study-shell #disc .modes{border:1px solid var(--study-edge);border-radius:20px;padding:0 14px;background:var(--panel-light)}
+.quick-area .modes li:last-child,.study-shell #disc .modes li:last-child{border:0}
+.study-shell .setup,.disc-sheet .card{background:var(--panel-light);box-shadow:var(--rim)}
+.study-shell .setup :is(.switch-row,.pick-row){background:#abcaff09;border-color:#b2ceff3b}
+.setup .segc{display:flex}
+.setup .segc button{flex:1;font-size:16px}
+.switch-row[aria-checked=true] .sw{background:#3377cc}
+.trail3 .trail-stick{background:linear-gradient(135deg,#152746f7,#0d1931f7);border-color:#b8d9ff30;box-shadow:var(--rim)}
+.trail3 .ts-unit b{color:#fff3db}
+.trail3 .ts-unit svg{color:var(--blue-text)}
+.trail3 .ts-unit .ts-k{color:#c0d0eb}
+.trail3 .trail-stick .btn.sm{min-height:44px}
+.focus .opt.sel:not(.ok,.bad){border-color:#7fbcfe;background:linear-gradient(120deg,#19375e,#132947)}
+.focus .opt.sel:not(.ok,.bad) .l{background:var(--blue-lens);color:#eaf5ff;box-shadow:var(--blue-edge)}
+.focus .stem,.disc-sheet .stem{line-height:1.6}
+.goal-grid{gap:14px;--gc-ring:#a7d4ff}
+.gcard[aria-pressed=true] .gc-on{background:var(--blue-text)}
+.gcard[aria-pressed=true]{box-shadow:inset 0 0 0 1px #9ecbff,0 12px 20px -15px #071225!important}
+.gc-rec{padding-inline:6px}
+@container(max-width:290px){.gc-top:has(.gc-rec){flex-wrap:wrap;gap:2px}.gc-rec{font-size:11px}.gcard{padding-inline:10px}}
+.sheet .onb>.muted{font-size:15px;line-height:1.5}
+.sheet .onb>.small.muted{font-size:13px}
+.sheet .onb>.ds-lbl,.ds-intro .ds-real{color:var(--atlas-gold)}
+/* Dossiê. A capa abre a história. O papel fica reservado às pistas reveladas. */
+.dossie{background:radial-gradient(ellipse at 100% 0,#213f72,transparent 54%),linear-gradient(165deg,#102345,#090f20 74%);--ds-edge:#bad4ff2e}
+.dossie::before{background:url(img/relevo-magna.webp) right top/cover no-repeat;opacity:.08;mask-image:linear-gradient(230deg,black,transparent 68%)}
+.ds-intro .ds-lead{font-size:17px;line-height:1.5}
+.ds-intro .ds-steps{background:var(--panel-light);box-shadow:var(--rim)}
+.ds-intro .ds-steps li{grid-template-columns:28px 1fr;padding-block:16px}
+.ds-steps .num{font:500 16px/1 var(--serif);color:#9fc9fb}
+.ds-steps li:first-child .num{color:var(--atlas-gold)}
+.ds-intro .ds-note{font-size:14px;text-align:center;background:none;padding:0;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ds-choice.sel{background:var(--blue-lens);border-color:var(--blue-text)}
+.ds-front a{display:inline-flex;align-items:center;min-height:44px}
+.ds-card:focus-visible{outline:2px solid var(--atlas-gold);outline-offset:3px;border-radius:18px}
+.dossie #ds-t:focus{outline:none}
+@media(max-width:760px){
+ .ds-fin>.btn:only-child{width:100%;justify-content:center}
+ .ds-fin:has(>.btn+.btn){flex-wrap:wrap;gap:8px}
+ .ds-fin>.btn+.btn,.ds-fin>.btn:has(+.btn){flex:1 1 158px;min-height:48px}
+}
+@media (hover:hover){
+ .quick-start :is(.btn,.effort):hover,.quick-choices button:hover,.hud .pill:hover{filter:brightness(1.13)}
+ .ph-main .pmode:hover .mode-t strong{color:#b7daff}
+}
+@media(prefers-reduced-motion:no-preference){
+ .effort,.quick-choices button{transition:transform .16s,filter .16s}
+ .effort:active,.quick-choices button:active{transform:scale(.97)}
+ .atlas-map img{transition:filter .35s ease-out,transform .65s ease-out}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.atlas-map:hover img{transform:scale(1.035)}}
+@media(max-width:760px){
+ .outlook:has(.sampling)::after{max-width:103px;right:2%;top:10px}
+ .outlook .outlook-start{font-size:clamp(23px,6.5vw,32px)}
+ .outlook:has(.sampling) .outlook-scale{margin-top:19px}
+}
+@media(max-width:360px){
+ .outlook:has(.sampling)::after{width:25%;top:15px}
+ .outlook .outlook-start{font-size:22px;max-width:75%}
+}
+@media (max-width:760px) and (max-height:790px){
+ .quick-start{gap:12px;padding-block:16px}
+ .ph-main .pmode{min-height:66px;padding-block:10px}
+}
+@container (max-width:260px){
+ .onb .gc-top{align-items:flex-start;min-height:38px;flex-direction:column;justify-content:start}
+ .onb .gc-m{min-height:32px}
+}
+
 </style>
 
 <div class="bgfx" aria-hidden="true"><i class="au au2"></i><i class="au au3"></i><i class="au grn"></i></div>
@@ -2342,7 +2583,7 @@ const plural=(n,a,b)=>n===1?a:b;
 const milhar=n=>Number(n).toLocaleString('pt-BR');
 
 // The active-tab highlight slides between tabs, in the floating top pill and in the phone tab bar.
-function placeInd(){[['#segw','#seg'],['#tabw','#tabbar']].forEach(([w,b])=>{const W=$(w),a=$(b+' [aria-selected=true]');if(!W||!a||!W.getClientRects().length)return;const i=W.querySelector('.ind'),r=a.getBoundingClientRect(),R=W.getBoundingClientRect();i.style.width=r.width+'px';i.style.transform=`translateX(${r.left-R.left}px)`;i.style.height=r.height+'px';i.style.top=(r.top-R.top)+'px';if(!W.classList.contains('ready'))requestAnimationFrame(()=>W.classList.add('ready'))})}
+function placeInd(){[['#segw','#seg'],['#tabw','#tabbar']].forEach(([w,b])=>{const W=$(w),a=$(b+' [aria-selected=true]');if(!W||!a||!W.getClientRects().length)return;const i=W.querySelector('.ind'),r=a.getBoundingClientRect(),R=W.getBoundingClientRect();i.style.width=r.width+'px';i.style.transform=`translate(${r.left-R.left-W.clientLeft}px,${r.top-R.top-W.clientTop}px)`;i.style.height=r.height+'px';i.style.top='0px';if(!W.classList.contains('ready'))requestAnimationFrame(()=>W.classList.add('ready'))})}
 const mobileLayout=matchMedia('(max-width:760px)');
 // Celular (também deitado): a montanha 3D é pesada demais, então a trilha fica só na lista.
 const isPhone=()=>mobileLayout.matches||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
@@ -2371,7 +2612,7 @@ function nav(){
  const dsNew=typeof hasNewCase==='function'&&hasNewCase();
  $('#tabbar').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${V.tab===t[0]}" data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}${t[0]==='trilha'&&dsNew&&V.tab!=='trilha'?'<i class="tabdot"><span class="sr">, dossiê com novidade</span></i>':''}</button>`).join('');
  const st=streak();
- const eh=stopsToday(),gm=goalToday(),bump=V._eh!=null&&eh>V._eh;V._eh=eh;$('#hud').innerHTML=`<button class="pill flame ${st?'':'off'}" data-act="hudinfo" aria-label="${st} ${plural(st,'dia seguido','dias seguidos')} estudando. Ver sequência e meta">${I.flame}${st}</button><button class="pill gold ${eh>=gm?'met':''} ${bump?'bump':''}" data-act="hudinfo" aria-label="${eh} de ${gm} ${plural(gm,'etapa','etapas')} hoje. Ver sequência e meta">${I.check}${eh}/${gm}</button>`;
+ const eh=stopsToday(),gm=goalToday(),bump=V._eh!=null&&eh>V._eh;V._eh=eh;$('#hud').innerHTML=`<button class="pill flame ${st?'':'off'}" data-act="hudinfo" aria-label="${st} ${plural(st,'dia seguido','dias seguidos')} estudando. Ver sequência e meta">${I.flame}${st}</button><button class="pill gold ${eh>=gm?'met':''} ${bump?'bump':''}" data-act="hudinfo" aria-haspopup="dialog" aria-label="${eh} de ${gm} ${plural(gm,'etapa','etapas')} hoje. Ver sequência e meta"><svg class="goal-ring" aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="2.5"/><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100,pct(eh,gm))} 100" transform="rotate(-90 10 10)"/>${eh>=gm?'<path d="m6.6 10 2.2 2.2 4.6-4.6" stroke="currentColor" fill="none" stroke-width="1.7"/>':''}</svg>${eh}/${gm}${I.chr}</button>`;
  setLand();
  placeInd();requestAnimationFrame(placeInd);setTimeout(placeInd,450);
 }
@@ -2479,7 +2720,7 @@ function rHoje(){
    <h2 id="hj-t">${esc(first?.t||'Você chegou ao topo')}</h2>
    ${facts.length?`<dl class="hj-facts">${facts.map(([k,v,u])=>`<div${k==='Chance de cair'?' class="ch"':''}><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>`:''}
    <button class="btn lg hj-go" data-act="${first?'session':'sim80'}"><span>${cta}</span>${I.chr}</button></div>
-   <button class="atlas-map" data-tab="trilha"><img src="img/relevo-magna.webp" width="960" height="760" alt=""><span class="alt-head"><strong>${done?land:'Base da montanha'}</strong><span>${done} de ${N} etapas</span></span><span class="alt" aria-hidden="true"><i style="--p:${alt.toFixed(3)}"></i></span><span class="atlas-map-meta"><span>Base</span><span>Ver trilha ${I.chr}</span><span>Cume</span></span></button>
+   <button class="atlas-map" data-tab="trilha"><img src="img/alvorada.webp" width="1536" height="1024" fetchpriority="high" alt=""><span class="alt-head"><strong>${done?land:'Base da montanha'}</strong><span>${done} de ${N} etapas</span></span><span class="alt" aria-hidden="true"><i style="--p:${alt.toFixed(3)}"></i></span><span class="atlas-map-meta"><span>Base</span><span>Ver trilha ${I.chr}</span><span>Cume</span></span></button>
   </section>
   ${hojeCaseCard()}
   <div class="hj-week">${studyWeek(today())}</div>
@@ -3231,7 +3472,7 @@ function fillExplorar(){
   num:{title:'Prazos e números',icon:I.clock,note:'Números da prova',content:()=>lane('Números que caem','Prazos, quóruns e percentuais',railNotes('num').slice(0,12).map(noteCard).join(''),'lane-num',{k:'num',n:nm('num')})},
  };
  box.innerHTML=`
- ${lane('Matérias','Na ordem em que caem no caderno da prova. A trilha segue a ordem de estudo.',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
+ ${lane('Matérias','Na ordem da prova',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
  ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" data-node="${esc(lessonOf(r.d,r.tp))}" aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
  ${caseArchiveLane()}
  ${lane('Provas anteriores',`Simulados com as provas reais, com cronômetro como no dia.${examGap()}`,exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">${b?'Sua melhor nota':'Exame de Ordem'}</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn fit" style="--w:${romanW(e.ex).toFixed(3)}">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões</span></button>`}).join(''),'lane-ex')}
@@ -3349,19 +3590,27 @@ function openPractice(view='',back=false){
 }
 // Quantos itens vencem no dia da próxima revisão (d dias a partir de hoje).
 function dueOn(d){const t=today()+d;return Object.values(S.srs).filter(v=>v[1]===t).length}
+const FAST_SIZES=[5,10,20];
+function quickLabel(){return `<svg viewBox="0 0 20 20" aria-hidden="true">${[0,1,2].map(i=>`<rect fill="currentColor" opacity="${i<=FAST_SIZES.indexOf(V.fastN||5)?1:.33}" x="${2+i*6}" y="${11-i*4}" width="4" height="${6+i*4}" rx="1.7"/>`).join('')}</svg>${V.fastN||5} questões${I.chr}`}
 function rPraticar(){
  if(V.disc!==null)return rDiscOne(V.disc);
  const v=V.practice, dk=dueKeys(),nd=nextDue(),wrongN=Object.values(S.ans).filter(x=>x===0).length;
  let title=PRACTICE_NAMES[v]||'Praticar',back=v?'Praticar':'',parent='',body='';
  const symbol=icon=>`<span aria-hidden="true" class="study-icon">${icon}</span>`;
  if(!v){
-  const mode=(view,n,note,meta,hot)=>`<li><button class="pmode${hot?' hot':''}" data-act="practice" data-view="${view}"><span class="mode-n">${n}</span><span class="mode-t"><strong>${PRACTICE_NAMES[view]}</strong><small>${note}</small></span><span class="mode-m">${meta}</span>${I.chr}</button></li>`;
-  body=`<p class="dateline modes-lead"><span>Cinco formas de treinar</span><span>${wrongN} ${plural(wrongN,'erro guardado','erros guardados')}</span></p><ol class="modes">
-   ${mode('revisar','01',dk.length?'O que voltou para revisão hoje':nd!==null?`Nada para hoje. ${dueOn(nd)} ${plural(dueOn(nd),'item volta','itens voltam')} ${nd===1?'amanhã':`em ${nd} dias`}`:'Seus erros voltam aqui no dia seguinte',dk.length?`<b>${dk.length}</b> ${plural(dk.length,'item','itens')}`:'em dia',dk.length>0)}
-   ${mode('questoes','02','Questões reais, por matéria','10 · 20 · 50')}
-   ${mode('discursivas','03','Treino para a 2ª fase, com correção','escrita')}
-   ${mode('flashcards','04','Conceitos para fixar','cartões')}
-   ${mode('simulados','05','Prova inteira, com cronômetro','80 questões')}
+  const mode=(view,n,note,hot=false)=>`<li><button class="pmode${hot?' hot':''}" data-act="practice" data-view="${view}"><span class="mode-n" aria-hidden="true">${n}</span><span class="mode-t"><strong>${PRACTICE_NAMES[view]}</strong><small>${note}</small></span>${I.chr}</button></li>`;
+  const due=dk.length?`${dk.length} ${plural(dk.length,'item para hoje','itens para hoje')}`:nd!==null?`${dueOn(nd)} ${plural(dueOn(nd),'item','itens')} ${nd===1?'amanhã':`em ${nd} dias`}`:wrongN?`${wrongN} ${plural(wrongN,'erro guardado','erros guardados')}`:'Nenhuma revisão pendente';
+  body=`<section class="quick-start" aria-labelledby="quick-title">
+   <div><h2 id="quick-title">Treino rápido</h2><p>Todas as matérias</p>
+   <button class="effort" data-act="quickOptions" aria-haspopup="dialog" aria-label="Quantidade do treino rápido, ${V.fastN||5} questões">${quickLabel()}</button></div>
+   <button class="btn pri lg" data-act="quickStart">Começar treino ${I.chr}</button>
+  </section>
+  <ol class="modes">
+   ${mode('revisar','01',due,dk.length>0)}
+   ${mode('questoes','02','Por matéria ou só as que errei')}
+   ${mode('discursivas','03','Escrita para a 2ª fase')}
+   ${mode('flashcards','04','Fixar conceitos')}
+   ${mode('simulados','05','50 ou 80 questões')}
   </ol>`;
   const gd=goalToday(),sd=stopsToday();
   body=`<div class="practice-home"><div class="ph-main">${body}</div><aside class="dayrail" aria-label="Resumo do treino">
@@ -3377,7 +3626,7 @@ function rPraticar(){
     const done=items.filter(({i})=>S.disc[i]).length,note=items.length===1?discStatus(items[0].i)||'1 questão · ainda não feita':`${done} de ${items.length} feitas`;
     return studyRow(items.length===1?`data-disc="${items[0].i}"`:`data-act="dsubject" data-d="${esc(d.id)}"`,ic(d.id,'s'),d.nome,note);
    });
-  body=`<section id="disc">${sub?'':`<p class="small muted practice-lead">A 1ª fase é só de múltipla escolha. Este treino é para quem já quer adiantar a 2ª fase, que pede respostas escritas.</p>`}${sub?`<ol class="modes">${rows.join('')}</ol>`:`<ul class="study-list">${rows.join('')}</ul>`}</section>`;
+  body=`<section id="disc">${sub?'':`<p class="small muted practice-lead">Escolha uma matéria para treinar a escrita da 2ª fase.</p>`}${sub?`<ol class="modes">${rows.join('')}</ol>`:`<ul class="study-list">${rows.join('')}</ul>`}</section>`;
  }else if(v==='questoes'){
   const q=V.qset,avail=pool(q.d,null,q.wrong).length;
   body=`<div class="setup" id="treino">
@@ -3393,7 +3642,7 @@ function rPraticar(){
  }else if(v==='flashcards'){
   body=`<ul class="study-list">${C.study.map(d=>({d,n:C.flash.filter(c=>c[0]===d.id).length})).filter(({n})=>n).map(({d,n})=>studyRow(`data-deck="${esc(d.id)}"`,ic(d.id,'s'),d.nome,`${mastered(d.id)} de ${n} dominados`)).join('')}</ul>`;
  }else if(v==='simulados'){
-  body=`<p class="small muted practice-lead">Questões sorteadas do banco, com cronômetro. Para refazer uma prova real inteira, use Provas anteriores no Explorar.</p><div class="simgrid">${simCard('sim80',80,'Simulado completo','questões · 5 horas, como no dia da prova')}${simCard('sim50',50,'Simulado de 50','questões · cerca de 3 horas')}</div>`;
+  body=`<p class="small muted practice-lead">Treino com cronômetro e questões sorteadas. Provas anteriores ficam em Explorar.</p><div class="simgrid">${simCard('sim80',80,'Simulado completo','questões · 5 horas, como no dia da prova')}${simCard('sim50',50,'Simulado de 50','questões · cerca de 3 horas')}</div>`;
  }
  app.innerHTML=`<div class="study-shell${v?'':' practice-hub'}">${practiceHeader(title,back,parent)}${body}</div>`;
 }
@@ -3474,8 +3723,8 @@ function plenarySection(pj){
     <g class="plen-seats">${seats}</g>
     <text class="plen-num" x="0" y="-9">${won}</text><text class="plen-of" x="0" y="4">de 80 cadeiras</text>
    </svg></div>
-  <p class="plen-foot">${gap>0?`Faltam <b>${gap}</b> ${plural(gap,'cadeira','cadeiras')} para a linha dos 40`:'Só com as matérias que você já treinou, você passa dos 40'}</p>
-  <p class="maplabel" id="plen-label" aria-live="polite">${won?'Dourado é o que você já tende a acertar nas matérias que treinou (3 respostas ou mais), contando por baixo. Matéria ainda sem treino não acende. Escolha uma cadeira para ver a matéria.':'Cada cadeira é uma questão da prova e acende quando você acerta a matéria com consistência. Escolha uma para ver a matéria.'}</p>
+  <p class="plen-foot">${gap>0?`Faltam <b>${gap}</b> ${plural(gap,'cadeira','cadeiras')} para a meta`:'Você alcançou a meta de 40 cadeiras'}</p>
+  <p class="maplabel" id="plen-label" aria-live="polite">${won?'O dourado indica a estimativa conservadora de acertos nas matérias com 3 ou mais respostas. Selecione uma cadeira para ver a matéria.':'Cada cadeira representa uma questão. Selecione uma para descobrir a matéria.'}</p>
  </section>`}
 // Hover (mouse), tap or arrow keys pick a subject: its seats get a ring, the rest dim, and the line below names it.
 function bindPlenary(pj){
@@ -3580,8 +3829,8 @@ function examOutlook(pj,p,st,seal){
    <div class="outlook-scale" aria-label="Entre ${pj.lo} e ${pj.hi} acertos, de 80; o mais provável é ${pj.score}. Meta de 40.">
     <div class="outlook-track" aria-hidden="true" style="--lo:${pj.lo/80*100}%;--span:${(pj.hi-pj.lo)/80*100}%;--core:${core}%"><i><span></span></i><b></b></div>
     <div class="outlook-axis" aria-hidden="true"><span>0</span><span>40 · meta</span><span>80</span></div>
-   </div>`:`<p class="outlook-start">${p.done?'Sua estimativa está tomando forma':'Seu estudo começa aqui'}</p>
-   <p class="outlook-note">Responda ${missing<20?'mais ':''}${missing} ${plural(missing,'questão','questões')} para ver a primeira projeção.</p>
+   </div>`:`<p class="outlook-start">${missing===1?'Falta 1 questão':`Faltam ${missing} questões`}</p>
+   <p class="outlook-note">A primeira estimativa aparece após 20 respostas.</p>
    <div class="outlook-scale"><div class="outlook-track sampling" role="progressbar" aria-label="Respostas para liberar a previsão" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${pj.n}" style="--lo:0%;--span:${pj.n*5}%"><i></i></div>
     <div class="outlook-axis"><span>${pj.n} de 20 respondidas</span><button class="outlook-method" data-tab="hoje">Estudar hoje ${I.chr}</button></div>
    </div>`}
@@ -3644,7 +3893,7 @@ function sheet(html){
   el._t=setTimeout(()=>{rm();if(document.querySelector('.sheet:not(.out)'))return;if(opener&&opener.isConnected&&opener!==document.body)opener.focus({preventScroll:true});else refocus(ok)},RM()?0:240)};
  el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML=`<div>${html}</div>`;nameDialog(el);
  el.addEventListener('click',e=>{if(e.target===el)el.remove()});swipeClose(el);
- document.body.appendChild(el);const b=el.querySelector('button');if(b)b.focus({preventScroll:true});return el}
+ document.body.appendChild(el);const b=el.querySelector('[aria-pressed=true],.gcard:has(.gc-rec)')||el.querySelector('button');if(b)b.focus({preventScroll:true});return el}
 // Pull a sheet down by its top (or anywhere once its content is at the top) to close it, like an iOS sheet.
 function swipeClose(el){
  let y0=null,dy=0,t0=0,box=null;
@@ -3663,9 +3912,9 @@ function flashSheet(i){const c=C.flash[i];if(!c)return;const seen=new Set();shee
 // Primeiro acesso: só a meta do dia. A trilha começa em Ética; quem quer uma matéria específica vai a Matérias, no Explorar.
 function onbStart(){
  const pc=pace(),dl=daysLeft();
- const el=sheet(`<div class="onb"><p class="ds-lbl">Bem-vindo ao Magna</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">A trilha começa em Ética e segue a ordem que mais rende pontos na prova. Cada etapa leva cerca de 10 minutos, e faltam ${dl} ${plural(dl,'dia','dias')} para a prova.${pc.per>2?` Para chegar ao cume antes dela, o Magna pede pelo menos ${pc.per} ${plural(pc.per,'etapa','etapas')} por dia.`:''}</p>
+ const el=sheet(`<div class="onb"><p class="ds-lbl">Bem-vindo ao Magna</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 10 minutos.${pc.per>2&&dl>3?` Para chegar ao cume antes da prova, mire em ${pc.per} etapas por dia.`:''}</p>
  ${goalOpts('onb')}
- <p class="small muted" style="margin-top:10px">Quer estudar uma matéria específica? Abra Matérias, no Explorar. A meta muda depois, tocando no contador do topo.</p>
+ <p class="small muted" style="margin-top:10px">Toque para começar por Ética. Mude a meta quando quiser pelo contador no topo.</p>
  <button class="link study-back" style="justify-content:center;width:100%;margin-top:6px" data-act="later">Agora não</button></div>`),rm=el.remove;
  el.remove=()=>{if(!S.seen){S.seen=1;save()}rm()}; // fechar (fundo, arrastar, Esc) também conta: a folha não volta a cada abertura
 }
@@ -3676,11 +3925,13 @@ function goalOpts(act){
   const a=act==='onb'?`data-act="onbdone" data-g="${n}"`:`data-goal="${n}" data-keep aria-pressed="${on}"`;
   const side=act==='onb'?(n===rec?'<span class="gc-rec">Indicada</span>':''):`<span class="gc-on" aria-hidden="true">${I.check}</span>`;
   return `<li><button class="gcard g${n}" ${a}><span class="gc-top"><span>${name}</span>${side}</span><span class="gc-n">${n}</span><span class="gc-u">etapas<span class="gc-t"><i> · </i>${tm.replace(/^cerca de /,'').replace(/ por dia$/,'')}</span></span><span class="gc-m${!low&&ok?' ok':''}">${low?'Abaixo do ritmo':ok?`Cume em ${fmt(n)}`:`Cume em ${fmt(n)}, depois da prova`}</span></button></li>`}).join('')}</ol>`}
+function goalSuffix(eh,gm){return eh>gm?` ${plural(eh,'etapa','etapas')} · meta de ${gm}`:` de ${gm} ${plural(gm,'etapa','etapas')}`}
+function goalSummary(){const g=goalToday();return g>S.goal?`Você escolheu ${S.goal} etapas. O ritmo de hoje é de ${g} para chegar antes da prova.`:`Sua meta é de ${S.goal} etapas por dia.`}
 function hudSheet(){
  const st=streak(),bs=bestStreak(),eh=stopsToday(),gm=goalToday();
- sheet(`<h2>Sequência e meta</h2><dl class="hud-facts"><div><dt>Sequência</dt><dd>${st}<small> ${plural(st,'dia','dias')}</small></dd></div><div><dt>Hoje</dt><dd>${eh}<small> ${eh>gm?`${plural(eh,'etapa','etapas')} · meta de ${gm}`:`de ${gm} ${plural(gm,'etapa','etapas')}`}</small></dd></div></dl>
- <p class="muted" style="margin-top:14px">A chama conta os dias seguidos com pelo menos uma etapa feita.${bs>st?` Seu recorde é ${bs} ${plural(bs,'dia','dias')}.`:''}</p>
- <p class="label" style="margin-top:18px">Meta diária</p><p>${gm>S.goal?`Sua meta é ${S.goal} por dia, mas hoje o Magna pede ${gm}: é o ritmo para chegar ao cume antes da prova.`:`Sua meta é ${S.goal} ${plural(S.goal,'etapa','etapas')} por dia.`}</p>
+ sheet(`<h2>Sequência e meta</h2><dl class="hud-facts"><div><dt>Sequência</dt><dd>${st}<small> ${plural(st,'dia','dias')}</small></dd></div><div><dt>Hoje</dt><dd>${eh}<small data-daily>${goalSuffix(eh,gm)}</small></dd></div></dl>
+ <p class="muted small" style="margin-top:14px">Conclua uma etapa por dia para manter a chama.${bs>st?` Seu recorde é de ${bs} dias.`:''}</p>
+ <p class="label" style="margin-top:18px">Meta diária</p><p id="goal-summary" aria-live="polite">${goalSummary()}</p>
  ${goalOpts('set')}`)}
 function welcome(guide){
  if(!guide){onbStart();return}
@@ -3981,6 +4232,10 @@ const ACT={
  sim50(){startProva({items:simItems(50),title:'Simulado de 50',key:'sim50'})},
  wrongs(){startTreino(shuffle(Q.filter(x=>S.ans[x.id]===0)).slice(0,30),'Refazer erradas')},
  reload(){location.reload()},
+ quickOptions(){sheet(`<h2>Treino rápido</h2><p class="small muted">Quantas questões você quer responder?</p>
+  <div class="quick-choices">${FAST_SIZES.map(n=>`<button data-act="quickSize" aria-pressed="${(V.fastN||5)===n}" data-n="${n}">${n} questões ${I.check}</button>`).join('')}</div>`)},
+ quickSize(t){V.fastN=+t.dataset.n;const b=$('.quick-start .effort');if(b){b.innerHTML=quickLabel();b.setAttribute('aria-label',`Quantidade do treino rápido, ${V.fastN} questões`)}},
+ quickStart(){startTreino(fresh(pool('all')).slice(0,V.fastN||5),'Treino rápido')},
  qsubj(){const cur=V.qset.d||'all',all=[['all','Todas as matérias']].concat(C.study.filter(d=>(QBY[d.id]||[]).length).map(d=>[d.id,d.nome]));
   sheet(`<h2>Matéria</h2><ol class="lk-themes units-pick subj-pick">${all.map(([id,nome])=>`<li class="${cur===id?'cur':''}"><button data-act="qsubjset" data-d="${esc(id)}"${cur===id?' aria-current="true"':''}>${id==='all'?'<span class="num">—</span>':ic(id,'s')}<span>${esc(nome)}</span><span class="num">${id==='all'?Object.values(QBY).reduce((n,a)=>n+a.length,0):QBY[id].length}</span></button></li>`).join('')}</ol>`)},
  qsubjset(t){V.qset.d=t.dataset.d;render()},
@@ -4061,7 +4316,10 @@ document.addEventListener('click',e=>{
  if(ds.qid){startTreino([QI(ds.qid)],'Questão');return}
  if(ds.disc!==undefined){const i=Number(ds.disc),d=C.disc[i];if(d)openPractice('discursivas/'+d.d+'/'+i);return}
  if(ds.qn){V.qset.n=+ds.qn;rPraticar();app.querySelector(`[data-qn="${V.qset.n}"]`)?.focus({preventScroll:true});return}
- if(ds.goal){S.goal=+ds.goal;save();nav();if(sh)sh.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.goal===ds.goal));else render();return}
+ if(ds.goal){S.goal=+ds.goal;save();nav();if(sh){
+  sh.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.goal===ds.goal));
+  const msg=sh.querySelector('#goal-summary');if(msg){msg.textContent=goalSummary();sh.querySelector('[data-daily]').textContent=goalSuffix(stopsToday(),goalToday());render()}
+ }else render();return}
  if(ds.pick!==undefined){pickOpt(+ds.pick);return}
  if(ds.jump!==undefined){V.ses.i=+ds.jump;drawFocus(true);return}
  if(ds.scroll){const tr=document.getElementById(ds.scroll);if(tr)tr.scrollBy({left:+ds.dir*tr.clientWidth*.85,behavior:'smooth'});return}
@@ -4168,15 +4426,19 @@ function drawCase(fresh){
   body=`${cover()}<p class="ds-note">${st==='soon'?'Este dossiê está em preparação: cada caso só entra no Magna depois de conferido nas fontes oficiais.':`Abre quando você chegar a ${esc(subj)}, a unidade ${u?u.idx+1:''} da trilha.`}</p>`;
   foot=`<button class="btn pri" data-act="dsclose">Voltar</button>`;
  }else if(z.phase==='intro'){
-  body=`<div class="ds-intro"><p class="ds-real">Dossiês · casos reais</p><h1 id="ds-t">Você é assessor(a) de gabinete</h1><p class="ds-lead">Cada dossiê é um caso julgado de verdade. Você lê as pistas, monta o relatório e compara a sua conclusão com a decisão real.</p>
-  <ol class="ds-steps"><li><span class="num">01</span><span><b>Abertura</b><small>Quando você chega à matéria: duas pistas do processo.</small></span></li><li><span class="num">02</span><span><b>Análise</b><small>Depois da lição do tema: o que entra no relatório.</small></span></li><li><span class="num">03</span><span><b>Veredito</b><small>Depois da revisão da matéria: sua conclusão e a decisão real.</small></span></li></ol>
-  <p class="ds-note">Não há nota. Quem chega ao fim arquiva o dossiê com um carimbo dourado.</p></div>`;
+  body=`<div class="ds-intro"><p class="ds-real">Caso real · ${esc(ix.authority)}</p><h1 id="ds-t">${esc(ix.title)}</h1><p class="ds-lead">${esc(ix.hook)}</p>
+  <ol class="ds-steps"><li><span class="num">01</span><span><b>Abra as pistas</b><small>Confira os fatos do processo.</small></span></li><li><span class="num">02</span><span><b>Monte seu relatório</b><small>Depois da lição, escolha o que incluir.</small></span></li><li><span class="num">03</span><span><b>Dê seu veredito</b><small>Após a revisão, compare sua conclusão com a decisão real.</small></span></li></ol>
+  <p class="ds-note">Sem nota. Ao concluir, você recebe um selo dourado.</p></div>`;
   foot=`<button class="btn pri" data-act="dsintro">Abrir o dossiê</button>`;
  }else if(z.phase==='open'){
   const all=c.evidence.every(e=>r.read?.includes(e.id)),applyDone=!!S.done[c.anchors.apply.nodeId],ln=nodeById(c.anchors.apply.nodeId);
-  body=`${cover()}${c.context?`<div class="ds-context"><p class="ds-lbl">Contexto</p><p>${esc(c.context.text)}</p></div>`:''}
-  <p class="ds-lbl">Pistas · toque para abrir</p><div class="ds-cards">${c.evidence.map((e,i)=>{const on=r.read?.includes(e.id)&&z.flip!==e.id;return `<button class="ds-card ${on?'on':''}" data-act="dsflip" data-e="${esc(e.id)}" aria-expanded="${on}" aria-label="Pista ${i+1}${on?': '+esc(e.title):''}"><span class="ds-back"><span class="num">Pista ${i+1}</span>${DSI.folder}</span><span class="ds-front"><span class="ds-lbl">Pista ${i+1}</span><b>${esc(e.title)}</b><span>${esc(e.text)}</span><small>${srcLinks(c,e.sourceIds)}</small></span></button>`}).join('')}</div>
-  ${all?`<p class="ds-note">${applyDone?'Você já fez a lição deste tema: a análise está liberada.':`A próxima pista abre depois da lição “${esc(ln?.tp||c.topic)}”, em ${stepsTo(c.anchors.apply.nodeId)} ${plural(stepsTo(c.anchors.apply.nodeId),'etapa','etapas')}.`}</p>`:''}`;
+  body=`${cover(!!c.context)}${c.context?`<div class="ds-context"><p class="ds-lbl">Contexto</p><p>${esc(c.context.text)}</p></div>`:''}
+  <p class="ds-lbl">${all?'Pistas reveladas':'Toque para abrir as pistas'}</p><div class="ds-cards">${c.evidence.map((e,i)=>{
+   const n=i+1,key=esc(e.id);
+   if(!r.read?.includes(e.id))return `<button class="ds-card" data-act="dsflip" data-e="${key}" aria-label="Abrir pista ${n}"><span class="ds-back"><span class="num">Pista ${n}</span>${DSI.folder}</span></button>`;
+   return `<article class="ds-card on" tabindex="-1" data-e="${key}" aria-label="Pista ${n}: ${esc(e.title)}"><span class="ds-back" aria-hidden="true"><span class="num">Pista ${n}</span>${DSI.folder}</span><span class="ds-front"><span class="ds-lbl">Pista ${n}</span><b>${esc(e.title)}</b><span>${esc(e.text)}</span><small>${srcLinks(c,e.sourceIds)}</small></span></article>`
+  }).join('')}</div>
+  ${all?`<p class="ds-note">${applyDone?'Você já fez a lição deste tema: a análise está liberada.':`A análise abre depois da lição “${esc(ln?.tp||c.topic)}”, em ${stepsTo(c.anchors.apply.nodeId)} ${plural(stepsTo(c.anchors.apply.nodeId),'etapa','etapas')}.`}</p>`:''}`;
   foot=!all?`<span class="tiny muted">Abra as ${c.evidence.length} pistas</span><button class="btn pri" disabled>Continuar</button>`:applyDone?`<button class="btn glass" data-act="dsclose">Continuar depois</button><button class="btn pri" data-act="dsgo" data-p="analysis">Seguir para a análise</button>`:`<button class="btn pri" data-act="dsclose">Voltar à trilha</button>`;
  }else if(z.phase==='analysis'){
   const ch=c.analysis.choices,sel=z.sel;
@@ -4211,8 +4473,9 @@ function drawCase(fresh){
  if(old){const b=DS.querySelector('#dsbody');b.querySelectorAll('details').forEach((d,i)=>{if(keepOpen[i])d.open=true});b.scrollTop=keepY}
  // A pista tocada nasce fechada e vira em seguida, para a animação acontecer no cartão novo.
  if(z.flip){const card=DS.querySelector(`.ds-card[data-e="${CSS.escape(z.flip)}"]`);z.flip=null;
-  if(card){const e=card.dataset.e,ev=c.evidence.find(x=>x.id===e),i=c.evidence.indexOf(ev);void card.offsetWidth;card.classList.add('on','turn');card.setAttribute('aria-expanded','true');card.setAttribute('aria-label',`Pista ${i+1}: ${ev?.title||''}`);card.addEventListener('animationend',()=>card.classList.remove('turn'),{once:true});card.focus({preventScroll:true})}}
- if(fresh){DS.querySelector('#dsbody').scrollTop=0;(DS.querySelector('#ds-t')||DS.querySelector('.x'))?.focus?.({preventScroll:true})}
+  if(card){if(!RM()){card.classList.add('turn');card.addEventListener('animationend',()=>card.classList.remove('turn'),{once:true})}
+   card.focus({preventScroll:true});card.scrollIntoView({block:'nearest',behavior:RM()?'instant':'smooth'})}}
+ if(fresh){DS.querySelector('#dsbody').scrollTop=0;DS.querySelector('#ds-t')?.setAttribute('tabindex','-1');(DS.querySelector('#ds-t')||DS.querySelector('.x'))?.focus?.({preventScroll:true})}
  if(z.anim){z.anim=false}
 }
 function recapHTML(c,r,withAnalysis){
