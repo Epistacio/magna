@@ -2353,6 +2353,23 @@ header.top .topin,#tabw{
 .setup button[data-act="examMode"]{flex:1 1 auto}
 .explain .law a{display:block;padding:12px 0;color:var(--blue);text-decoration:underline}
 .study-shell .setup{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.plan-advice{font-size:14px;color:var(--ink2);margin:8px 0}
+.plan-advice button{min-height:44px}
+.ubtns .btn{min-height:44px}
+@media(max-width:760px){
+ .trail3 .ts-unit b{-webkit-line-clamp:unset;overflow-wrap:anywhere}
+ .trail3 .trail-stick{gap:6px}
+ .trail-stick .ts-unit{gap:3px}
+ .trail3 .climb .unit.current .ubtns,.trail3 .climb .unit.current .on-banner{display:none}
+}
+.resume-exam{display:grid;gap:10px;padding:18px;margin:12px 0 20px;background:var(--panel-light);border:1px solid var(--gold);border-radius:18px}
+.resume-exam h2{font-size:22px}
+.resume-exam .row{gap:12px;flex-wrap:wrap}
+.resume-exam .link{min-height:44px}
+#save-warning{position:fixed;z-index:9999;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(94vw,480px);padding:10px 14px;border:1px solid #efb380;background:#30212a;color:#fff;border-radius:16px;font-size:14px;box-shadow:0 5px 20px #0007}
+#save-warning.compact{width:auto;left:auto;right:8px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:none;padding:0 10px}
+#save-warning.compact>span,#save-warning.compact>div{display:none}
+#save-warning button{color:#ffe0a6;min-height:44px;margin-right:16px;font-weight:600}
 </style>
 
 <div class="bgfx" aria-hidden="true"><i class="au au2"></i><i class="au au3"></i><i class="au grn"></i></div>
@@ -2371,6 +2388,7 @@ header.top .topin,#tabw{
  <div class="fbody" id="fbody"></div>
  <div class="ffoot" id="ffoot"></div>
 </section>
+<div id="save-warning" hidden><span>Não foi possível salvar neste aparelho. Mantenha a página aberta.</span><div><button data-act="saveRetry">Tentar de novo</button><button data-act="copyDraft" hidden>Copiar texto</button></div><button data-act="saveToggle">Minimizar</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 /* ---- sound: warm bells through a soft room, a felt tap for selections; off switch in the header ---- */
@@ -2474,7 +2492,17 @@ function migrate(){
 }
 migrate();
 const Sync={ref:null,busy:false,again:false,timer:null};
-function save(){S.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(Sync.ref){clearTimeout(Sync.timer);Sync.timer=setTimeout(push,2500)}}
+function save(){
+ S.t=Date.now();
+ let saved=true;
+ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){saved=false}
+ const warning=document.getElementById('save-warning');
+ if(saved){warning.classList.remove('compact');warning.querySelector('[data-act=saveToggle]').textContent='Minimizar'}
+ warning.hidden=saved;
+ warning.querySelector('[data-act=copyDraft]').hidden=!document.getElementById('dtxt');
+ if(Sync.ref){clearTimeout(Sync.timer);Sync.timer=setTimeout(push,2500)}
+ return saved;
+}
 async function push(){if(!Sync.ref)return;if(Sync.busy){Sync.again=true;return}Sync.busy=true;try{await Sync.ref.set({v:JSON.stringify(S),t:S.t||Date.now()})}catch(e){}Sync.busy=false;if(Sync.again){Sync.again=false;push()}}
 async function initCloud(){
  const cl=window.claude;if(!cl||typeof cl.use!=='function')return;
@@ -2503,7 +2531,7 @@ const qnum=x=>String(x.id).split('-').pop();
 /* gamification */
 const xpToday=()=>S.xp[today()]||0;
 // Daily goal counts finished study sessions (stops), never less than the pace needed to finish the trail by exam day.
-const stopsToday=()=>S.day[today()]||0,goalToday=()=>Math.max(S.goal,pace().per);
+const stopsToday=()=>S.day[today()]||0,goalToday=()=>S.goal;
 function addStop(){const k=today();S.day[k]=(S.day[k]||0)+1}
 function addXP(n){if(!n)return;const k=today();S.xp[k]=(S.xp[k]||0)+n;S.xpt=(S.xpt||0)+n}
 function streak(){let t=today(),n=0;if(!(S.xp[t]>0))t--;while(S.xp[t]>0){n++;t--}return n}
@@ -2520,7 +2548,8 @@ function projection(){let lo=0,hi=0,mid=0,n=0;const sub={};
  C.study.forEach(s=>{const p=progress(s.id);n+=p.done;let a=.25,b=.75,m=.5;
   if(p.done>=3){const z=1.28,N=p.done,ph=p.ok/N,den=1+z*z/N,c=(ph+z*z/(2*N))/den,h=z*Math.sqrt(ph*(1-ph)/N+z*z/(4*N*N))/den;a=Math.max(.2,c-h);b=Math.min(1,c+h);m=(p.ok+1)/(p.done+2)}
   sub[s.id]={lo:s.q*a,hi:s.q*b,done:p.done};lo+=s.q*a;hi+=s.q*b;mid+=s.q*m});
- return{score:Math.round(mid),lo:Math.round(lo),hi:Math.round(hi),n,sub,conf:n<150?'baixa':n<500?'média':'boa'}}
+ const covered=C.study.filter(s=>sub[s.id].done>=3),weight=covered.reduce((a,s)=>a+s.q,0);
+ return{covered:covered.length,weight,ready:covered.length>=10&&weight>=40,score:Math.round(mid),lo:Math.round(lo),hi:Math.round(hi),n,sub,conf:n<150?'baixa':n<500?'média':'boa'}}
 
 /* spaced repetition (Leitner) */
 const INT=[0,1,3,7,15,30];
@@ -2563,7 +2592,7 @@ function canStartNode(n){
  const current=curNode();
  return !current||PATH.indexOf(n)<=PATH.indexOf(current);
 }
-function pace(){const left=PATH.filter(n=>!S.done[n.id]).length,dl=Math.max(1,daysLeft()-3);return{left,per:Math.max(1,Math.ceil(left/dl))}}
+function pace(){const left=PATH.filter(n=>!S.done[n.id]).length,dl=daysLeft()-3;return{left,per:dl>0?Math.ceil(left/dl):0}}
 
 /* A cada três questões do tema, a segunda fica no Explorar. A divisão
    precede o sorteio e independe das respostas ou do aparelho. Questões
@@ -2752,11 +2781,11 @@ function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom 
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
  if(n.k==='R')return `Dez questões de ${short(n.d)}, começando pelas que você errou. Fecha a unidade.`;
- return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de índice histórico`:''}. Leitura rápida e 5 questões deste tema.`;
+ return `Unidade ${n.unit+1}${n.chance?` · ${n.kx} de ${n.of} provas`:''}. Leitura rápida e 5 questões deste tema.`;
 }
 const topicAttrs=r=>`data-topic="${esc(r.tp)}" data-d="${esc(r.d)}"`;
 function poster(s){const p=questionStats(explorePool(s.id)),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done>=5?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
-function lane(title,sub,items,id,more){return `<section class="lane"><div class="lanehead"><div><h2>${title}</h2>${sub?`<p class="small muted">${sub}</p>`:''}</div><div class="lacts">${more?`<button class="seeall" data-act="all" data-k="${more.k}">Ver todos (${more.n})</button>`:''}<div class="arrows"><button data-scroll="${id}" data-dir="-1" aria-label="Rolar ${esc(title)} para trás">${I.chl}</button><button data-scroll="${id}" data-dir="1" aria-label="Rolar ${esc(title)} para frente">${I.chr}</button></div></div></div><div class="track" id="${id}">${items}</div></section>`}
+function lane(title,sub,items,id,more){return `<section class="lane"><div class="lanehead"><div><h2>${title}</h2>${sub?`<p class="small muted">${sub}</p>`:''}</div><div class="lacts">${id==='lane-m'?`<button class="seeall" data-act="subjects">Ver todas</button>`:''}${more?`<button class="seeall" data-act="all" data-k="${more.k}">Ver todos (${more.n})</button>`:''}<div class="arrows"><button data-scroll="${id}" data-dir="-1" aria-label="Rolar ${esc(title)} para trás">${I.chl}</button><button data-scroll="${id}" data-dir="1" aria-label="Rolar ${esc(title)} para frente">${I.chr}</button></div></div></div><div class="track" id="${id}">${items}</div></section>`}
 
 /* ---------- HOJE ---------- */
 // Today's session: the review that came back plus the next stops of the trail, sized to the day's goal. One button runs it all.
@@ -2765,7 +2794,7 @@ function dayQueue(){
  if(due&&S.revDay!==today()){const n=revSize();q.push({k:'rev',t:'Revisão do que voltou',m:n<due?`${n} dos ${due} itens que você errou ou está fixando`:`${due} ${plural(due,'item','itens')} que você errou ou está fixando`,min:Math.max(3,Math.ceil(n*.6)),size:n})}
  for(const n of PATH){if(q.length>=Math.max(left,1))break;if(S.done[n.id])continue;
   const min=nodeMin(n);
-  q.push({k:n.k,n,t:n.k==='L'?n.tp:n.tp,m:n.k==='S'?`${n.n} questões com cronômetro`:n.k==='R'?`${short(n.d)} · 10 questões`:`${short(n.d)}${n.chance?` · ${n.chance}% de índice histórico`:''}`,min})}
+  q.push({k:n.k,n,t:n.k==='L'?n.tp:n.tp,m:n.k==='S'?`${n.n} questões com cronômetro`:n.k==='R'?`${short(n.d)} · 10 questões`:`${short(n.d)}${n.chance?` · ${n.kx} de ${n.of} provas`:''}`,min})}
  return {left,q,min:q.reduce((a,x)=>a+x.min,0)};
 }
 // Paisagens da montanha por unidade, na ordem do PATH (as mesmas seis da trilha 3D): base, floresta, vale, paredões, planalto, gelo.
@@ -2785,14 +2814,14 @@ function rHoje(){
  const revMore=due&&S.revDay===today()?`<div class="hj-rev"><span>${due} ${plural(due,'item ainda espera','itens ainda esperam')} na revisão de hoje</span><button class="link" data-act="review">Revisar mais ${revSize()}</button></div>`:'';
  const wd=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(/^./,c=>c.toUpperCase());
  const nd=first?.n,qn=!nd?0:nd.k==='S'?nd.n:nd.k==='R'?10:5;
- const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Índice histórico',nd.chance,'%']:first.k==='rev'?['Itens',first.size,first.size<due?` de ${due}`:'']:null].filter(Boolean):[];
+ const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.of?['Em provas',nd.kx,` de ${nd.of}`]:first.k==='rev'?['Itens',first.size,first.size<due?` de ${due}`:'']:null].filter(Boolean):[];
  const alt=N?done/N:0;
- app.innerHTML=`<section class="study-today atlas-today" aria-label="Hoje">
-  <header class="atlas-header"><h1>${hello()}${NAME?', '+esc(NAME):''}</h1><p class="dateline"><span>${esc(wd)}</span><span>${days?`${days} ${plural(days,'dia','dias')} para a prova`:`Prova em ${dia}`}</span></p></header>
+ app.innerHTML=`${examPanel()}<section class="study-today atlas-today" aria-label="Hoje">
+  <header class="atlas-header"><h1>${hello()}${NAME?', '+esc(NAME):''}</h1><p class="dateline"><span>${esc(wd)}</span><span>${days?`${days} ${plural(days,'dia','dias')} para a prova`:`Ciclo de ${dia}`}</span></p></header>
   <section class="atlas-hero" aria-labelledby="hj-t">
    <div class="atlas-session"><p class="atlas-subject">${first?.k==='rev'?I.redo:I.lotus} ${esc(subject)}</p>
    <h2 id="hj-t">${esc(first?.t||'Você chegou ao topo')}</h2>
-   ${facts.length?`<dl class="hj-facts">${facts.map(([k,v,u])=>`<div${k==='Índice histórico'?' class="ch"':''}><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>`:''}
+   ${facts.length?`<dl class="hj-facts">${facts.map(([k,v,u])=>`<div${k==='Em provas'?' class="ch"':''}><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>`:''}
    <button class="btn lg hj-go" data-act="${first?'session':'sim80'}"><span>${cta}</span>${I.chr}</button></div>
    <button class="atlas-map" data-tab="trilha"><img src="img/alvorada.webp" width="1536" height="1024" fetchpriority="high" alt=""><span class="alt-head"><strong>${done?land:'Base da montanha'}</strong><span>${done} de ${N} etapas</span></span><span class="alt" aria-hidden="true"><i style="--p:${alt.toFixed(3)}"></i></span><span class="atlas-map-meta"><span>Base</span><span>Ver trilha ${I.chr}</span><span>Cume</span></span></button>
   </section>
@@ -2802,6 +2831,7 @@ function rHoje(){
    ${first?`<ol class="rail-q">${[first,...more].map((x,i)=>`<li class="${i?'':'now'}"><button ${planAttr(x)}><span class="qi">${planIcon(x)}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="num">${x.min} min</span></button></li>`).join('')}</ol>`:'<p class="small muted">Nada pendente hoje.</p>'}${revMore}</section>
    <section><p class="ds-lbl">Prova</p><p class="rail-goal"><b>${days}</b><span>${plural(days,'dia','dias')} · ${esc(C.meta.edicao)}, ${esc(dia)}</span></p></section></aside>
   <div class="today-panel"><div class="atlas-plan"><div><h2>${left?'Meta de hoje':'Meta de hoje concluída'}</h2><p>${daily>goal?`<b class="num">${daily}</b> ${plural(daily,'etapa','etapas')} · meta de ${goal}`:`<b class="num">${daily}</b> de ${goal} ${plural(goal,'etapa','etapas')}`}</p></div><button class="link study-back" data-act="guide">Como funciona</button></div>
+   ${goalAdvice()?`<p class="plan-advice">${goalAdvice()} <button class="link" data-act="hudinfo">Rever meta</button></p>`:''}
   ${more.length?studyDetails('Ver plano de hoje',`<ol class="hj-q">${more.map(x=>`<li><button ${planAttr(x)}><span class="qi">${planIcon(x)}</span><span><b>${esc(x.t)}</b><small>${esc(x.m)}</small></span><span class="qt">${x.min} min</span></button></li>`).join('')}</ol>`):''}
    ${revMore}</div>
  </section>`;
@@ -3224,7 +3254,7 @@ const nodes=T.map(()=>{const el=document.createElement('div');el.className='mtn'
 const sheet=sc.querySelector('.mtsheet'),ann=sc.querySelector('.mtann'),finEl=sc.querySelector('.mtfin'),sm=sc.querySelector('.mtsum');
 const ICON={L:I.lotus,R:I.scale,S:I.flag};
 function drawNodes(land){T.forEach((e,i)=>{const el=nodes[i],dn=S.done[e.id],st=i<tp?(dn&&dn.a<50?'done weak':'done'):i===tp?'cur':'lock',side=SP[i].x<0?'l':'r';
-  const sub=dn?(dn.j?'Pulada pelo teste':`${dn.a}% de acerto${dn.a<50?' · reforçar':''}`):e.k==='S'?`${e.node.n} questões · cronômetro`:e.k==='R'?'Revisão · 10 questões':e.node.chance?`${e.node.chance}% de índice histórico`:'5 questões';
+  const sub=dn?(dn.j?'Pulada pelo teste':`${dn.a}% de acerto${dn.a<50?' · reforçar':''}`):e.k==='S'?`${e.node.n} questões · cronômetro`:e.k==='R'?'Revisão · 10 questões':e.node.chance?`${e.node.kx} de ${e.node.of} provas`:'5 questões';
   el.className=`mtn ${st}${land===i?' landing':''}`;
   el.innerHTML=`<button class="mtd ${i<tp?'done':i===tp?'cur':''}" ${i<=tp?`data-node="${esc(e.id)}"`:'tabindex="-1" aria-disabled="true"'} aria-label="${esc(e.t)}${i<tp?', concluída':i===tp?', próxima etapa':', bloqueada'}">${ICON[e.k]||I.lotus}${i>tp?`<span class="mtlock">${I.lock}</span>`:''}</button>
   <span class="mtl ${side}"><b>${esc(e.t)}</b><span>${sub}</span>${i===tp?`<button class="mtgo" data-node="${esc(e.id)}">${dn?'Refazer':'Começar'}${I.chr}</button>`:''}</span>
@@ -3332,7 +3362,7 @@ function rTrilha(anchor=true){
  app.innerHTML=`<div class="trail3 ${cena?'is-cena':''}">
   <header class="pghead"><div class="pg-t"><h1>Trilha</h1></div><div class="pg-act" ${phone?'hidden':''}><div class="tvseg" role="radiogroup" aria-label="Como ver a trilha"><button role="radio" aria-checked="${!cena}" data-act="tv" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Lista</button><button role="radio" aria-checked="${cena}" data-act="tv" data-v="cena"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20l6.5-11 4 6 2.5-3.5L21 20z"/></svg>Montanha</button></div></div></header>
   <div class="trail-progress"><strong class="num">${done} de ${N} etapas</strong><div class="bar" aria-hidden="true"><i style="width:${P}%"></i></div>${!cena&&cur?`<button class="link" data-act="tocur">Ir à etapa atual</button>`:''}</div>
-  <p class="trail-pace">${pc.left?`<span>${daysLeft()} ${plural(daysLeft(),'dia','dias')} até a prova</span><span>Meta de ${g} ${plural(g,'etapa','etapas')} por dia · cume em <b>${eta}</b></span>`:`<span>Trilha concluída</span><span>Prova em ${prova}</span>`}<button class="link" data-act="chance">O que é a chance de cair?</button></p>
+  <p class="trail-pace">${pc.left?`<span>${daysLeft()?`${daysLeft()} ${plural(daysLeft(),'dia','dias')} até a prova`:'Estudo livre'}</span><span>Meta de ${g} ${plural(g,'etapa','etapas')} por dia · cume em <b>${eta}</b></span>`:`<span>Trilha concluída</span><span>Prova em ${prova}</span>`}<button class="link" data-act="chance">Como calculamos a frequência?</button></p>
   ${V.tvFail?`<div class="trail-note"><span>A montanha 3D não abriu neste aparelho. A trilha segue aqui na lista.</span><button class="link" data-act="mtretry">Tentar de novo</button></div>`:''}
   ${rw?`<div class="trail-note reward"><span>${rw.u?`Nova matéria aberta: <b>${esc(D[rw.u].nome)}</b>`:'Você chegou ao cume'}</span><span class="row"><button class="btn sm pri" data-act="mtonce">${rw.u?'Ver a subida na montanha':'Ver a chegada na montanha'}</button><button class="link" data-act="rewardno">Agora não</button></span></div>`:''}
   ${cena&&V.tvOnce==='cena'?`<div class="trail-note"><span>Vista da montanha</span><button class="link" data-act="mtlist">Voltar para a lista</button></div>`:''}
@@ -3375,7 +3405,7 @@ function mtFitRO(){if(typeof ResizeObserver!=='function')return null;let raf=0;c
 let trailScroll=null;
 function stickHTML(u){
  const dn=u.nodes.filter(n=>S.done[n.id]).length;
- return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="${esc(D[u.d].nome)}. Escolher unidade"><span class="ts-txt"><span class="ts-k">Unidade ${u.idx+1} · <span class="num">${dn} de ${u.nodes.length}</span></span><b>${esc(short(u.d))}</b></span>${I.chr}</button>${stickCaseHTML(u)}<button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
+ return `<div class="trail-stick" id="tstick" data-u="${u.d}"><button class="ts-unit" data-act="units" aria-label="${esc(D[u.d].nome)}. Escolher unidade"><span class="ts-txt"><span class="ts-k">Unid. ${u.idx+1} · <span class="num">${dn}/${u.nodes.length}</span></span><b>${esc(u.d==='etica'?'Ética':short(u.d))}</b></span>${I.chr}</button>${stickCaseHTML(u)}<button class="btn sm" data-subj="${u.d}">Resumo</button></div>`;
 }
 // O dossiê da unidade que está na tela fica na barra fixa: acompanha a rolagem até a próxima unidade.
 function stickCaseHTML(u){
@@ -3426,7 +3456,7 @@ function scrollTrail(behavior){
 function nodeHTML(n,g,cur){
  const done=S.done[n.id],isCur=cur&&cur.id===n.id,k=n.id==='S:final'?0:Math.sin(g*.85),side=k>.05?'ll':'lr',fresh=trailFresh&&g+1>=trailFresh[0]&&g+1<trailFresh[1];
  const icon=n.k==='L'?I.lotus:n.k==='R'?I.scale:I.flag;
- const weak=done&&done.a<50,sub=done?(done.j?'Pulada pelo teste':`${done.a}% de acerto${weak?' · reforçar':''}`):n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.chance}% de índice histórico`:'5 questões',isChance=!done&&n.k!=='S'&&n.k!=='R'&&!!n.chance;
+ const weak=done&&done.a<50,sub=done?(done.j?'Pulada pelo teste':`${done.a}% de acerto${weak?' · reforçar':''}`):n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.kx} de ${n.of} provas`:'5 questões',isChance=!done&&n.k!=='S'&&n.k!=='R'&&!!n.chance;
  const state=done?'concluída':isCur?'próxima etapa':'ainda à frente';
  return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="order:${-g};--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#d8b46a;--g2:#a8843f':''}" ${isCur?`data-node="${esc(n.id)}" aria-current="step"`:`data-act="pop" data-n="${esc(n.id)}"`} aria-label="${esc(n.tp)}, ${state}, ${sub}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}${isCur?'<span class="halo" aria-hidden="true"></span>':''}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${isChance?`<span class="ch">${sub}</span>`:sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
 }
@@ -3443,7 +3473,7 @@ function lockSheet(d){
  const u=UNITS.find(x=>x.d===d);if(!u)return;const prev=UNITS[u.idx-1],last=prev.nodes[prev.nodes.length-1],cu=curNode()?.unit??0;
  const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),per=jumpPer(skip),nq=skip.length*per;
  sheet(`<p class="dateline"><span>Unidade ${u.idx+1}</span><span>${D[d].q} questões na prova</span></p><h2 style="margin-top:6px">${esc(D[d].nome)}</h2><p class="muted" style="margin-top:8px">Abre depois de “${esc(last.tp)}”.</p>
- <p class="dateline lk-head"><span>Temas</span><span>Índice histórico</span></p><ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.chance}%</span>`:''}</li>`).join('')}</ol>
+ <p class="dateline lk-head"><span>Temas</span><span>Provas</span></p><ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.kx}/${n.of}</span>`:''}</li>`).join('')}</ol>
  ${(()=>{const ix=caseForSubject(d);return ix?`<p class="small muted" style="margin-top:16px">Dossiê desta matéria: “${esc(ix.title)}”</p>${caseChip(ix.id,'',true)}`:''})()}
  <p class="small" style="margin-top:16px">Para pular até aqui, faça um teste de ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}${skip.length>1?`, ${per} de cada`:''}. ${skip.length>1?`Cada matéria em que você acertar ${jumpNeed(per)} de ${per} fica marcada na trilha; passando em todas, esta unidade abre. As outras seguem na trilha, na ordem de sempre.`:`Acertando ${jumpNeed(nq)}, as etapas dela ficam marcadas e esta unidade abre. Se não chegar lá, a trilha continua de onde estava.`}</p>
  <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="jump" data-u="${d}">Fazer teste de ${nq} questões</button><button class="btn" data-subj="${d}">Estudar pelo Explorar</button></div>`);
@@ -3539,7 +3569,7 @@ function fillExplorar(){
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){rExplorar();return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra,rank)=>`${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.chance}<small>%</small></b><em>índice</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))} · ${r.k}/${r.of}</span></span>`;
+ const wc=(r,extra,rank)=>`${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.k}<small> de ${r.of}</small></b><em>provas</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}</span></span>`;
  const t10=(r,k)=>`${k+1}º: ${r.tp}, ${D[r.d].nome}, presente em ${r.k} de ${r.of} exames. Treinar tema`;
   const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
@@ -3551,13 +3581,13 @@ function fillExplorar(){
  };
  box.innerHTML=`
  ${lane('Matérias','Na ordem da prova',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
- ${lane('Top 10 temas da prova','Índice ajustado e frequência nas provas anteriores',top.slice(0,10).map((r,k)=>`<button class="top10" ${topicAttrs(r)} aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
+ ${lane('Top 10 temas da prova','Frequência em provas anteriores',top.slice(0,10).map((r,k)=>`<button class="top10" ${topicAttrs(r)} aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
  ${caseArchiveLane()}
  ${lane('Provas anteriores',`Cadernos com menos de 80 questões são parciais. A meta equivale à metade dos itens disponíveis.${examGap()}`,exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">${b?'Sua melhor nota':'Exame de Ordem'}</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn fit" style="--w:${romanW(e.ex).toFixed(3)}">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões${e.n<80?" · parcial":""}</span></button>`}).join(''),'lane-ex')}
  <section class="study-section quick-area"><h2>Consulta rápida</h2>
   <ol class="modes quick-modes">${Object.entries(sections).map(([key,section],k)=>idxRow(`data-act="quick" data-k="${key}" aria-expanded="${quick===key}" aria-controls="consulta-resultado"`,k+1,section.title,section.note)).join('')}</ol>
   <div id="consulta-resultado" class="quick-result" tabindex="-1" ${quick?'':'hidden'}>${sections[quick]?.content()||''}</div>
- ${studyDetails('Como calculamos as chances',`<p class="small muted" style="margin-top:8px;max-width:68ch">Classificamos por tema as ${milhar(C.meta.total)} questões das ${C.meta.nprovas||''} provas do banco (Exames ${esc(C.meta.exames)}) e contamos em quantas delas cada tema caiu pelo menos uma vez. Matérias que entraram no edital há pouco, como Eleitoral, Financeiro e Previdenciário, contam só as provas em que já existiam. O índice soma meia ocorrência e uma prova ao cálculo. Assim, 16 de 16 resulta em 97%. Isso descreve o histórico e não prevê a próxima prova. A prova é nacional e unificada: no Tocantins ela é a mesma de todo o país.</p><p class="small srcl"><a href="https://trilhante.com.br/novidade/incidencia-de-assuntos-na-1a-fase-da-oab-ultimas-provas" target="_blank" rel="noopener">Incidência de assuntos, provas 35 a 45 (Trilhante)</a><a href="https://oab.estrategia.com/portal/ordem-das-questoes-na-oab" target="_blank" rel="noopener">Distribuição das questões (Estratégia OAB)</a><a href="https://blog.grupogen.com.br/juridico/postagens/exameoab/edital-oab-48/" target="_blank" rel="noopener">Datas do 48º Exame (GEN Jurídico)</a></p>`)}
+ ${studyDetails('Como ordenamos os temas',`<p class="small muted" style="margin-top:8px;max-width:68ch">Classificamos por tema as ${milhar(C.meta.total)} questões das ${C.meta.nprovas||''} provas do banco (Exames ${esc(C.meta.exames)}) e contamos em quantas delas cada tema caiu pelo menos uma vez. Matérias que entraram no edital há pouco, como Eleitoral, Financeiro e Previdenciário, contam só as provas em que já existiam. Para ordenar os temas, o índice soma meia ocorrência e uma prova ao cálculo. Assim, 16 de 16 resulta em 97%. Isso descreve o histórico e não prevê a próxima prova. A prova é nacional e unificada: no Tocantins ela é a mesma de todo o país.</p><p class="small srcl"><a href="https://trilhante.com.br/novidade/incidencia-de-assuntos-na-1a-fase-da-oab-ultimas-provas" target="_blank" rel="noopener">Incidência de assuntos, provas 35 a 45 (Trilhante)</a><a href="https://oab.estrategia.com/portal/ordem-das-questoes-na-oab" target="_blank" rel="noopener">Distribuição das questões (Estratégia OAB)</a><a href="https://blog.grupogen.com.br/juridico/postagens/exameoab/edital-oab-48/" target="_blank" rel="noopener">Datas do 48º Exame (GEN Jurídico)</a></p>`)}
  ${studyDetails('Fontes das questões e imagens',`<p class="foot">O banco reúne questões da FGV dos Exames XXXII a XLVII e questões autorais identificadas como Magna. Os comentários são material de estudo. Consulte a legislação indicada e o gabarito definitivo da edição. Parte dos comentários dos Exames XXXIII a XXXVIII é de uso individual.</p><p class="foot">Fotos do Unsplash: Gylain Omer, Samuel Costa Melo, Scott Graham, Wesley Tingey, Ed Stone, Saúl Bucio, Kelly Sikkema, Taylor Cole, sol, Romain Dancre, Phil Desforges, Ilya Semenov, Teemu Paananen, Artem Kniaz, Franki Chamaki, Levi Arnold, Andrew Stutesman, Element5 Digital, Ibrahim Rifath, Danie Franco e Thomas Bormans.</p>`)}
  </section>`;
 }
@@ -3598,7 +3628,7 @@ function searchHTML(q){
  const shown=qs.slice(0,V.qAll||8);
  return `<div class="results">${chips}
   ${f?'':g('Matérias',subs.map(s=>`<button class="ritem" data-subj="${s.id}">${ic(s.id)}<div><div class="t">${esc(s.nome)}</div><div class="s">${s.q} questões na prova</div></div></button>`).join(''))}
-  ${g('Temas',temas.map(n=>`<button class="ritem" ${topicAttrs(n)}>${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.chance}% de índice histórico`:''} · Treinar</div></div></button>`).join(''))}
+  ${g('Temas',temas.map(n=>`<button class="ritem" ${topicAttrs(n)}>${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.kx} de ${n.of} provas`:''} · Treinar</div></div></button>`).join(''))}
   ${g('Resumos, macetes e pegadinhas',notes.map(n=>`<button class="ritem" data-note="${n.i}">${ic(n.d)}<div><div class="t">${esc(n.t)}</div><div class="s">${KIND[n.kind]} · ${snip(n.p,P)}</div></div></button>`).join(''))}
   ${g('Flashcards',fl.map(o=>`<button class="ritem" data-fl="${o.i}">${ic(o.c[0])}<div><div class="t">${esc(o.c[1])}</div><div class="s">${esc(D[o.c[0]].nome)}</div></div></button>`).join(''))}
   ${qs.length?`<div class="rgroup"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Questões · ${qs.length}</h3><button class="btn pri sm" data-act="found">Treinar ${Math.min(20,qs.length)} ${plural(Math.min(20,qs.length),'questão','questões')}</button></div>${shown.map(x=>`<button class="ritem" data-qid="${esc(x.id)}">${ic(x.d)}<div><div class="t">${esc(D[x.d].nome)} · ${esc(questionSource(x))}</div><div class="s">${qMatch(P,x.t)?snip(x.t,P):qMatch(P,x.law||'')?snip(x.law,P):esc(x.t)}</div></div></button>`).join('')}${qs.length>shown.length?`<button class="btn sm block" data-act="qall" style="margin-top:10px">Ver mais · ${shown.length} de ${qs.length}</button>`:''}</div>`:(f?`<p class="small muted">Nenhuma questão desta matéria para essa busca.</p>`:'')}
@@ -3732,7 +3762,7 @@ function rPraticar(){
  }else if(v==='simulados'){
   body=examSetup();
  }
- app.innerHTML=`<div class="study-shell${v?'':' practice-hub'}">${practiceHeader(title,back,parent)}${body}</div>`;
+ app.innerHTML=`<div class="study-shell${v?'':' practice-hub'}">${practiceHeader(title,back,parent)}${!v||v==='simulados'?examPanel():''}${body}</div>`;
 }
 function rDiscOne(i){
  const d=C.disc[i],r=S.disc[i]||{},v=r.v&&VLAB[r.v],group=discItems(d.d),pos=group.findIndex(x=>x.i===i);
@@ -3922,23 +3952,22 @@ function studyWeek(last){
  </section>`;
 }
 function examOutlook(pj,p,st,seal){
- const has=pj.n>=20,missing=20-pj.n,acc=pct(p.ok,p.done),core=pj.hi>pj.lo?Math.round((Math.min(pj.hi,Math.max(pj.lo,pj.score))-pj.lo)/(pj.hi-pj.lo)*100):50;
+ const has=pj.ready,acc=pct(p.ok,p.done),core=pj.hi>pj.lo?Math.round((Math.min(pj.hi,Math.max(pj.lo,pj.score))-pj.lo)/(pj.hi-pj.lo)*100):50;
  return `<section class="outlook" aria-labelledby="outlook-title">
   <div class="outlook-head"><h2 id="outlook-title">Previsão de nota</h2>${has?`<button class="outlook-method" data-act="projection-method">Como é calculada</button>`:''}</div>
-  ${has?`<div class="outlook-score"><strong><data data-k="score" value="${pj.score}">${pj.score}</data></strong><span>de 80 · mais provável</span>${seal?`<span class="pv-seal${seal<0?' down':''}">${seal>0?'+':'−'}${Math.abs(seal)} desde a última visita</span>`:''}</div>
-   <p class="outlook-range">Faixa provável: de <data data-k="lo" value="${pj.lo}">${pj.lo}</data> a <data data-k="hi" value="${pj.hi}">${pj.hi}</data> acertos</p>
-    <p class="outlook-note">${pj.n<150?`Confiança baixa: com mais ${150-pj.n} respostas, a faixa fica mais estreita.`:pj.n<500?`Confiança média: com mais ${500-pj.n} respostas, a faixa fica mais estreita.`:`Confiança boa, com ${pj.n} respostas.`}</p>
-   <div class="outlook-scale" aria-label="Entre ${pj.lo} e ${pj.hi} acertos, de 80; o mais provável é ${pj.score}. Meta de 40.">
+  ${has?`<div class="outlook-score"><strong><data data-k="score" value="${pj.score}">${pj.score}</data></strong><span>de 80 · estimativa</span>${seal?`<span class="pv-seal${seal<0?' down':''}">${seal>0?'+':'−'}${Math.abs(seal)} desde a última visita</span>`:''}</div>
+   <p class="outlook-range">Faixa estimada de de <data data-k="lo" value="${pj.lo}">${pj.lo}</data> a <data data-k="hi" value="${pj.hi}">${pj.hi}</data> acertos</p>
+    <p class="outlook-note">${pj.covered} de 20 matérias com 3 ou mais respostas · peso de ${pj.weight}/80. O resultado real pode variar.</p>
+   <div class="outlook-scale" aria-label="Entre ${pj.lo} e ${pj.hi} acertos, de 80; estimativa de ${pj.score}. Meta de 40.">
     <div class="outlook-track" aria-hidden="true" style="--lo:${pj.lo/80*100}%;--span:${(pj.hi-pj.lo)/80*100}%;--core:${core}%"><i><span></span></i><b></b></div>
     <div class="outlook-axis" aria-hidden="true"><span>0</span><span>40 · meta</span><span>80</span></div>
-   </div>`:`<p class="outlook-start">${missing===1?'Falta 1 questão':`Faltam ${missing} questões`}</p>
-   <p class="outlook-note">A primeira estimativa aparece após 20 respostas.</p>
-   <div class="outlook-scale"><div class="outlook-track sampling" role="progressbar" aria-label="Respostas para liberar a previsão" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${pj.n}" style="--lo:0%;--span:${pj.n*5}%"><i></i></div>
-    <div class="outlook-axis"><span>${pj.n} de 20 respondidas</span><button class="outlook-method" data-tab="hoje">Estudar hoje ${I.chr}</button></div>
-   </div>`}
+   </div>`:`<p class="outlook-start">${pj.covered} de 20 matérias</p>
+   <p class="outlook-note">Peso na prova · ${pj.weight} de 80 questões</p>
+   <p class="outlook-note">Responda 3 questões diferentes em cada matéria. A estimativa aparece ao cobrir pelo menos 10 matérias que somem 40 ou mais questões na prova.</p>
+   <div><button class="btn sm" data-act="diagnostic">Treinar matérias pendentes ${I.chr}</button></div>`}
   <dl class="outlook-stats">
    <div><dt>Respondidas</dt><dd><data data-k="n" value="${p.done}">${p.done}</data></dd></div>
-   <div><dt>Acerto geral</dt><dd>${p.done>=20?`<data data-k="acc" value="${acc}">${acc}</data>%<span class="dd-note">meta 50%</span>`:'—'}</dd></div>
+   <div><dt>Acerto geral</dt><dd>${p.done>0?`<data data-k="acc" value="${acc}">${acc}</data>%<span class="dd-note">meta 50%</span>`:'—'}</dd></div>
    <div><dt>Sequência</dt><dd><data data-k="st" value="${st}">${st}</data> <span>${plural(st,'dia','dias')}</span></dd></div>
   </dl>
  </section>`;
@@ -3952,7 +3981,7 @@ function topicReview(){
 function rProgresso(){
  const pj=projection(),p=progress(),st=streak(),bs=bestStreak(),t=today();
  seenIO.forEach(io=>io.disconnect());seenIO=[];
- const has=pj.n>=20,now={lo:has?pj.lo:null,hi:has?pj.hi:null,score:has?pj.score:null,n:p.done,acc:p.done>=20?pct(p.ok,p.done):null,st,won:wonOf(pj)};
+ const has=pj.ready,now={lo:has?pj.lo:null,hi:has?pj.hi:null,score:has?pj.score:null,n:p.done,acc:p.done>0?pct(p.ok,p.done):null,st,won:wonOf(pj)};
  if(!V._keep){const was=pvLoad(),moved=!!was&&Object.keys(now).some(k=>was[k]!==now[k]);V.pvFrom=moved?was:null;V.pvSeal=moved&&was.score!=null&&now.score!=null?now.score-was.score:0;V.pvAt=performance.now();V.pvT1=0;V.pvWk=0;pvSave(now)}
  const start=t-new Date(t*864e5).getUTCDay()-17*7;
  let heat='';for(let k=start;k<=t;k++){const x=S.xp[k]||0,l=!x?'':x>=50?'l3':x>=25?'l2':'l1';heat+=`<i class="${l} ${k===t?'t':''}" title="${dfmt(k)}"></i>`}
@@ -3975,12 +4004,12 @@ function rProgresso(){
   ${studyDetails('Desempenho por matéria',`<ul class="progress-subjects">${rows.map(({s,pr})=>`<li>${ic(s.id,'s')}<span><b>${esc(s.nome)}</b><small>${pr.done} de ${pr.total} questões · ${mastered(s.id)} de 50 cartões dominados</small></span><span class="num" aria-label="${pr.done?pct(pr.ok,pr.done)+'% de acerto':'Sem respostas'}">${pr.done?pct(pr.ok,pr.done)+'%':'—'}</span></li>`).join('')}</ul>`)}
   ${studyDetails('Constância',`<p class="small muted">Maior sequência de ${bs} ${plural(bs,'dia','dias')} · últimas 18 semanas</p><div class="heat" role="img" aria-label="Dias de estudo nas últimas 18 semanas">${heat}</div>`)}
   ${hist.length?studyDetails('Histórico de simulados',`<ul class="progress-subjects">${hist.map(h=>`<li><span><b>${esc(h.lb)}</b><small>${dfmt(h.d)}${h.ms?` · ${Math.round(h.ms/6e4)} min`:''}</small></span><span class="num">${h.ok}/${h.n}</span></li>`).join('')}</ul>`):''}
-  <details class="study-details" id="projecao-metodo"><summary>Como calculamos a previsão ${I.chr}</summary><div class="study-detail-body"><p class="small muted">A nota mais provável soma, matéria por matéria, o seu acerto vezes o número de questões que ela tem na prova. A faixa vai do caso ruim ao bom, ainda prováveis; matéria com menos de 3 respostas entra entre 25% (o chute entre quatro alternativas) e 75%. Cada resposta nova estreita a faixa.</p></div></details>
+  <details class="study-details" id="projecao-metodo"><summary>Como calculamos a previsão ${I.chr}</summary><div class="study-detail-body"><p class="small muted">Contamos matérias com pelo menos 3 questões distintas respondidas. A estimativa começa com 10 matérias que representam juntas pelo menos 40 das 80 questões. Em cada uma, somamos 1 aos acertos e 2 ao total antes de calcular a proporção e aplicar o peso na prova. Matérias com menos de 3 respostas entram com 50% e faixa de 25% a 75%. Nas demais, os limites usam o intervalo de Wilson de 80%, com piso de 20%. A soma é uma referência de estudo, sem garantia de nota ou aprovação.</p></div></details>
  </section>
  <section class="study-panel progress-settings" aria-label="Configurações de estudo">
   <details class="study-details" id="progress-settings" ${settingsOpen?'open':''}><summary>Meta e armazenamento ${I.chr}</summary><div class="study-detail-body"><div class="grid2">
-  <div class="meta-sec"><h3>Meta diária</h3><p class="small muted" style="margin-top:4px">Uma etapa é uma lição, uma revisão ou um simulado. O Magna nunca deixa a meta abaixo do ritmo para chegar ao topo até a prova: hoje, ${pace().per} ${plural(pace().per,'etapa','etapas')}.</p>${goalOpts('set')}</div>
-  <div class="meta-sec"><h3>Seu progresso</h3><p class="small muted" style="margin-top:4px">${Sync.ref?'Salvo na sua conta e sincronizado entre os seus aparelhos.':'Salvo neste navegador.'}</p>${V.resetAsk?`<p style="margin-top:16px;font-weight:600">Apagar respostas, trilha, XP e revisões? Não dá para desfazer.</p><div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="resetno">Cancelar</button><button class="btn sm" data-act="resetyes" style="background:var(--red);color:var(--onState,#fff)">Apagar tudo</button></div>`:`<button class="btn sm" data-act="reset" style="margin-top:16px">Apagar meu progresso</button>`}</div>
+  <div class="meta-sec"><h3>Meta diária</h3><p class="small muted" style="margin-top:4px">Uma etapa é uma lição, uma revisão ou um simulado. ${goalSummary()}</p>${goalOpts('set')}</div>
+  <div class="meta-sec"><h3>Seu progresso</h3><p class="small muted" style="margin-top:4px">${!$('#save-warning').hidden?'Há alterações sem salvar neste aparelho.':Sync.ref?'Salvo na sua conta e sincronizado entre os seus aparelhos.':'Salvo neste navegador.'}</p>${V.resetAsk?`<p style="margin-top:16px;font-weight:600">Apagar respostas, trilha, XP e revisões? Não dá para desfazer.</p><div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="resetno">Cancelar</button><button class="btn sm" data-act="resetyes" style="background:var(--red);color:var(--onState,#fff)">Apagar tudo</button></div>`:`<button class="btn sm" data-act="reset" style="margin-top:16px">Apagar meu progresso</button>`}</div>
   </div></div></details>
  </section></div>`;
  bindPlenary(pj);if(!V._keep||performance.now()-(V.pvAt||0)<2000)wakeProgress(now,V.pvFrom,V.pvAt);
@@ -4021,7 +4050,7 @@ function flashSheet(i){const c=C.flash[i];if(!c)return;const seen=new Set();shee
 // Primeiro acesso: só a meta do dia. A trilha começa em Ética; quem quer uma matéria específica vai a Matérias, no Explorar.
 function onbStart(){
  const pc=pace(),dl=daysLeft();
- const el=sheet(`<div class="onb"><p class="ds-lbl">Bem-vindo ao Magna</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 10 minutos.${pc.per>2&&dl>3?` Para chegar ao cume antes da prova, mire em ${pc.per} etapas por dia.`:''}</p>
+ const el=sheet(`<div class="onb"><p class="ds-lbl">Bem-vindo ao Magna</p><h2>Quantas etapas por dia?</h2><p class="muted" style="margin-top:6px">Cada etapa leva cerca de 10 minutos.${pc.per>2&&pc.per<=8&&dl>3?` Para chegar ao cume antes da prova, mire em ${pc.per} etapas por dia.`:''}</p>
  ${goalOpts('onb')}
  <p class="small muted" style="margin-top:10px">Toque para começar por Ética. Mude a meta quando quiser pelo contador no topo.</p>
  <button class="link study-back" style="justify-content:center;width:100%;margin-top:6px" data-act="later">Agora não</button></div>`),rm=el.remove;
@@ -4029,13 +4058,21 @@ function onbStart(){
 }
 // Um seletor de meta só (primeiro acesso, ajuda, topo e Progresso): etapas por dia, tempo e quando chega ao cume.
 function goalOpts(act){
- const pc=pace(),dl=daysLeft(),fmt=n=>new Date(Date.now()+Math.ceil(pc.left/n)*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),rec=GOALS.find(([n])=>n>=pc.per)?.[0];
- return `<ol class="goal-grid">${GOALS.map(([n,name,tm])=>{const low=n<pc.per,ok=Math.ceil(pc.left/n)<=dl,on=act==='set'&&S.goal===n;
+ const pc=pace(),dl=daysLeft(),fmt=n=>new Date(Date.now()+Math.ceil(pc.left/n)*864e5).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),rec=pc.per&&GOALS.find(([n])=>n>=pc.per)?.[0];
+ return `<ol class="goal-grid">${GOALS.map(([n,name,tm])=>{const low=pc.per<=8&&n<pc.per,ok=Math.ceil(pc.left/n)<=dl,on=act==='set'&&S.goal===n;
   const a=act==='onb'?`data-act="onbdone" data-g="${n}"`:`data-goal="${n}" data-keep aria-pressed="${on}"`;
   const side=act==='onb'?(n===rec?'<span class="gc-rec">Indicada</span>':''):`<span class="gc-on" aria-hidden="true">${I.check}</span>`;
-  return `<li><button class="gcard g${n}" ${a}><span class="gc-top"><span>${name}</span>${side}</span><span class="gc-n">${n}</span><span class="gc-u">etapas<span class="gc-t"><i> · </i>${tm.replace(/^cerca de /,'').replace(/ por dia$/,'')}</span></span><span class="gc-m${!low&&ok?' ok':''}">${low?'Abaixo do ritmo':ok?`Cume em ${fmt(n)}`:`Cume em ${fmt(n)}, depois da prova`}</span></button></li>`}).join('')}</ol>`}
+  return `<li><button class="gcard g${n}" ${a}><span class="gc-top"><span>${name}</span>${side}</span><span class="gc-n">${n}</span><span class="gc-u">etapas<span class="gc-t"><i> · </i>${tm.replace(/^cerca de /,'').replace(/ por dia$/,'')}</span></span><span class="gc-m${!low&&ok?' ok':''}">${!pc.left?'Trilha concluída':!dl?'Estudo livre':low?'Abaixo do ritmo':ok?`Cume em ${fmt(n)}`:`Cume em ${fmt(n)}, depois da prova`}</span></button></li>`}).join('')}</ol>`}
 function goalSuffix(eh,gm){return eh>gm?` ${plural(eh,'etapa','etapas')} · meta de ${gm}`:` de ${gm} ${plural(gm,'etapa','etapas')}`}
-function goalSummary(){const g=goalToday();return g>S.goal?`Você escolheu ${S.goal} etapas. O ritmo de hoje é de ${g} para chegar antes da prova.`:`Sua meta é de ${S.goal} etapas por dia.`}
+function goalAdvice(){
+ const {left,per}=pace();
+ if(!left)return 'Trilha concluída.';
+ if(!daysLeft())return 'O prazo deste ciclo chegou ao fim. Continue no seu ritmo.';
+ if(!per)return 'Nos últimos dias, priorize a revisão.';
+ if(per>8)return 'Para completar a trilha, seria preciso passar de 8 etapas por dia. Priorize os temas que precisa rever.';
+ return per>S.goal?`Para terminar com 3 dias de folga, sugerimos ${per} etapas por dia.`:'';
+}
+function goalSummary(){return `Sua meta é de ${S.goal} etapas por dia. ${goalAdvice()}`.trim()}
 function hudSheet(){
  const st=streak(),bs=bestStreak(),eh=stopsToday(),gm=goalToday();
  sheet(`<h2>Sequência e meta</h2><dl class="hud-facts"><div><dt>Sequência</dt><dd>${st}<small> ${plural(st,'dia','dias')}</small></dd></div><div><dt>Hoje</dt><dd>${eh}<small data-daily>${goalSuffix(eh,gm)}</small></dd></div></dl>
@@ -4202,7 +4239,35 @@ function runExam(){
 
 
 
-function startProva(o){if(!o.items.length){toast('Sem questões para este simulado.');return}openSession({mode:'prova',title:o.title,key:o.key,node:o.node||null,steps:o.items.map(x=>({k:'q',id:x.id})),limit:Math.round(o.items.length*225e3)})}
+// Persist the original order and clock, never the rendered controls or answer keys.
+function checkpointExam(z){
+ if(z.mode!=='prova'||z.res)return;
+ S.exam={title:z.title,key:z.key,nodeId:z.node?.id,ids:z.steps.map(st=>st.id),pk:{...z.pk},i:z.i,t0:z.t0,limit:z.limit};
+ save();
+}
+function examPanel(){
+ const r=S.exam;if(!r)return '';
+ const end=r.t0+r.limit,expired=Date.now()>=end;
+ const until=new Date(end).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ return `<section class="resume-exam"><h2>${esc(r.title)}</h2>
+ <p class="small">${Object.keys(r.pk).length} de ${r.ids.length} respondidas · ${expired?'Prazo encerrado':`até ${until}`}</p>
+ <div class="row"><button class="btn pri" data-act="resumeExam">${expired?'Ver resultado':'Retomar simulado'}</button><button class="link" data-act="discardExam">Descartar</button></div></section>`;
+}
+function resumeExam(){
+ const r=S.exam;if(!r||V.ses)return;
+ const node=r.nodeId?nodeById(r.nodeId):null;
+ if(!r.ids.every(id=>QI(id))||(r.nodeId&&(!node||!canStartNode(node)))){
+  toast('Simulado indisponível. Confira a Trilha ou descarte esta tentativa.');return
+ }
+ openSession({mode:'prova',title:r.title,key:r.key,node,steps:r.ids.map(id=>({k:'q',id})),pk:{...r.pk},i:r.i,t0:r.t0,limit:r.limit});
+ if(remaining()<=0)submitProva();
+}
+function startProva(o){
+ if(S.exam){sheet(`<h2>Existe uma tentativa anterior</h2><p>Retome ou descarte a tentativa antes de iniciar outra.</p>${examPanel()}`);return}
+ if(!o.items.length){toast('Sem questões para este simulado.');return}openSession({mode:'prova',title:o.title,key:o.key,node:o.node||null,steps:o.items.map(x=>({k:'q',id:x.id})),limit:Math.round(o.items.length*225e3)})}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&V.ses?.mode==='prova'&&!V.ses.res&&remaining()<=0)submitProva();
+});
 const remaining=()=>V.ses.limit-(Date.now()-V.ses.t0);
 function fmeta(){const z=V.ses;if(z.mode==='prova'&&!z.res)return `<span class="pill">${I.clock}${fmtT(remaining())}</span><span class="hide-s">${Math.min(z.i+1,z.steps.length)}/${z.steps.length}</span>`;return z.i<z.steps.length?`<span aria-label="Passo ${z.i+1} de ${z.steps.length}">${z.i+1} de ${z.steps.length}</span>`:''}
 function progressNow(){const z=V.ses,N=z.steps.length;if(z.res||z.i>=N)return 100;if(z.mode==='prova')return pct(Object.keys(z.pk).length,N);const st=z.steps[z.i];return pct(z.i+((z.chk||(st.k==='flash'&&z.flip))?1:0),N)}
@@ -4215,6 +4280,7 @@ function drawFocus(fresh){
  if(wasHidden&&!leaving&&!RM()){F.classList.remove('enter');void F.offsetWidth;F.classList.add('enter')}
  const bw0=$('#fhead .bar i')?.style.width,selY=!fresh&&z.sel!=null?document.querySelectorAll('#fbody .opt')[z.sel]?.getBoundingClientRect().top:null;
  const N=z.steps.length;
+ checkpointExam(z);
  $('#fhead').innerHTML=`<button class="x" data-act="fclose" aria-label="Fechar sessão">${I.x}</button>${z.res?'':`<div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressNow()}"><i style="width:${progressNow()}%"></i></div><div class="meta" id="fmeta">${fmeta()}</div>`}`;
  const body=$('#fbody'),top=body.scrollTop;
  body.innerHTML=`<div class="fin" ${fresh?'':'style="animation:none"'}>${z.res?provaResult():z.i>=N?endScreen():stepHTML(z.steps[z.i])}</div>`;
@@ -4224,7 +4290,7 @@ function drawFocus(fresh){
  drawFoot();bindSwipe();
  clearInterval(tick);
  if(z.mode==='prova'&&!z.res)tick=setInterval(()=>{const m=$('#fmeta');if(!V.ses){clearInterval(tick);return}if(m)m.innerHTML=fmeta();if(remaining()<=0){clearInterval(tick);submitProva()}},1000);
- if(wasHidden){const b=F.querySelector('.ffoot .btn.pri:not([disabled])')||F.querySelector('.x');if(b)b.focus({preventScroll:true})}
+ if(wasHidden){const b=F.querySelector('.ffoot .btn.pri:not([disabled])')||F.querySelector('.opt')||F.querySelector('.x');if(b)b.focus({preventScroll:true})}
  else if(fresh&&!F.contains(document.activeElement)){const h=$('#fbody').querySelector('.stem,h1,h2,#fcard');if(h){if(!h.hasAttribute('tabindex'))h.tabIndex=-1;h.focus({preventScroll:true})}}
 }
 function drawFoot(){
@@ -4235,7 +4301,7 @@ function drawFoot(){
 }
 function footHTML(){
  const z=V.ses,N=z.steps.length;
- if(z.quitAsk){const QUIT={prova:'Sair sem entregar? As respostas deste simulado se perdem.',jump:'Sair do teste? Nenhuma matéria é liberada.',treino:'Sair do treino? O que você respondeu fica salvo.',review:'Sair da revisão? O que você já revisou fica salvo.',deck:'Pausar os cartões? Você poderá continuar de onde parou.'},loss=z.mode==='prova'||z.mode==='jump';
+ if(z.quitAsk){const QUIT={prova:'Retome em Praticar. O relógio continua correndo.',jump:'Sair do teste? Nenhuma matéria é liberada.',treino:'Sair do treino? O que você respondeu fica salvo.',review:'Sair da revisão? O que você já revisou fica salvo.',deck:'Pausar os cartões? Você poderá continuar de onde parou.'},loss=z.mode==='jump';
   return `<span class="small" style="font-weight:600">${QUIT[z.mode]||'Sair da lição? O que você respondeu fica salvo.'}</span><span class="row" style="gap:8px"><button class="btn" data-act="qno">Ficar</button><button class="btn" data-act="qyes"${loss?' style="background:var(--red);color:var(--onState,#fff)"':''}>Sair</button></span>`}
  if(z.res||z.i>=N){
   const trail=Boolean(z.node||z.returnTrail),wrong=z.res?z.res.wrong.length:z.wr.length;
@@ -4296,7 +4362,7 @@ function introPlan(z){const kinds=z.steps.filter(x=>x.k==='concept').map(x=>x.ki
  return 'Você '+(p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0])+'. Cada erro volta sozinho na revisão.'}
 function introHTML(){
  const z=V.ses,n=z.node,s=D[n.d],nq=z.steps.filter(x=>x.k==='q').length;
- return `<div class="intro" style="${gv(n.d)}">${ic(n.d,'l')}<p class="eyebrow" style="margin-top:22px">Unidade ${n.unit+1} · ${esc(s.nome)}</p><h1 style="margin-top:8px">${esc(n.tp)}</h1><div class="facts"><span class="badge n">${nq} ${plural(nq,'questão','questões')}</span>${n.chance?`<span class="badge au">${n.chance}% de índice histórico</span>`:''}<span class="badge n">cerca de ${nodeMin(n)} min</span></div><p class="muted" style="margin:22px auto 0;max-width:46ch">${n.k==='R'?'Dez questões da unidade, começando pelas que você errou. Depois disso, a próxima matéria abre na trilha.':introPlan(z)}</p></div>`;
+ return `<div class="intro" style="${gv(n.d)}">${ic(n.d,'l')}<p class="eyebrow" style="margin-top:22px">Unidade ${n.unit+1} · ${esc(s.nome)}</p><h1 style="margin-top:8px">${esc(n.tp)}</h1><div class="facts"><span class="badge n">${nq} ${plural(nq,'questão','questões')}</span>${n.chance?`<span class="badge au">${n.kx} de ${n.of} provas</span>`:''}<span class="badge n">cerca de ${nodeMin(n)} min</span></div><p class="muted" style="margin:22px auto 0;max-width:46ch">${n.k==='R'?'Dez questões da unidade, começando pelas que você errou. Depois disso, a próxima matéria abre na trilha.':introPlan(z)}</p></div>`;
 }
 function qHTML(x){
  const z=V.ses,prova=z.mode==='prova',sel=prova?z.pk[z.i]:z.sel,chk=!prova&&z.chk,seen=new Set();
@@ -4323,7 +4389,10 @@ function flashHTML(i){
 }
 function pickOpt(i){
  const z=V.ses;if(!z||z.res)return;const st=z.steps[z.i];if(!st||st.k!=='q')return;
- if(z.mode==='prova')z.pk[z.i]=i;else{if(z.chk)return;z.sel=i}
+ if(z.mode==='prova'){
+  if(remaining()<=0){submitProva();return}
+  z.pk[z.i]=i;checkpointExam(z);
+ }else{if(z.chk)return;z.sel=i}
  document.querySelectorAll('#fbody .opt').forEach((b,k)=>{b.classList.toggle('sel',k===i);b.setAttribute('aria-checked',k===i)});
  drawFoot();
 }
@@ -4387,12 +4456,17 @@ function endScreen(){
  </div>`;
 }
 function submitProva(){
- const z=V.ses;if(!z||z.res)return;clearInterval(tick);
+ const z=V.ses;if(!z||z.mode!=='prova'||z.res)return;clearInterval(tick);
+ document.querySelector('.sheet:not(.out)')?.remove();
+ z.quitAsk=false;
+ delete S.exam;
+ z.elapsed=Math.min(z.limit,Date.now()-z.t0);
  let ok=0;const by={},wrong=[];
  let blank=0;z.steps.forEach((st,i)=>{const x=QI(st.id),p=z.pk[i],r=p===x.c;if(p!==undefined)record(x,p);if(r)ok++;else if(p!==undefined)wrong.push({x,p});else blank++;(by[x.d]=by[x.d]||{t:0,ok:0}).t++;if(r)by[x.d].ok++});
- const N=z.steps.length,xp=ok*5;addXP(xp);z.xp=xp;addStop();
- const kept=N-blank>=N/2;if(kept){S.hist.push({k:z.key,lb:z.title,ok,n:N,d:today(),ms:Date.now()-z.t0});if(S.hist.length>60)S.hist=S.hist.slice(-60)}
- if(z.node)S.done[z.node.id]={a:pct(ok,N),d:today()};
+ const N=z.steps.length,xp=ok*5;z.xp=xp;
+ if(N>blank){addXP(xp);addStop()}
+ const kept=N-blank>=N/2;if(kept){S.hist.push({k:z.key,lb:z.title,ok,n:N,d:today(),ms:z.elapsed});if(S.hist.length>60)S.hist=S.hist.slice(-60)}
+ if(z.node&&N>blank)S.done[z.node.id]={a:pct(ok,N),d:today()};
  save();nav();z.res={ok,N,by,wrong,blank,kept};z.subAsk=false;drawFocus(true);
 }
 function reviewQuestion(x,selected){
@@ -4400,7 +4474,7 @@ function reviewQuestion(x,selected){
  return studyDetails(label,`<p class="small muted">${esc(D[x.d].nome)} · questão ${qnum(x)}</p><p>${esc(x.t)}</p><p><b>Resposta certa</b> · ${L4[x.c]}) ${esc(x.a[x.c])}</p>${selected===undefined?'':`<p class="muted">Você marcou ${L4[selected]}.</p>`}${x.why?`<p class="muted">${gloss(x.why,new Set())}</p>`:''}`);
 }
 function provaResult(){
- const z=V.ses,r=z.res,P=pct(r.ok,r.N),cut=Math.ceil(r.N/2),pass=r.ok>=cut,mins=Math.max(1,Math.round((Date.now()-z.t0)/6e4));
+ const z=V.ses,r=z.res,P=pct(r.ok,r.N),cut=Math.ceil(r.N/2),pass=r.ok>=cut,mins=Math.max(1,Math.round(z.elapsed/6e4));
  const order=C.study.map(s=>s.id);
  return `<div class="exam-result">
  <header class="exam-hero${pass?' pass':''}"><div class="xh-score" aria-hidden="true"><b>${r.ok}</b><span>/${r.N}</span></div><div class="xh-text"><h1>${pass?'Meta de acertos atingida':`Faltaram ${cut-r.ok} ${plural(cut-r.ok,'acerto','acertos')} para a meta`}</h1>
@@ -4436,6 +4510,22 @@ GABARITO OFICIAL: ${L4[x.c]}`;
 
 /* ================= EVENTS ================= */
 const ACT={
+ saveToggle(t){t.textContent=$('#save-warning').classList.toggle('compact')?'Não salvo':'Minimizar'},
+ saveRetry(){if(save())toast('Salvo neste aparelho.')},
+ async copyDraft(){
+  const field=$('#dtxt');if(!field)return;
+  try{await navigator.clipboard.writeText(field.value);toast('Texto copiado.')}
+  catch{field.focus();field.select();toast('Texto selecionado. Use Copiar.')}
+ },
+ resumeExam(){resumeExam()},
+ discardExam(){sheet(`<h2>Descartar simulado?</h2><p>As respostas desta tentativa serão apagadas.</p><div class="row" style="margin-top:20px;gap:12px"><button class="btn" data-close>Cancelar</button><button class="btn" data-act="discardConfirmed">Descartar</button></div>`)},
+ discardConfirmed(){delete S.exam;save();render()},
+ subjects(){sheet(`<h2>Matérias</h2><p class="small muted">Na ordem da prova</p><ul class="study-list">${C.study.map(s=>`<li><button class="pick-row" data-subj="${s.id}">${ic(s.id,'s')} <span>${esc(s.nome)}</span>${I.chr}</button></li>`).join('')}</ul>`)},
+ diagnostic(){
+  const items=C.study.map(s=>({s,p:progress(s.id)})).filter(x=>x.p.done<3)
+   .sort((a,b)=>b.s.q-a.s.q).flatMap(({s,p})=>fresh(explorePool(s.id)).filter(q=>!(q.id in S.ans)).slice(0,3-p.done));
+  startTreino(items.slice(0,10),'Treino de diagnóstico');
+ },
  session(){V.daySes=true;const f=dayQueue().q[0];if(!f)return;if(f.k==='rev')startReview();else startNode(f.n)},
  review(){startReview()},
  sim80(){startProva({items:simItems(80,null,d=>pool(d).filter(x=>x.ex)),title:'Simulado FGV',key:'sim80'})},
@@ -4466,9 +4556,9 @@ const ACT={
  welcome(){S.seen=1;save();startNode(curNode())},
  onbdone(t){S.seen=1;S.goal=Math.max(1,Math.min(12,+t.dataset.g||4));save();nav();startNode(curNode())},
  later(){S.seen=1;save()},
- fclose(){const z=V.ses;if(!z)return;const N=z.steps.length;if(!z.res&&z.i<N&&((z.mode==='prova'&&Object.keys(z.pk).length)||(z.mode!=='prova'&&z.i>0))){z.quitAsk=true;drawFoot()}else closeSession()},
+ fclose(){const z=V.ses;if(!z)return;const N=z.steps.length;if(!z.res&&z.i<N&&(z.mode==='prova'||z.i>0)){z.quitAsk=true;drawFoot()}else closeSession()},
  qno(){V.ses.quitAsk=false;drawFoot()},
- qyes(){closeSession()},
+ qyes(){if(V.ses.mode==='prova')save();closeSession()},
  check(){checkQ()},
  cont(){advance()},
  flip(){flipCard()},
@@ -4493,7 +4583,7 @@ const ACT={
  jump(t){startJump(t.dataset.u)},
  units(){unitsSheet()},
  gounit(t){const d=t.dataset.u;V.open=V.open||{};V.open[d]=true;rTrilha(false);requestAnimationFrame(()=>{const b=document.querySelector(`.unit[data-unit="${d}"] .ubanner`);if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})})},
- chance(){sheet(`<h2>Frequência nas provas</h2><p class="small muted">Para cada tema, contamos as provas em que apareceu. O percentual ajustado divide o número de ocorrências mais 0,5 pelo número de provas da matéria mais 1. Assim, 16 de 16 vira 97%. A próxima prova pode ser diferente.</p><button class="btn pri" data-close>Entendi</button>`)},
+ chance(){sheet(`<h2>Frequência nas provas</h2><p class="small muted">“14 de 16 provas” significa que o tema apareceu em 14 dos 16 exames analisados para a matéria. Contamos cada exame uma única vez, mesmo que tenha várias questões do tema. A próxima prova pode ser diferente.</p><button class="btn pri" data-close>Entendi</button>`)},
  unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){const dy=n.getBoundingClientRect().top-y0;tailFit(curY()+dy);studyScroller().scrollBy(0,dy);n.focus({preventScroll:true})}},
  all(t){V.all=t.dataset.k;rExplorar();scrollStudy()},
  allx(){const k=V.all;V.all=null;V.quick=k;rExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
@@ -4535,7 +4625,7 @@ const ACT={
  resetno(){V.resetAsk=false;render()},
  'projection-method'(){const details=$('#projecao-metodo');details.open=true;details.querySelector('summary').focus({preventScroll:true});details.scrollIntoView({block:'nearest'})},
  tocur(){if(V.tab!=='trilha'){go('trilha');return}scrollTrail(matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')},
- resetyes(){const keep=S.goal;S={goal:keep,seen:1};try{localStorage.removeItem(PV)}catch(e){}migrate();save();V.resetAsk=false;render();toast('Progresso apagado.')}
+ resetyes(){const keep=S.goal;S={goal:keep,seen:1};try{localStorage.removeItem(PV)}catch(e){}migrate();const saved=save();V.resetAsk=false;render();if(saved)toast('Progresso apagado.')}
 };
 document.addEventListener('click',e=>{
  if(e.target.closest('a'))return;
@@ -4572,10 +4662,14 @@ document.addEventListener('keydown',e=>{
  if(!V.ses||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.sheet:not(.out)'))return;
  if(document.activeElement.matches('textarea,input,select,a,[data-act=star]'))return;
  const z=V.ses,st=z.steps[z.i],k=e.key.toLowerCase();
- if(z.quitAsk||z.subAsk)return;
+ if(z.quitAsk||z.subAsk||e.isComposing)return;
+ if(e.repeat&&(k==='enter'||k===' ')){e.preventDefault();return}
+ // Preserve native activation. Enter must never submit a different focused option.
+ if((k==='enter'||k===' ')&&e.target.closest('button,summary'))return;
+ if(k==='enter'&&e.target.id==='fcard'){e.preventDefault();flipCard();return}
+
  if(st&&st.k==='q'&&!z.res&&k.length===1){const i='abcd'.indexOf(k)>-1?'abcd'.indexOf(k):'1234'.indexOf(k);if(i>-1){pickOpt(i);e.preventDefault();return}}
  if(st&&st.k==='flash'&&!z.res){if(k===' '){flipCard();e.preventDefault();return}if(z.flip&&(k==='arrowleft'||k==='1')){markFlash(false);return}if(z.flip&&(k==='arrowright'||k==='2')){markFlash(true);return}}
- if(k==='enter'){const b=$('#ffoot .btn.pri:not([disabled])');e.preventDefault();if(b)b.click();return}
  if(z.mode==='prova'&&!z.res){if(k==='arrowright')ACT.pnext();else if(k==='arrowleft')ACT.pprev()}
 });
 window.addEventListener('hashchange',()=>{if(V.ses)return;const h=location.hash.slice(1),tab=OLDTAB[h]||h;
