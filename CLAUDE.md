@@ -7,7 +7,10 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 ## Arquitetura
 - **Sem build.** Tudo em `index.html` (~470 KB: CSS + JS num arquivo só, sem `<html>`/doctype — não adicionar doctype, o layout conta com isso).
 - **Só tema escuro** (decisão do dono, 12/12): a versão clara foi removida. Não reintroduzir `prefers-color-scheme: light` nem variantes claras.
-- Dados: `questoes.json` (1.022 questões reais FGV, Exames XXXIII–XLVII; campos `d` matéria, `tp` tema, `ex`, `a[]`, `c` certa, `w{letra:comentário}`, `why`, `law`), `conteudo.json`, `casos.json` (Dossiês).
+- Dados: `questoes.json` (1.513 questões: 1.250 reais da FGV, Exames XXXII–XLVII, e 263 autorais do Magna, `src:"magna"`; campos `d` matéria, `tp` tema, `ex`, `a[]`, `c` certa, `w{letra:comentário}`, `why`, `law`, `url` fonte oficial, `xp:1` prova que chegou depois), `conteudo.json`, `casos.json` (Dossiês).
+- **Trilha e Explorar não repetem questões** (pedido do dono, 13/12): `splitTopics` reserva 1 em cada 3 por tema para o Explorar; as questões com `trail:true` ficam na Trilha. As outras autorais e as de `xp` ficam no Explorar. O Caderno de erros reúne os dois grupos. A página da matéria, o treino por tema, o Treino rápido e as Questões do Praticar usam `explorePool`; lições, revisões de unidade, teste para pular e simulados da trilha usam `trailPool`; Simulados e Provas anteriores usam tudo. Toda matéria tem pelo menos 29 questões no Explorar. A ordem das etapas fica em `conteudo.json.prov.ordem`: não recalcular, senão a trilha de quem já começou muda.
+- **Flashcards:** 1.000, exatamente 50 por matéria, `[d, pergunta, resposta]`, todos com a fonte entre parênteses no fim (o cartão mostra a fonte em linha própria, `flashAnswer`). A revisão, as rodadas e os favoritos usam `flashIds`. O histórico antigo usa a posição na lista, por isso é preciso **nunca apagar nem reordenar**; corrigir no lugar e pôr novos no fim. Conteúdo só de fonte oficial (Planalto, STF, STJ, TST, TSE, OAB; em Filosofia, a obra ou a Stanford Encyclopedia).
+- Chance de cair (`prov.by`): `round((k+0,5)/(of+1)*100)`, k = provas em que o tema caiu, of = provas em que a matéria existe. A questão 41-65 foi retirada porque três alternativas vieram corrompidas. Quatro outras questões reais ficaram de fora por estarem desatualizadas: 41-36, 32-23, 32-30 e 32-31.
 - Fontes locais em `fonts/` (Newsreader = títulos e números grandes; Geist = interface, rótulos e datas; Geist Mono só em poucos números). Sem Google Fonts.
 - `models/` e `img/`: montanha 3D (three.js) e imagens.
 - Estado em `localStorage['oab48']` (objeto `S`: `ans`, `srs`, `xp`, `done{nodeId:{a,d}}`, `day`, `goal`, `seen`, `tv`, `cases`…). Sincroniza com a conta quando `Sync.ref` existe.
@@ -50,6 +53,8 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 - Checar: nada vaza na horizontal, nenhum título cortado, alvos de toque com 44 px ou mais, foco do teclado não se perde, tocar não faz a página pular (medir layout-shift e scrollTop antes/depois), folhas/quiz animam e fecham.
 
 ## Pendências conhecidas
+- **Jornada de trabalho:** a EC 141 (16/10/2026) baixou o limite semanal para 42 h dois meses depois de publicada e 40 h um ano depois disso. O resumo e os números de Trabalho ainda dizem 44 h; aguarda decisão do dono, conforme a data de corte do edital.
+- A validação jurídica é parcial. As 100 questões de fixação da Trilha são autorais, identificadas por trail:true. Exigir revisão de conteúdo e conferência das fontes em novas edições. Filosofia está sem flashcard de Bobbio e da Escola da Exegese (faltou fonte confiável).
 - Confirmar no iPhone o rodapé após reinstalar.
 - Revisar o texto do dossiê de Ética; publicar os outros 19 aos poucos. A Pista 2 ("A prova nos autos") adianta o veredito: há uma proposta de texto aguardando o dono.
 - Não feitos: Progresso com variação e 7/30 dias; "Ver todos" com filtros no Explorar.

@@ -28,7 +28,7 @@ Levar o aluno da primeira matéria até a prova por uma trilha guiada: lições,
 ## Operating Context
 
 - Exame da OAB, 1ª fase, banca FGV. Próximo exame na mira: 48º, em 10/01/2027; o público também olha para 2027.
-- Banco com 1.022 questões de 13 exames (XXXIII a XLVII), com gabarito, explicação e base legal.
+- Banco com 1.250 questões reais de 16 exames (XXXII a XLVII) e 263 autorais, com gabarito, explicação e base legal; 1.000 flashcards, 50 por matéria, com a fonte.
 - Publicado no GitHub Pages (epistacio.github.io/magna), sem conta e sem servidor; o progresso fica no aparelho.
 
 ## Capabilities and Constraints

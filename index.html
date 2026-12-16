@@ -453,6 +453,8 @@ summary{cursor:pointer;font-weight:500;color:var(--blue);font-size:15px;min-heig
 .face .txt{flex:1;display:grid;place-items:center;text-align:center;font-size:clamp(21px,2.6vw,27px);font-weight:650;letter-spacing:-.02em;line-height:1.35;padding:16px 0;font-family:var(--display)}
 .face.b .txt{font-weight:500;font-size:clamp(18px,2.2vw,21px);font-family:var(--font)}
 .fhint{text-align:center;font-size:13px;color:var(--ink3)}
+.face .fsrc{display:block;margin-top:14px;font:500 14px/1.45 var(--font);letter-spacing:0;color:var(--ink2)}
+:where(.btn)>svg{width:18px;height:18px;flex:none}
 .done{text-align:center;padding-top:clamp(16px,5vh,48px)}
 .burst{position:relative;width:120px;height:120px;margin:0 auto}
 .burst .ring.score{position:absolute;inset:0;animation:medal .5s cubic-bezier(.2,1.4,.4,1) both}
@@ -2263,7 +2265,7 @@ header.top .topin,#tabw{
 .study-shell .setup,.disc-sheet .card{background:var(--panel-light);box-shadow:var(--rim)}
 .study-shell .setup :is(.switch-row,.pick-row){background:#abcaff09;border-color:#b2ceff3b}
 .setup .segc{display:flex}
-.setup .segc button{flex:1;font-size:16px}
+.setup .segc button{flex:1;font-size:16px;text-align:center}
 .switch-row[aria-checked=true] .sw{background:#3377cc}
 .trail3 .trail-stick{background:linear-gradient(135deg,#152746f7,#0d1931f7);border-color:#b8d9ff30;box-shadow:var(--rim)}
 .trail3 .ts-unit b{color:#fff3db}
@@ -2327,6 +2329,22 @@ header.top .topin,#tabw{
  .onb .gc-m{min-height:32px}
 }
 
+.card-tools{display:flex;justify-content:flex-end}
+.card-tools button,.fcard .fsrc,.subjects-pick label{display:flex;align-items:center;gap:9px;min-height:44px}
+.card-tools button{font-size:14px;color:var(--ink2);padding:0 12px}
+.card-tools span{font-size:24px;color:var(--gold)}
+.face .fsrc,.sheet .fsrc{color:var(--blue);text-decoration:underline;text-underline-offset:3px;justify-content:center;overflow-wrap:anywhere}
+.subjects-pick{max-height:48vh;overflow:auto;margin:14px 0}
+.subjects-pick label{border-bottom:1px solid var(--line);font-size:15px}
+.subjects-pick input{width:19px;height:19px;accent-color:var(--blue)}
+.study-shell .pick-row{margin:6px 0 16px;width:100%;min-height:56px;gap:10px}
+.study-shell .pick-row span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.setup .segc{width:100%;height:auto;display:flex;flex-wrap:wrap;border-radius:18px}
+.setup .segc button{min-width:44px;min-height:44px;padding-inline:8px;font-size:14px}
+.setup .segc:empty{display:none}
+.setup button[data-act="examMode"]{flex:1 1 auto}
+.explain .law a{display:block;padding:12px 0;color:var(--blue);text-decoration:underline}
+.study-shell .setup{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 </style>
 
 <div class="bgfx" aria-hidden="true"><i class="au au2"></i><i class="au au3"></i><i class="au grn"></i></div>
@@ -2442,6 +2460,9 @@ function migrate(){
  if(!S.v){Object.entries(S.ans).forEach(([id,v])=>{if(v===0&&!S.srs['q:'+id])S.srs['q:'+id]=[1,t]})}
  S.cases=S.cases&&typeof S.cases==='object'?S.cases:{};S.cases.byId=S.cases.byId||{};S.cases.version=1;if(!('rankSeen' in S.cases))S.cases.rankSeen=0;if(!('form' in S.cases))S.cases.form=null;
  S.v=2;
+ S.stars??={};S.rounds??={};
+ delete S.ans['41-65'];delete S.srs['q:41-65'];
+ moveCardHistory();
 }
 migrate();
 const Sync={ref:null,busy:false,again:false,timer:null};
@@ -2498,13 +2519,13 @@ const INT=[0,1,3,7,15,30];
 function srsHit(key,ok){const t=today(),cur=S.srs[key];let b=cur?cur[0]:0;
  if(ok){b=!cur&&key[0]==='f'?2:Math.min(5,b+1);if(key[0]==='q'&&b>=4){delete S.srs[key];return}S.srs[key]=[b,t+INT[b]]}
  else S.srs[key]=[1,t+1]}
-function dueKeys(){const t=today();return Object.keys(S.srs).filter(k=>S.srs[k][1]<=t&&(k[0]==='q'?QI(k.slice(2)):C.flash[+k.slice(2)]))}
+function dueKeys(){const t=today();return Object.keys(S.srs).filter(k=>S.srs[k][1]<=t&&(k[0]==='q'?QI(k.slice(2)):C.flashIds.includes(k.slice(2))))}
 const REV_EACH=15; // uma rodada de revisão: até 15 questões e 15 cartões
 const revSize=()=>{const ks=dueKeys(),q=ks.filter(k=>k[0]==='q').length;return Math.min(REV_EACH,q)+Math.min(REV_EACH,ks.length-q)};
 function nextDue(){const t=today();const ds=Object.values(S.srs).map(v=>v[1]).filter(v=>v>t);return ds.length?Math.min(...ds)-t:null}
 function record(x,pick){const ok=pick===x.c;S.ans[x.id]=ok?1:0;const k='q:'+x.id;if(!ok||S.srs[k])srsHit(k,ok);return ok}
-function fmarkSRS(i,ok){srsHit('f:'+i,ok)}
-const mastered=d=>C.flash.reduce((a,c,i)=>a+((d==='all'||c[0]===d)&&S.srs['f:'+i]&&S.srs['f:'+i][0]>=3?1:0),0);
+function fmarkSRS(i,ok){srsHit(cardKey(i),ok)}
+const mastered=d=>C.flash.reduce((a,c,i)=>a+((d==='all'||c[0]===d)&&S.srs[cardKey(i)]&&S.srs[cardKey(i)][0]>=3?1:0),0);
 
 /* path */
 function buildPath(){
@@ -2514,7 +2535,9 @@ function buildPath(){
   const qs=QBY[d]||[];if(!qs.length)return;
   const cnt={};qs.forEach(x=>cnt[x.tp]=(cnt[x.tp]||0)+1);
   const pr=Object.fromEntries((C.prov.by[d]||[]).map(r=>[r.tp,r.chance])),pk=Object.fromEntries((C.prov.by[d]||[]).map(r=>[r.tp,r]));
-  const temas=Object.keys(cnt).sort((a,b)=>(pr[b]||0)-(pr[a]||0)||cnt[b]-cnt[a]);
+  // A ordem das etapas é fixa (prov.ordem): chance recalculada não troca a trilha de quem já começou.
+  const fixa=(C.prov.ordem||{})[d]||[],pos=tp=>{const i=fixa.indexOf(tp);return i<0?99:i};
+  const temas=Object.keys(cnt).sort((a,b)=>pos(a)-pos(b)||(pr[b]||0)-(pr[a]||0)||cnt[b]-cnt[a]);
   const u={d,idx:UNITS.length,nodes:[]};
   temas.forEach((tp,i)=>u.nodes.push({k:'L',id:'L:'+d+':'+tp,d,tp,n:cnt[tp],chance:pr[tp]||null,i,unit:u.idx,...(pk[tp]?{kx:pk[tp].k,of:pk[tp].of}:{})}));
   u.nodes.push({k:'R',id:'R:'+d,d,tp:'Revisão de '+short(d),n:10,unit:u.idx,i:temas.length});
@@ -2535,7 +2558,9 @@ function canStartNode(n){
 function pace(){const left=PATH.filter(n=>!S.done[n.id]).length,dl=Math.max(1,daysLeft()-3);return{left,per:Math.max(1,Math.ceil(left/dl))}}
 
 /* A cada três questões do tema, a segunda fica no Explorar. A divisão
-   precede o sorteio e independe das respostas ou do aparelho. */
+   precede o sorteio e independe das respostas ou do aparelho. Questões
+   autorais (src magna) e provas que chegaram depois (xp) vão inteiras para
+   o Explorar sem mudar a conta das outras, para a trilha de ninguém mudar. */
 const exploreIds=new Set();
 function splitTopics(){
  exploreIds.clear();
@@ -2543,7 +2568,8 @@ function splitTopics(){
  for(const list of Object.values(QBY)){
   const counts=new Map();
   for(const x of list.slice().sort((a,b)=>byId.compare(a.id,b.id))){
-   if(x.src==='magna'){exploreIds.add(x.id);continue}
+   if(x.trail)continue;
+   if(x.src==='magna'||x.xp){exploreIds.add(x.id);continue}
    const i=counts.get(x.tp)||0;
    if(i%3===1)exploreIds.add(x.id);
    counts.set(x.tp,i+1);
@@ -2551,7 +2577,8 @@ function splitTopics(){
  }
 }
 const inExplore=x=>exploreIds.has(x.id);
-const explorePool=(d,tp)=>pool(d,tp).filter(inExplore);
+// Explorar e Praticar nunca repetem a trilha; simulados e provas anteriores usam todas.
+const explorePool=(d,tp,wrong)=>pool(d,tp,wrong).filter(inExplore);
 const trailPool=(d,tp)=>pool(d,tp).filter(x=>!inExplore(x));
 /* question pickers */
 const pool=(d,tp,wrong)=>(d==='all'?Q:(QBY[d]||[])).filter(x=>(!tp||x.tp===tp)&&(!wrong||S.ans[x.id]===0));
@@ -2564,7 +2591,7 @@ function simItems(n,subs,questions=pool){
  const order=C.study.map(s=>s.id);
  return quota.flatMap(x=>fresh(questions(x.d)).slice(0,x.k)).sort((a,b)=>order.indexOf(a.d)-order.indexOf(b.d));
 }
-function pickFlash(d,n){const t=today();const ix=C.flash.map((c,i)=>i).filter(i=>d==='all'||C.flash[i][0]===d);const sc=i=>{const v=S.srs['f:'+i];return !v?1:v[1]<=t?0:2};return shuffle(ix).sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
+function pickFlash(d,n){const t=today();const ix=C.flash.map((c,i)=>i).filter(i=>d==='all'||C.flash[i][0]===d);const sc=i=>{const v=S.srs[cardKey(i)];return !v?6:v[1]<=t?v[0]:7+v[0]};return shuffle(ix).sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
 function bestEss(s,tp,i){const w=norm(tp).split(/[^a-z0-9]+/).filter(x=>x.length>3);let best=null,bs=0;
  s.essencial.forEach(e=>{const t=norm(e.t),p=norm(e.p);let sc=0;w.forEach(x=>{const r=x.slice(0,6);if(t.includes(r))sc+=3;else if(p.includes(r))sc+=1});if(sc>bs){bs=sc;best=e}});
  return bs>=2?best:null}
@@ -2577,8 +2604,8 @@ function lessonSteps(n){
  // Sem resumo do próprio tema: uma noção geral da matéria, dita como tal (nunca fingindo ser do tema).
  else if(!(notes&&notes.length)&&s.essencial.length){const g=s.essencial[n.i%s.essencial.length];st.push({k:'concept',kind:'base',t:g.t,p:g.p})}
  if(notes&&notes.length&&!(e&&overlap(e.t+' '+e.p,notes.join(' '))>.55))st.push({k:'concept',kind:'hot',t:'O que mais cai em '+n.tp,list:notes});
- let qs=fresh(trailPool(n.d,n.tp)).slice(0,5);
- if(qs.length<5)qs=qs.concat(fresh(trailPool(n.d).filter(x=>x.tp!==n.tp)).slice(0,5-qs.length));
+ const qs=fresh(trailPool(n.d,n.tp)).slice(0,5);
+
  const tips=[...s.macetes.map(m=>({k:'tip',kind:'mac',t:m.t,p:m.p})),...s.pegadinhas.map(p=>({k:'tip',kind:'peg',t:'Pegadinha da FGV',p}))];
  // Tips and flashcards only when they are about this topic; nothing beats an off-topic card.
  const w=topicWords(n.tp),need=Math.min(2,w.length),tip=tips.map(t=>[topicScore(t.t+' '+t.p,w),t]).filter(a=>a[0]>=need).sort((a,b)=>b[0]-a[0])[0];
@@ -2702,7 +2729,7 @@ function hello(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom 
 function nodeBlurb(n){
  if(n.k==='S')return `${n.n} questões na proporção da prova, com cronômetro. Mostra se você já está na linha dos 40 acertos.`;
  if(n.k==='R')return `Dez questões de ${short(n.d)}, começando pelas que você errou. Fecha a unidade.`;
- return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de chance de cair`:''}. Leitura rápida e 5 questões reais da FGV, com prioridade para este tema.`;
+ return `Unidade ${n.unit+1}${n.chance?` · ${n.chance}% de índice histórico`:''}. Leitura rápida e 5 questões deste tema.`;
 }
 const topicAttrs=r=>`data-topic="${esc(r.tp)}" data-d="${esc(r.d)}"`;
 function poster(s){const p=questionStats(explorePool(s.id)),v=String(C.study.indexOf(s)+1).padStart(2,'0');return `<button class="poster ph" style="${gv(s.id)}" data-subj="${s.id}"><span class="vol">Vol. ${v}</span><b>${esc(s.nome)}</b><span>${s.q} na prova · ${p.done>=5?pct(p.ok,p.done)+'% de acerto':p.total+' questões'}</span><span class="pb"><i style="width:${pct(p.done,p.total)}%"></i></span></button>`}
@@ -2715,7 +2742,7 @@ function dayQueue(){
  if(due&&S.revDay!==today()){const n=revSize();q.push({k:'rev',t:'Revisão do que voltou',m:n<due?`${n} dos ${due} itens que você errou ou está fixando`:`${due} ${plural(due,'item','itens')} que você errou ou está fixando`,min:Math.max(3,Math.ceil(n*.6)),size:n})}
  for(const n of PATH){if(q.length>=Math.max(left,1))break;if(S.done[n.id])continue;
   const min=nodeMin(n);
-  q.push({k:n.k,n,t:n.k==='L'?n.tp:n.tp,m:n.k==='S'?`${n.n} questões com cronômetro`:n.k==='R'?`${short(n.d)} · 10 questões`:`${short(n.d)}${n.chance?` · ${n.chance}% de chance de cair`:''}`,min})}
+  q.push({k:n.k,n,t:n.k==='L'?n.tp:n.tp,m:n.k==='S'?`${n.n} questões com cronômetro`:n.k==='R'?`${short(n.d)} · 10 questões`:`${short(n.d)}${n.chance?` · ${n.chance}% de índice histórico`:''}`,min})}
  return {left,q,min:q.reduce((a,x)=>a+x.min,0)};
 }
 // Paisagens da montanha por unidade, na ordem do PATH (as mesmas seis da trilha 3D): base, floresta, vale, paredões, planalto, gelo.
@@ -2735,14 +2762,14 @@ function rHoje(){
  const revMore=due&&S.revDay===today()?`<div class="hj-rev"><span>${due} ${plural(due,'item ainda espera','itens ainda esperam')} na revisão de hoje</span><button class="link" data-act="review">Revisar mais ${revSize()}</button></div>`:'';
  const wd=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(/^./,c=>c.toUpperCase());
  const nd=first?.n,qn=!nd?0:nd.k==='S'?nd.n:nd.k==='R'?10:5;
- const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Chance de cair',nd.chance,'%']:first.k==='rev'?['Itens',first.size,first.size<due?` de ${due}`:'']:null].filter(Boolean):[];
+ const facts=first?[['Tempo',first.min,' min'],qn?['Questões',qn,'']:null,nd?.chance?['Índice histórico',nd.chance,'%']:first.k==='rev'?['Itens',first.size,first.size<due?` de ${due}`:'']:null].filter(Boolean):[];
  const alt=N?done/N:0;
  app.innerHTML=`<section class="study-today atlas-today" aria-label="Hoje">
   <header class="atlas-header"><h1>${hello()}${NAME?', '+esc(NAME):''}</h1><p class="dateline"><span>${esc(wd)}</span><span>${days?`${days} ${plural(days,'dia','dias')} para a prova`:`Prova em ${dia}`}</span></p></header>
   <section class="atlas-hero" aria-labelledby="hj-t">
    <div class="atlas-session"><p class="atlas-subject">${first?.k==='rev'?I.redo:I.lotus} ${esc(subject)}</p>
    <h2 id="hj-t">${esc(first?.t||'Você chegou ao topo')}</h2>
-   ${facts.length?`<dl class="hj-facts">${facts.map(([k,v,u])=>`<div${k==='Chance de cair'?' class="ch"':''}><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>`:''}
+   ${facts.length?`<dl class="hj-facts">${facts.map(([k,v,u])=>`<div${k==='Índice histórico'?' class="ch"':''}><dt>${k}</dt><dd>${v}<small>${u}</small></dd></div>`).join('')}</dl>`:''}
    <button class="btn lg hj-go" data-act="${first?'session':'sim80'}"><span>${cta}</span>${I.chr}</button></div>
    <button class="atlas-map" data-tab="trilha"><img src="img/alvorada.webp" width="1536" height="1024" fetchpriority="high" alt=""><span class="alt-head"><strong>${done?land:'Base da montanha'}</strong><span>${done} de ${N} etapas</span></span><span class="alt" aria-hidden="true"><i style="--p:${alt.toFixed(3)}"></i></span><span class="atlas-map-meta"><span>Base</span><span>Ver trilha ${I.chr}</span><span>Cume</span></span></button>
   </section>
@@ -3174,7 +3201,7 @@ const nodes=T.map(()=>{const el=document.createElement('div');el.className='mtn'
 const sheet=sc.querySelector('.mtsheet'),ann=sc.querySelector('.mtann'),finEl=sc.querySelector('.mtfin'),sm=sc.querySelector('.mtsum');
 const ICON={L:I.lotus,R:I.scale,S:I.flag};
 function drawNodes(land){T.forEach((e,i)=>{const el=nodes[i],dn=S.done[e.id],st=i<tp?(dn&&dn.a<50?'done weak':'done'):i===tp?'cur':'lock',side=SP[i].x<0?'l':'r';
-  const sub=dn?(dn.j?'Pulada pelo teste':`${dn.a}% de acerto${dn.a<50?' · reforçar':''}`):e.k==='S'?`${e.node.n} questões · cronômetro`:e.k==='R'?'Revisão · 10 questões':e.node.chance?`${e.node.chance}% de chance de cair`:'5 questões reais';
+  const sub=dn?(dn.j?'Pulada pelo teste':`${dn.a}% de acerto${dn.a<50?' · reforçar':''}`):e.k==='S'?`${e.node.n} questões · cronômetro`:e.k==='R'?'Revisão · 10 questões':e.node.chance?`${e.node.chance}% de índice histórico`:'5 questões';
   el.className=`mtn ${st}${land===i?' landing':''}`;
   el.innerHTML=`<button class="mtd ${i<tp?'done':i===tp?'cur':''}" ${i<=tp?`data-node="${esc(e.id)}"`:'tabindex="-1" aria-disabled="true"'} aria-label="${esc(e.t)}${i<tp?', concluída':i===tp?', próxima etapa':', bloqueada'}">${ICON[e.k]||I.lotus}${i>tp?`<span class="mtlock">${I.lock}</span>`:''}</button>
   <span class="mtl ${side}"><b>${esc(e.t)}</b><span>${sub}</span>${i===tp?`<button class="mtgo" data-node="${esc(e.id)}">${dn?'Refazer':'Começar'}${I.chr}</button>`:''}</span>
@@ -3376,7 +3403,7 @@ function scrollTrail(behavior){
 function nodeHTML(n,g,cur){
  const done=S.done[n.id],isCur=cur&&cur.id===n.id,k=n.id==='S:final'?0:Math.sin(g*.85),side=k>.05?'ll':'lr',fresh=trailFresh&&g+1>=trailFresh[0]&&g+1<trailFresh[1];
  const icon=n.k==='L'?I.lotus:n.k==='R'?I.scale:I.flag;
- const weak=done&&done.a<50,sub=done?(done.j?'Pulada pelo teste':`${done.a}% de acerto${weak?' · reforçar':''}`):n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.chance}% de chance de cair`:'5 questões reais',isChance=!done&&n.k!=='S'&&n.k!=='R'&&!!n.chance;
+ const weak=done&&done.a<50,sub=done?(done.j?'Pulada pelo teste':`${done.a}% de acerto${weak?' · reforçar':''}`):n.k==='S'?`${n.n} questões · cronômetro`:n.k==='R'?'Revisão · 10 questões':n.chance?`${n.chance}% de índice histórico`:'5 questões',isChance=!done&&n.k!=='S'&&n.k!=='R'&&!!n.chance;
  const state=done?'concluída':isCur?'próxima etapa':'ainda à frente';
  return `<button class="node ${side} ${done?'done':isCur?'':'upcoming'} ${weak?'weak':''} ${isCur?'cur':''} ${fresh?'fresh':''} ${n.k==='S'?'big':''}" style="order:${-g};--k:${k.toFixed(2)};--ak:${Math.abs(k).toFixed(2)}${n.k==='S'?';--g1:#d8b46a;--g2:#a8843f':''}" ${isCur?`data-node="${esc(n.id)}" aria-current="step"`:`data-act="pop" data-n="${esc(n.id)}"`} aria-label="${esc(n.tp)}, ${state}, ${sub}"><span class="dot" data-i="${g+1}" data-u="${n.k==='S'?'S':n.d}">${icon}${isCur?'<span class="halo" aria-hidden="true"></span>':''}</span><span class="lab"><span class="nl">${esc(n.tp)}</span><span class="ns">${isChance?`<span class="ch">${sub}</span>`:sub}</span>${isCur?'<span class="tag">Começar</span>':''}</span></button>`;
 }
@@ -3393,7 +3420,7 @@ function lockSheet(d){
  const u=UNITS.find(x=>x.d===d);if(!u)return;const prev=UNITS[u.idx-1],last=prev.nodes[prev.nodes.length-1],cu=curNode()?.unit??0;
  const skip=UNITS.filter(x=>x.idx>=cu&&x.idx<u.idx),per=jumpPer(skip),nq=skip.length*per;
  sheet(`<p class="dateline"><span>Unidade ${u.idx+1}</span><span>${D[d].q} questões na prova</span></p><h2 style="margin-top:6px">${esc(D[d].nome)}</h2><p class="muted" style="margin-top:8px">Abre depois de “${esc(last.tp)}”.</p>
- <p class="dateline lk-head"><span>Temas</span><span>Chance de cair</span></p><ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.chance}%</span>`:''}</li>`).join('')}</ol>
+ <p class="dateline lk-head"><span>Temas</span><span>Índice histórico</span></p><ol class="lk-themes">${u.nodes.filter(n=>n.k==='L').map(n=>`<li><span>${esc(n.tp)}</span>${n.chance?`<span class="num">${n.chance}%</span>`:''}</li>`).join('')}</ol>
  ${(()=>{const ix=caseForSubject(d);return ix?`<p class="small muted" style="margin-top:16px">Dossiê desta matéria: “${esc(ix.title)}”</p>${caseChip(ix.id,'',true)}`:''})()}
  <p class="small" style="margin-top:16px">Para pular até aqui, faça um teste de ${nq} questões de ${skip.length===1?esc(D[skip[0].d].nome):`${skip.length} matérias, de ${esc(short(skip[0].d))} a ${esc(short(skip[skip.length-1].d))}`}${skip.length>1?`, ${per} de cada`:''}. ${skip.length>1?`Cada matéria em que você acertar ${jumpNeed(per)} de ${per} fica marcada na trilha; passando em todas, esta unidade abre. As outras seguem na trilha, na ordem de sempre.`:`Acertando ${jumpNeed(nq)}, as etapas dela ficam marcadas e esta unidade abre. Se não chegar lá, a trilha continua de onde estava.`}</p>
  <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="jump" data-u="${d}">Fazer teste de ${nq} questões</button><button class="btn" data-subj="${d}">Estudar pelo Explorar</button></div>`);
@@ -3489,8 +3516,8 @@ function fillExplorar(){
  if(V.q.trim().length>=2){box.innerHTML=searchHTML(V.q);return}
  if(V.all){rExplorar();return}
  const top=C.prov.top.slice().sort((a,b)=>b.chance-a.chance);
- const wc=(r,extra,rank)=>`${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.chance}<small>%</small></b><em>chance</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))}</span></span>`;
- const t10=(r,k)=>`${k+1}º: ${r.tp}, ${D[r.d].nome}, ${r.chance}% de chance de cair. Treinar tema`;
+ const wc=(r,extra,rank)=>`${rank?`<i class="rk" aria-hidden="true">${String(rank).padStart(2,'0')}</i>`:''}<span class="chance"><b>${r.chance}<small>%</small></b><em>índice</em></span><span><span class="t${r.tp.length>44?' xl':r.tp.length>28?' l':''}">${esc(r.tp)}</span><span class="m"${extra||''}>${esc(extra?D[r.d].nome:short(r.d))} · ${r.k}/${r.of}</span></span>`;
+ const t10=(r,k)=>`${k+1}º: ${r.tp}, ${D[r.d].nome}, presente em ${r.k} de ${r.of} exames. Treinar tema`;
   const nm=k=>NOTES.filter(n=>n.kind===k).length;
  const quick=V.quick||'';
  const sections={
@@ -3501,14 +3528,14 @@ function fillExplorar(){
  };
  box.innerHTML=`
  ${lane('Matérias','Na ordem da prova',C.study.filter(s=>(QBY[s.id]||[]).length).map(poster).join(''),'lane-m')}
- ${lane('Top 10 temas da prova','Chance de pelo menos uma questão no '+esc(C.meta.edicao),top.slice(0,10).map((r,k)=>`<button class="top10" ${topicAttrs(r)} aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
+ ${lane('Top 10 temas da prova','Índice ajustado e frequência nas provas anteriores',top.slice(0,10).map((r,k)=>`<button class="top10" ${topicAttrs(r)} aria-label="${esc(t10(r,k))}"><span class="wcard ph" style="${gv(r.d)}">${wc(r,'',k+1)}</span></button>`).join(''),'lane-top')}
  ${caseArchiveLane()}
- ${lane('Provas anteriores',`Simulados com as provas reais, com cronômetro como no dia.${examGap()}`,exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">${b?'Sua melhor nota':'Exame de Ordem'}</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn fit" style="--w:${romanW(e.ex).toFixed(3)}">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões</span></button>`}).join(''),'lane-ex')}
+ ${lane('Provas anteriores',`Cadernos com menos de 80 questões são parciais. A meta equivale à metade dos itens disponíveis.${examGap()}`,exams().map(e=>{const b=S.hist.filter(h=>h.k==='ex:'+e.ex).sort((a,c)=>c.ok-a.ok)[0];return `<button class="excard ph" style="--img:url(img/lib.jpg)" data-ex="${esc(e.ex)}"><span class="eyebrow" style="color:var(--onNight2)">${b?'Sua melhor nota':'Exame de Ordem'}</span>${b?`<span class="badge ${b.ok/b.n>=.5?'g':'r'} best">${b.ok}/${b.n}</span>`:''}<span class="rn fit" style="--w:${romanW(e.ex).toFixed(3)}">${esc(e.ex)}</span><span class="m">${romanVal(e.ex)}º Exame · ${e.y} · ${e.n} questões${e.n<80?" · parcial":""}</span></button>`}).join(''),'lane-ex')}
  <section class="study-section quick-area"><h2>Consulta rápida</h2>
   <ol class="modes quick-modes">${Object.entries(sections).map(([key,section],k)=>idxRow(`data-act="quick" data-k="${key}" aria-expanded="${quick===key}" aria-controls="consulta-resultado"`,k+1,section.title,section.note)).join('')}</ol>
   <div id="consulta-resultado" class="quick-result" tabindex="-1" ${quick?'':'hidden'}>${sections[quick]?.content()||''}</div>
- ${studyDetails('Como calculamos as chances',`<p class="small muted" style="margin-top:8px;max-width:68ch">Classificamos por tema as ${milhar(Q.length)} questões das ${C.meta.nprovas||''} provas do banco (Exames ${esc(C.meta.exames)}) e contamos em quantas delas cada tema caiu pelo menos uma vez. Matérias que entraram no edital há pouco, como Eleitoral, Financeiro e Previdenciário, contam só as provas em que já existiam. É uma estimativa, não uma garantia. A prova é nacional e unificada: no Tocantins ela é a mesma de todo o país.</p><p class="small srcl"><a href="https://trilhante.com.br/novidade/incidencia-de-assuntos-na-1a-fase-da-oab-ultimas-provas" target="_blank" rel="noopener">Incidência de assuntos, provas 35 a 45 (Trilhante)</a><a href="https://oab.estrategia.com/portal/ordem-das-questoes-na-oab" target="_blank" rel="noopener">Distribuição das questões (Estratégia OAB)</a><a href="https://blog.grupogen.com.br/juridico/postagens/exameoab/edital-oab-48/" target="_blank" rel="noopener">Datas do 48º Exame (GEN Jurídico)</a></p>`)}
- ${studyDetails('Fontes das questões e imagens',`<p class="foot">Questões e gabaritos das provas oficiais da FGV. As explicações das questões dos Exames XXXIII a XXXVIII foram resumidas do gabarito comentado do seu material (uso individual: não compartilhe esta página publicamente). Nos Exames XLII a XLVII, enunciados e gabaritos definitivos vêm dos cadernos oficiais da FGV, sem as questões anuladas.</p><p class="foot">Fotos do Unsplash: Gylain Omer, Samuel Costa Melo, Scott Graham, Wesley Tingey, Ed Stone, Saúl Bucio, Kelly Sikkema, Taylor Cole, sol, Romain Dancre, Phil Desforges, Ilya Semenov, Teemu Paananen, Artem Kniaz, Franki Chamaki, Levi Arnold, Andrew Stutesman, Element5 Digital, Ibrahim Rifath, Danie Franco e Thomas Bormans.</p>`)}
+ ${studyDetails('Como calculamos as chances',`<p class="small muted" style="margin-top:8px;max-width:68ch">Classificamos por tema as ${milhar(C.meta.total)} questões das ${C.meta.nprovas||''} provas do banco (Exames ${esc(C.meta.exames)}) e contamos em quantas delas cada tema caiu pelo menos uma vez. Matérias que entraram no edital há pouco, como Eleitoral, Financeiro e Previdenciário, contam só as provas em que já existiam. O índice soma meia ocorrência e uma prova ao cálculo. Assim, 16 de 16 resulta em 97%. Isso descreve o histórico e não prevê a próxima prova. A prova é nacional e unificada: no Tocantins ela é a mesma de todo o país.</p><p class="small srcl"><a href="https://trilhante.com.br/novidade/incidencia-de-assuntos-na-1a-fase-da-oab-ultimas-provas" target="_blank" rel="noopener">Incidência de assuntos, provas 35 a 45 (Trilhante)</a><a href="https://oab.estrategia.com/portal/ordem-das-questoes-na-oab" target="_blank" rel="noopener">Distribuição das questões (Estratégia OAB)</a><a href="https://blog.grupogen.com.br/juridico/postagens/exameoab/edital-oab-48/" target="_blank" rel="noopener">Datas do 48º Exame (GEN Jurídico)</a></p>`)}
+ ${studyDetails('Fontes das questões e imagens',`<p class="foot">O banco reúne questões da FGV dos Exames XXXII a XLVII e questões autorais identificadas como Magna. Os comentários são material de estudo. Consulte a legislação indicada e o gabarito definitivo da edição. Parte dos comentários dos Exames XXXIII a XXXVIII é de uso individual.</p><p class="foot">Fotos do Unsplash: Gylain Omer, Samuel Costa Melo, Scott Graham, Wesley Tingey, Ed Stone, Saúl Bucio, Kelly Sikkema, Taylor Cole, sol, Romain Dancre, Phil Desforges, Ilya Semenov, Teemu Paananen, Artem Kniaz, Franki Chamaki, Levi Arnold, Andrew Stutesman, Element5 Digital, Ibrahim Rifath, Danie Franco e Thomas Bormans.</p>`)}
  </section>`;
 }
 /* ---------- SEARCH ---------- */
@@ -3545,13 +3572,13 @@ function searchHTML(q){
  const ds=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
  const chips=ds.length>1?`<div class="chips rail qfil" role="group" aria-label="Filtrar por matéria"><button class="chip plain" data-act="qf" data-d="" aria-pressed="${!f}">Todas · ${milhar(allQ.length)}</button>${ds.map(d=>`<button class="chip" data-act="qf" data-d="${d}" aria-pressed="${f===d}">${ic(d,'s')}${esc(short(d))} · ${counts[d]}</button>`).join('')}</div>`:'';
  const g=(t,h)=>h?`<div class="rgroup"><h3>${t}</h3>${h}</div>`:'';
- const shown=V.qAll?qs.slice(0,60):qs.slice(0,8);
+ const shown=qs.slice(0,V.qAll||8);
  return `<div class="results">${chips}
   ${f?'':g('Matérias',subs.map(s=>`<button class="ritem" data-subj="${s.id}">${ic(s.id)}<div><div class="t">${esc(s.nome)}</div><div class="s">${s.q} questões na prova</div></div></button>`).join(''))}
-  ${g('Temas',temas.map(n=>`<button class="ritem" ${topicAttrs(n)}>${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.chance}% de chance de cair`:''} · Treinar</div></div></button>`).join(''))}
+  ${g('Temas',temas.map(n=>`<button class="ritem" ${topicAttrs(n)}>${ic(n.d)}<div><div class="t">${esc(n.tp)}</div><div class="s">${esc(D[n.d].nome)}${n.chance?` · ${n.chance}% de índice histórico`:''} · Treinar</div></div></button>`).join(''))}
   ${g('Resumos, macetes e pegadinhas',notes.map(n=>`<button class="ritem" data-note="${n.i}">${ic(n.d)}<div><div class="t">${esc(n.t)}</div><div class="s">${KIND[n.kind]} · ${snip(n.p,P)}</div></div></button>`).join(''))}
   ${g('Flashcards',fl.map(o=>`<button class="ritem" data-fl="${o.i}">${ic(o.c[0])}<div><div class="t">${esc(o.c[1])}</div><div class="s">${esc(D[o.c[0]].nome)}</div></div></button>`).join(''))}
-  ${qs.length?`<div class="rgroup"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Questões · ${qs.length}</h3><button class="btn pri sm" data-act="found">Treinar ${Math.min(20,qs.length)} ${plural(Math.min(20,qs.length),'questão','questões')}</button></div>${shown.map(x=>`<button class="ritem" data-qid="${esc(x.id)}">${ic(x.d)}<div><div class="t">${esc(D[x.d].nome)} · ${esc(questionSource(x))}</div><div class="s">${qMatch(P,x.t)?snip(x.t,P):qMatch(P,x.law||'')?snip(x.law,P):esc(x.t)}</div></div></button>`).join('')}${qs.length>shown.length?`<button class="btn sm block" data-act="qall" style="margin-top:10px">Ver ${V.qAll?'mais':`todas as ${qs.length}`}</button>`:''}</div>`:(f?`<p class="small muted">Nenhuma questão desta matéria para essa busca.</p>`:'')}
+  ${qs.length?`<div class="rgroup"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Questões · ${qs.length}</h3><button class="btn pri sm" data-act="found">Treinar ${Math.min(20,qs.length)} ${plural(Math.min(20,qs.length),'questão','questões')}</button></div>${shown.map(x=>`<button class="ritem" data-qid="${esc(x.id)}">${ic(x.d)}<div><div class="t">${esc(D[x.d].nome)} · ${esc(questionSource(x))}</div><div class="s">${qMatch(P,x.t)?snip(x.t,P):qMatch(P,x.law||'')?snip(x.law,P):esc(x.t)}</div></div></button>`).join('')}${qs.length>shown.length?`<button class="btn sm block" data-act="qall" style="margin-top:10px">Ver mais · ${shown.length} de ${qs.length}</button>`:''}</div>`:(f?`<p class="small muted">Nenhuma questão desta matéria para essa busca.</p>`:'')}
  </div>`;
 }
 
@@ -3578,7 +3605,7 @@ function rSubject(id){
   ${topics.length?`<section class="study-panel"><h2>Temas</h2>${topics.map(n=>{
     const stats=questionStats(explorePool(id,n.tp));
     const summary=stats.done?`${stats.done} de ${stats.total} · ${pct(stats.ok,stats.done)}% de acerto`:`${stats.total} ${plural(stats.total,'questão','questões')}`;
-    return `<div class="topic-row"><div><b>${esc(n.tp)}</b><small>${stats.total?summary:'Questão exclusiva da Trilha'}</small></div>${n.chance?`<span class="topic-chance">${n.chance}% de chance</span>`:'<span></span>'}${stats.total?`<button class="btn sm" ${topicAttrs(n)} aria-label="Treinar ${esc(n.tp)}">Treinar</button>`:''}</div>`;
+    return `<div class="topic-row"><div><b>${esc(n.tp)}</b><small>${stats.total?summary:'Questão exclusiva da Trilha'}</small></div>${n.chance?`<span class="topic-chance">${n.kx} de ${n.of} exames</span>`:'<span></span>'}${stats.total?`<button class="btn sm" ${topicAttrs(n)} aria-label="Treinar ${esc(n.tp)}">Treinar</button>`:''}</div>`;
    }).join('')}</section>`:''}
   ${references.some(([,html])=>html)?`<section class="study-panel subject-reference"><h2>Material de apoio</h2>${references.filter(([,html])=>html).map(([label,html])=>studyDetails(label,html)).join('')}</section>`:''}
  </div></div>`;
@@ -3590,7 +3617,7 @@ function studyRow(attr,icon,title,note=''){
  return `<li><button class="study-row${icon?'':' no-icon'}" ${attr}>${icon}<span><span class="study-name">${esc(title)}</span>${note?`<span class="study-note">${esc(note)}</span>`:''}</span>${I.chr}</button></li>`;
 }
 function studyDetails(title,body){return `<details class="study-details"><summary>${esc(title)} ${I.chr}</summary><div class="study-detail-body">${body}</div></details>`}
-const PRACTICE_NAMES={revisar:'Revisar',questoes:'Questões',discursivas:'Discursivas',flashcards:'Flashcards',simulados:'Simulados'};
+const PRACTICE_NAMES={erros:'Caderno de erros',revisar:'Revisar',questoes:'Questões',discursivas:'Discursivas',flashcards:'Flashcards',simulados:'Simulados'};
 function discItems(subject){return C.disc.map((d,i)=>({d,i})).filter(({d})=>d.d===subject)}
 function discStatus(i){return S['draft'+i]?.trim()&&S['draft'+i]!==S.disc[i]?.txt?'Rascunho salvo':VLAB[S.disc[i]?.v]?.[1]||''}
 function practiceHeader(title,back,view=''){
@@ -3624,7 +3651,7 @@ const FAST_SIZES=[5,10,20];
 function quickLabel(){return `<svg viewBox="0 0 20 20" aria-hidden="true">${[0,1,2].map(i=>`<rect fill="currentColor" opacity="${i<=FAST_SIZES.indexOf(V.fastN||5)?1:.33}" x="${2+i*6}" y="${11-i*4}" width="4" height="${6+i*4}" rx="1.7"/>`).join('')}</svg>${V.fastN||5} questões${I.chr}`}
 function rPraticar(){
  if(V.disc!==null)return rDiscOne(V.disc);
- const v=V.practice, dk=dueKeys(),nd=nextDue(),wrongN=Object.values(S.ans).filter(x=>x===0).length;
+ const v=V.practice, dk=dueKeys(),nd=nextDue(),wrongN=errorList().length;
  let title=PRACTICE_NAMES[v]||'Praticar',back=v?'Praticar':'',parent='',body='';
  const symbol=icon=>`<span aria-hidden="true" class="study-icon">${icon}</span>`;
  if(!v){
@@ -3640,13 +3667,14 @@ function rPraticar(){
    ${mode('questoes','02','Por matéria ou só as que errei')}
    ${mode('discursivas','03','Escrita para a 2ª fase')}
    ${mode('flashcards','04','Fixar conceitos')}
-   ${mode('simulados','05','50 ou 80 questões')}
+   ${mode('simulados','05','FGV, Magna ou personalizado')}
+   ${mode('erros','06',wrongN?`${wrongN} para rever`:'Revisar por matéria e origem')}
   </ol>`;
   const gd=goalToday(),sd=stopsToday();
   body=`<div class="practice-home"><div class="ph-main">${body}</div><aside class="dayrail" aria-label="Resumo do treino">
    <section><p class="ds-lbl">Meta de hoje</p><p class="rail-goal"><b>${sd}</b><span>de ${gd} ${plural(gd,'etapa','etapas')}</span></p><span class="rail-bar" aria-hidden="true"><i style="width:${Math.min(100,pct(sd,gd))}%"></i></span><p class="small muted rail-note">Lições, revisões e simulados contam como etapa.</p></section>
    <section><p class="ds-lbl">Revisão</p><p class="rail-goal"><b>${dk.length}</b><span>${dk.length?plural(dk.length,'item para hoje','itens para hoje'):'nada para hoje'}</span></p>${!dk.length&&nd!==null?`<p class="small muted rail-note">${dueOn(nd)} ${plural(dueOn(nd),'item volta','itens voltam')} ${nd===1?'amanhã':`em ${nd} dias`}.</p>`:''}</section>
-   <section><p class="ds-lbl">Erros guardados</p><p class="rail-goal"><b>${wrongN}</b><span>${plural(wrongN,'questão','questões')}</span></p>${wrongN?`<p class="small muted rail-note">Você pode treinar só elas em Questões.</p>`:''}</section>
+   <section><p class="ds-lbl">Erros guardados</p><p class="rail-goal"><b>${wrongN}</b><span>${plural(wrongN,'questão','questões')}</span></p>${wrongN?`<p class="small muted rail-note">Revise por matéria no Caderno de erros.</p>`:''}</section>
   </aside></div>`;
  }else if(v==='discursivas'){
   const sub=V.discSubject;
@@ -3658,23 +3686,28 @@ function rPraticar(){
    });
   body=`<section id="disc">${sub?'':`<p class="small muted practice-lead">Escolha uma matéria para treinar a escrita da 2ª fase.</p>`}${sub?`<ol class="modes">${rows.join('')}</ol>`:`<ul class="study-list">${rows.join('')}</ul>`}</section>`;
  }else if(v==='questoes'){
-  const q=V.qset,avail=pool(q.d,null,q.wrong).length;
+  const q=V.qset,avail=practiceItems(q.d,q.wrong).length,qty=Math.min(q.n,avail);
   body=`<div class="setup" id="treino">
    <button class="pick-row" data-act="qsubj" aria-haspopup="dialog"><span><span class="label">Matéria</span><b>${q.d&&q.d!=='all'?esc(D[q.d].nome):'Todas as matérias'}</b></span>${I.chr}</button>
-   <div><p class="label">Quantidade de questões</p><div class="segc" role="group" aria-label="Quantidade de questões">${[10,20,50].map(n=>`<button aria-pressed="${q.n===n}" data-qn="${n}">${n}</button>`).join('')}</div></div>
+   <div><p class="label">Quantidade de questões</p><div class="segc" role="group" aria-label="Quantidade de questões">${[...new Set([10,20,50].map(n=>Math.min(n,avail)))].filter(Boolean).map(n=>`<button aria-pressed="${qty===n}" data-qn="${n}">${n}</button>`).join('')}</div></div>
    <button class="switch-row" role="switch" aria-checked="${!!q.wrong}" data-act="qwrong"><span>Só as que eu errei</span><i class="sw" aria-hidden="true"></i></button>
-   <div class="setup-go"><button class="btn pri lg block" data-act="treino" aria-describedby="treino-n" ${avail?'':'disabled'}>Começar treino</button><p class="small muted" id="treino-n">${avail?`${milhar(avail)} ${plural(avail,'questão disponível','questões disponíveis')}`:q.wrong?`Nenhuma questão errada${q.d&&q.d!=='all'?' em '+esc(D[q.d].nome):''} por enquanto. Desligue “Só as que eu errei” para treinar com todas.`:'Não há questões para essa escolha.'}</p></div>
+   <div class="setup-go"><button class="btn pri lg block" data-act="treino" aria-describedby="treino-n" ${avail?'':'disabled'}>${qty?`Treinar ${qty} ${plural(qty,'questão','questões')}`:'Começar treino'}</button><p class="small muted" id="treino-n">${avail?`${milhar(avail)} ${plural(avail,'questão disponível','questões disponíveis')}`:q.wrong?`Nenhuma questão errada${q.d&&q.d!=='all'?' em '+esc(D[q.d].nome):''} por enquanto. Desligue “Só as que eu errei” para treinar com todas.`:'Não há questões para essa escolha.'}</p></div>
   </div>`;
  }else if(v==='revisar'){
   body=`<section class="study-section study-panel"><h2>${dk.length?`${dk.length} ${plural(dk.length,'item para revisar','itens para revisar')}`:'Tudo revisado'}</h2>
    ${dk.length?'<button class="btn pri" data-act="review">Começar revisão</button>':nd!==null?`<p class="muted small">Próxima revisão em ${nd} ${plural(nd,'dia','dias')}.</p>`:'<p class="muted small">Questões que você errar voltam aqui no dia da revisão.</p>'}
-   </section>${wrongN?`<section class="study-section"><ul class="study-list">${studyRow('data-act="wrongs"',symbol(I.redo),'Refazer erradas',`${wrongN} ${plural(wrongN,'questão','questões')}`)}</ul></section>`:''}`;
+   </section>${wrongN?`<section class="study-section"><ul class="study-list">${studyRow('data-act="practice" data-view="erros"',symbol(I.redo),'Refazer erradas',`${wrongN} ${plural(wrongN,'questão','questões')}`)}</ul></section>`:''}`;
+ }else if(v==='erros'){
+  body=errorBook();
  }else if(v==='flashcards'){
-  body=`<button class="btn pri lg block" data-deck="all">Começar treino misto${I.chr}</button>
+  const fav=Object.keys(S.stars).length;
+  body=`${Object.entries(S.rounds).map(([key,r])=>`<button class="pick-row" data-act="resume" data-key="${esc(key)}"><span><span class="label">Continuar · ${r.i+1} de ${r.ids.length}</span><b>${esc(r.title)}</b></span>${I.chr}</button>`).join('')}
+  <button class="btn pri lg block" data-deck="all">Começar treino misto${I.chr}</button>
   <p class="small muted" style="margin:10px 0 24px;text-align:center">10 cartões de 10 matérias diferentes</p>
-  <h2>Por matéria</h2><ul class="study-list">${C.study.map(d=>({d,n:C.flash.filter(c=>c[0]===d.id).length})).filter(({n})=>n).map(({d,n})=>studyRow(`data-deck="${esc(d.id)}"`,ic(d.id,'s'),d.nome,`${mastered(d.id)} de ${n} dominados`)).join('')}</ul>`;
+  <button class="pick-row" data-deck="fav"><span><b>★ Favoritos</b></span>${fav} ${I.chr}</button>
+  <h2>Por matéria</h2><p class="small muted" style="margin:4px 0 12px">Escolha uma rodada de 10, 20 ou 50 cartões.</p><ul class="study-list">${C.study.map(d=>({d,n:C.flash.filter(c=>c[0]===d.id).length})).filter(({n})=>n).map(({d,n})=>studyRow(`data-deck="${esc(d.id)}"`,ic(d.id,'s'),d.nome,`${mastered(d.id)} de ${n} dominados · faltam ${n-mastered(d.id)}`)).join('')}</ul>`;
  }else if(v==='simulados'){
-  body=`<p class="small muted practice-lead">Treino com cronômetro e questões sorteadas. Provas anteriores ficam em Explorar.</p><div class="simgrid">${simCard('sim80',80,'Simulado completo','questões · 5 horas, como no dia da prova')}${simCard('sim50',50,'Simulado de 50','questões · cerca de 3 horas')}</div>`;
+  body=examSetup();
  }
  app.innerHTML=`<div class="study-shell${v?'':' practice-hub'}">${practiceHeader(title,back,parent)}${body}</div>`;
 }
@@ -3881,6 +3914,12 @@ function examOutlook(pj,p,st,seal){
   </dl>
  </section>`;
 }
+function topicReview(){
+ const weak=PATH.filter(n=>n.k==='L').map(n=>({n,...questionStats(pool(n.d,n.tp))}))
+  .filter(p=>p.done>p.ok).sort((a,b)=>b.done-b.ok-(a.done-a.ok));
+ if(!weak.length)return '';
+ return studyDetails('Temas para reforçar',`<p class="small muted">O percentual considera a resposta mais recente de cada questão. Toque no tema para rever os erros.</p><ul class="study-list">${weak.map(({n,ok,done})=>studyRow(`data-act="weakTopic" data-id="${esc(n.id)}"`,ic(n.d,'s'),n.tp,`${short(n.d)} · ${pct(ok,done)}% de acerto · ${done-ok} para rever`)).join('')}</ul>`);
+}
 function rProgresso(){
  const pj=projection(),p=progress(),st=streak(),bs=bestStreak(),t=today();
  seenIO.forEach(io=>io.disconnect());seenIO=[];
@@ -3903,7 +3942,8 @@ function rProgresso(){
  </div>
  <section class="study-panel progress-details" aria-labelledby="progress-detail-title">
   <h2 id="progress-detail-title">Desempenho em detalhe</h2>
-  ${studyDetails('Desempenho por matéria',`<ul class="progress-subjects">${rows.map(({s,pr})=>`<li>${ic(s.id,'s')}<span><b>${esc(s.nome)}</b><small>${pr.done} de ${pr.total} questões</small></span><span class="num" aria-label="${pr.done?pct(pr.ok,pr.done)+'% de acerto':'Sem respostas'}">${pr.done?pct(pr.ok,pr.done)+'%':'—'}</span></li>`).join('')}</ul>`)}
+  ${topicReview()}
+  ${studyDetails('Desempenho por matéria',`<ul class="progress-subjects">${rows.map(({s,pr})=>`<li>${ic(s.id,'s')}<span><b>${esc(s.nome)}</b><small>${pr.done} de ${pr.total} questões · ${mastered(s.id)} de 50 cartões dominados</small></span><span class="num" aria-label="${pr.done?pct(pr.ok,pr.done)+'% de acerto':'Sem respostas'}">${pr.done?pct(pr.ok,pr.done)+'%':'—'}</span></li>`).join('')}</ul>`)}
   ${studyDetails('Constância',`<p class="small muted">Maior sequência de ${bs} ${plural(bs,'dia','dias')} · últimas 18 semanas</p><div class="heat" role="img" aria-label="Dias de estudo nas últimas 18 semanas">${heat}</div>`)}
   ${hist.length?studyDetails('Histórico de simulados',`<ul class="progress-subjects">${hist.map(h=>`<li><span><b>${esc(h.lb)}</b><small>${dfmt(h.d)}${h.ms?` · ${Math.round(h.ms/6e4)} min`:''}</small></span><span class="num">${h.ok}/${h.n}</span></li>`).join('')}</ul>`):''}
   <details class="study-details" id="projecao-metodo"><summary>Como calculamos a previsão ${I.chr}</summary><div class="study-detail-body"><p class="small muted">A nota mais provável soma, matéria por matéria, o seu acerto vezes o número de questões que ela tem na prova. A faixa vai do caso ruim ao bom, ainda prováveis; matéria com menos de 3 respostas entra entre 25% (o chute entre quatro alternativas) e 75%. Cada resposta nova estreita a faixa.</p></div></details>
@@ -3948,7 +3988,7 @@ function swipeClose(el){
 function collapse(el,done){if(!el||RM()){done();return}const h=el.getBoundingClientRect().height;if(app.contains(el))tailHold(h);el.style.overflow='hidden';
  const a=el.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderWidth:'0px'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});a.onfinish=done}
 function noteSheet(i){const n=NOTES[i];if(!n)return;sheet(`<div class="row">${ic(n.d)}<div><p class="eyebrow">${KIND[n.kind]} · ${esc(D[n.d].nome)}</p><h2 style="margin-top:4px">${esc(n.t)}</h2></div></div><p style="margin-top:16px;font-size:17px;line-height:1.6">${gloss(n.p,new Set())}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-train="${n.d}">Treinar ${esc(short(n.d))}</button><button class="btn" data-subj="${n.d}">Abrir matéria</button></div>`)}
-function flashSheet(i){const c=C.flash[i];if(!c)return;const seen=new Set();sheet(`<p class="eyebrow">Flashcard · ${esc(D[c[0]].nome)}</p><h2 style="margin-top:6px">${gloss(c[1],seen)}</h2><p style="margin-top:16px;font-size:17px;line-height:1.6">${gloss(c[2],seen)}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-deck="${c[0]}">Revisar o baralho</button><button class="btn" data-close>Fechar</button></div>`)}
+function flashSheet(i){const c=C.flash[i];if(!c)return;const seen=new Set();sheet(`<p class="eyebrow">Flashcard · ${esc(D[c[0]].nome)}</p><h2 style="margin-top:6px">${gloss(c[1],seen)}</h2><p style="margin-top:16px;font-size:17px;line-height:1.6">${flashAnswer(c[2])}</p><div class="row" style="margin-top:22px;flex-wrap:wrap;gap:10px"><button class="btn pri" data-deck="${c[0]}">Revisar o baralho</button><button class="btn" data-close>Fechar</button></div>`)}
 // Primeiro acesso: só a meta do dia. A trilha começa em Ética; quem quer uma matéria específica vai a Matérias, no Explorar.
 function onbStart(){
  const pc=pace(),dl=daysLeft();
@@ -4034,12 +4074,105 @@ function startTreino(items,title,returnTrail=false){items=items.filter(Boolean);
 function startReview(){
  const ks=shuffle(dueKeys());if(!ks.length){go('praticar');return}
  const q=ks.filter(k=>k[0]==='q').slice(0,REV_EACH),f=ks.filter(k=>k[0]==='f').slice(0,REV_EACH),st=[];
- for(let i=0;i<Math.max(q.length,f.length);i++){if(q[i])st.push({k:'q',id:q[i].slice(2)});if(f[i])st.push({k:'flash',i:+f[i].slice(2)})}
+ for(let i=0;i<Math.max(q.length,f.length);i++){if(q[i])st.push({k:'q',id:q[i].slice(2)});if(f[i])st.push({k:'flash',i:C.flashIds.indexOf(f[i].slice(2))})}
  openSession({mode:'review',title:'Revisão de hoje',steps:st});
 }
-function startDeck(d){
- const ix=d==='all'?shuffle(C.study).flatMap(s=>pickFlash(s.id,1)).slice(0,10):pickFlash(d,C.flash.length);
- if(!ix.length){toast('Nenhum cartão aqui.');return}openSession({mode:'deck',title:d==='all'?'Treino misto':'Flashcards · '+short(d),steps:ix.map(i=>({k:'flash',i}))})}
+
+// Rodadas, revisões e favoritos usam identificadores estáveis, mesmo se o material mudar de ordem.
+const cardKey=i=>'f:'+C.flashIds[i];
+function moveCardHistory(){
+ if(!C?.flashIds)return;
+ for(const key of Object.keys(S.srs)){
+  if(!/^f:\d+$/.test(key))continue;
+  const i=Number(key.slice(2));
+  if(!C.flashIds[i])continue;
+  if(![17,373,770].includes(i))S.srs[cardKey(i)]??=S.srs[key];
+  delete S.srs[key];
+ }
+}
+function saveRound(z){
+ if(z.mode!=='deck')return;
+ if(z.i>=z.steps.length)delete S.rounds[z.deck];
+ else S.rounds[z.deck]={ids:z.steps.map(st=>C.flashIds[st.i]),i:z.i,again:Object.keys(z.rq).map(i=>C.flashIds[i]),fn:z.fn,fok:z.fok,xp:z.xp,elapsed:Date.now()-z.t0,title:z.title};
+ save();
+}
+function resumeRound(d){
+ const r=S.rounds[d];if(!r)return;
+ const steps=r.ids.map(id=>({k:'flash',i:C.flashIds.indexOf(id)}));
+ if(steps.some(st=>st.i<0)){toast('O conjunto de cartões mudou. Comece outra rodada.');return}
+ openSession({mode:'deck',deck:d,title:r.title,steps,i:r.i,rq:Object.fromEntries(r.again.map(id=>[C.flashIds.indexOf(id),1])),fn:r.fn,fok:r.fok,xp:r.xp,t0:Date.now()-r.elapsed});
+}
+function cardsFor(d){
+ if(d==='all'){
+  const due=i=>{const v=S.srs[cardKey(i)];return v&&v[1]<=today()?v[0]:6};
+  return shuffle(C.study).flatMap(s=>pickFlash(s.id,1)).sort((a,b)=>due(a)-due(b)).slice(0,10);
+ }
+ return pickFlash(d==='fav'?'all':d,C.flash.length).filter(i=>d!=='fav'||S.stars[C.flashIds[i]]);
+}
+function deckOptions(d){
+ const n=cardsFor(d).length,r=S.rounds[d];
+ if(!n&&!r){toast('Marque um cartão com a estrela para guardá-lo aqui.');return}
+ if(d==='all'&&!r)return beginDeck(d,10);
+ const sizes=[...new Set([10,20,50].map(k=>Math.min(n,k)))].filter(Boolean);
+ sheet(`<h2>${esc(deckName(d))}</h2>${r?`<button class="btn pri block" data-act="resume" data-key="${d}">Continuar · ${r.i+1} de ${r.ids.length}</button>`:''}
+ ${n?`<p class="small muted" style="margin:16px 0">${r?'Uma nova rodada substitui a que está em pausa.':'Os cartões para revisar aparecem primeiro.'}</p><div class="quick-choices">${sizes.map(k=>`<button data-act="beginCards" data-key="${d}" data-size="${k}">${k} ${plural(k,'cartão','cartões')}${I.chr}</button>`).join('')}</div>`:''}`);
+}
+function deckName(d){return d==='all'?'Treino misto':d==='fav'?'Favoritos':'Flashcards · '+short(d)}
+function beginDeck(d,n){
+ const steps=cardsFor(d).slice(0,n).map(i=>({k:'flash',i}));
+ if(!steps.length)return;
+ openSession({mode:'deck',deck:d,title:deckName(d),steps});
+ saveRound(V.ses);
+}
+function cardTools(i){
+ const saved=!!S.stars[C.flashIds[i]];
+ return `<div class="card-tools"><button data-act="star" data-i="${i}" aria-pressed="${saved}"><span aria-hidden="true">${saved?'★':'☆'}</span> ${saved?'Nos favoritos':'Favoritar'}</button></div>`;
+}
+function citeLink(ref){
+ const key=Object.keys(C.fontes).find(k=>ref.startsWith(k)&&/^[\s,./;]|^$/.test(ref.slice(k.length)));
+ const link=key?C.fontes[key]:'https://www.google.com/search?q='+encodeURIComponent(ref);
+ return `<a class="fsrc" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${key?'Consultar':'Pesquisar'} · ${esc(ref)} ↗</a>`
+}
+function errorList(d='all',origin='all'){
+ return pool(d,null,true).filter(x=>origin==='all'||inExplore(x)===(origin==='free'));
+}
+const practiceItems=(d,wrong)=>wrong?errorList(d):explorePool(d);
+const choices=(values,selected,action)=>`<div class="segc">${values.map(([val,label])=>`<button data-act="${action}" data-value="${val}" aria-pressed="${selected===val}">${esc(label)}</button>`).join('')}</div>`;
+function errorBook(){
+ const d=V.errorD||'all',origin=V.errorOrigin||'all',items=errorList(d,origin);
+ return `<div class="setup">
+ <button class="pick-row" data-act="errorSubject"><span><span class="label">Matéria</span><b>${d==='all'?'Todas as matérias':esc(D[d].nome)}</b></span>${I.chr}</button>
+ ${choices([['all','Todos'],['trail','Trilha'],['free','Treino livre']],origin,'errorOrigin')}
+ <p class="small muted">${items.length?'Ao acertar, a questão sai deste caderno. A revisão não libera etapas.':'Nenhum erro nesta seleção.'}</p>
+ ${items.length?`<button class="btn pri block" data-act="redoBook">Rever ${Math.min(20,items.length)} ${plural(items.length,'erro','erros')}</button>`:''}</div>
+ <ul class="study-list">${items.map(x=>studyRow(`data-qid="${esc(x.id)}"`,ic(x.d,'s'),x.tp,questionSource(x)+' · '+(inExplore(x)?'Treino livre':'Trilha'))).join('')}</ul>`;
+}
+function examSetup(){
+ const mode=V.examMode||'fgv',custom=mode==='custom',selected=V.examSubjects||[];
+ const count=custom?Q.filter(x=>selected.includes(x.d)).length:80;
+ const n=Math.min(count,V.examN||80);
+ const minutes=Math.ceil(n*3.75),duration=(minutes>=60?Math.floor(minutes/60)+' h ':'')+(minutes%60?minutes%60+' min':'');
+ const sizes=[...new Set((custom?[10,20,50,80]:[50,80]).map(k=>Math.min(count,k)))].filter(Boolean);
+ return `<div class="setup">${choices([['fgv','FGV'],['mix','Magna'],['custom','Personalizado']],mode,'examMode')}
+ <p class="small muted">${mode==='fgv'?'Somente questões de provas anteriores da FGV.':'Questões da FGV e autorais do Magna.'} Os simulados podem incluir questões da Trilha.</p>
+ ${custom?`<button class="pick-row" data-act="examPick"><span><span class="label">Matérias</span><b>${selected.length?selected.map(d=>esc(short(d))).join(', '):'Selecionar matérias'}</b></span>${I.chr}</button>`:''}
+ ${sizes.length?`<div><p class="label">Quantidade de questões</p>${choices(sizes.map(k=>[k,String(k)]),n,'examCount')}</div>`:''}
+ <button class="btn pri block" data-act="examStart" ${n?'':'disabled'}>${n?`Iniciar · ${n} questões · ${duration}`:'Escolha as matérias'}</button>
+ <p class="small muted">Para resolver uma edição específica, acesse Provas anteriores no Explorar.</p></div>`
+}
+function runExam(){
+ const mode=V.examMode||'fgv',n=V.examN||80,subs=V.examSubjects||[];
+ let items;
+ if(mode==='custom'){
+  const buckets=shuffle(subs).map(d=>fresh(pool(d)));items=[];
+  while(items.length<n&&buckets.some(b=>b.length))for(const b of buckets)if(b.length&&items.length<n)items.push(b.shift());
+ }else items=simItems(n,null,mode==='fgv'?d=>pool(d).filter(x=>x.ex):pool);
+ const title={fgv:'Simulado FGV',mix:'Simulado Magna',custom:'Simulado personalizado'}[mode];
+ startProva({items,title,key:mode+':'+items.length});
+}
+
+
+
 function startProva(o){if(!o.items.length){toast('Sem questões para este simulado.');return}openSession({mode:'prova',title:o.title,key:o.key,node:o.node||null,steps:o.items.map(x=>({k:'q',id:x.id})),limit:Math.round(o.items.length*225e3)})}
 const remaining=()=>V.ses.limit-(Date.now()-V.ses.t0);
 function fmeta(){const z=V.ses;if(z.mode==='prova'&&!z.res)return `<span class="pill">${I.clock}${fmtT(remaining())}</span><span class="hide-s">${Math.min(z.i+1,z.steps.length)}/${z.steps.length}</span>`;return z.i<z.steps.length?`<span aria-label="Passo ${z.i+1} de ${z.steps.length}">${z.i+1} de ${z.steps.length}</span>`:''}
@@ -4073,7 +4206,7 @@ function drawFoot(){
 }
 function footHTML(){
  const z=V.ses,N=z.steps.length;
- if(z.quitAsk){const QUIT={prova:'Sair sem entregar? As respostas deste simulado se perdem.',jump:'Sair do teste? Nenhuma matéria é liberada.',treino:'Sair do treino? O que você respondeu fica salvo.',review:'Sair da revisão? O que você já revisou fica salvo.',deck:'Sair dos cartões? O que você já revisou fica salvo.'},loss=z.mode==='prova'||z.mode==='jump';
+ if(z.quitAsk){const QUIT={prova:'Sair sem entregar? As respostas deste simulado se perdem.',jump:'Sair do teste? Nenhuma matéria é liberada.',treino:'Sair do treino? O que você respondeu fica salvo.',review:'Sair da revisão? O que você já revisou fica salvo.',deck:'Pausar os cartões? Você poderá continuar de onde parou.'},loss=z.mode==='prova'||z.mode==='jump';
   return `<span class="small" style="font-weight:600">${QUIT[z.mode]||'Sair da lição? O que você respondeu fica salvo.'}</span><span class="row" style="gap:8px"><button class="btn" data-act="qno">Ficar</button><button class="btn" data-act="qyes"${loss?' style="background:var(--red);color:var(--onState,#fff)"':''}>Sair</button></span>`}
  if(z.res||z.i>=N){
   const trail=Boolean(z.node||z.returnTrail),wrong=z.res?z.res.wrong.length:z.wr.length;
@@ -4130,11 +4263,11 @@ function essHTML(p,seen){const ss=sentences(p);if(ss.length<3)return `<p>${gloss
  return `<ul class="ess-list">${ss.map(s=>{const m=s.match(/^([^:]{2,60}):\s+(.*)$/);return `<li>${m?`<b>${gloss(m[1],seen)}:</b> ${gloss(m[2],seen)}`:gloss(s,seen)}</li>`}).join('')}</ul>`}
 // O que esta lição tem de fato: a leitura, o macete ou a pegadinha, as questões e os cartões.
 function introPlan(z){const kinds=z.steps.filter(x=>x.k==='concept').map(x=>x.kind),tip=z.steps.find(x=>x.k==='tip'),nf=z.steps.filter(x=>x.k==='flash').length;
- const p=[kinds.includes('ess')?'lê o essencial do tema':kinds.includes('hot')?'lê o que mais cai no tema':kinds.includes('base')?'lê uma noção geral da matéria':'',tip?(tip.kind==='mac'?'vê um macete':'vê uma pegadinha da FGV'):'','responde questões de provas anteriores',nf?`revisa ${nf} ${plural(nf,'cartão','cartões')}`:''].filter(Boolean);
+ const p=[kinds.includes('ess')?'lê o essencial do tema':kinds.includes('hot')?'lê o que mais cai no tema':kinds.includes('base')?'lê uma noção geral da matéria':'',tip?(tip.kind==='mac'?'vê um macete':'vê uma pegadinha da FGV'):'','responde cinco questões do tema',nf?`revisa ${nf} ${plural(nf,'cartão','cartões')}`:''].filter(Boolean);
  return 'Você '+(p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0])+'. Cada erro volta sozinho na revisão.'}
 function introHTML(){
  const z=V.ses,n=z.node,s=D[n.d],nq=z.steps.filter(x=>x.k==='q').length;
- return `<div class="intro" style="${gv(n.d)}">${ic(n.d,'l')}<p class="eyebrow" style="margin-top:22px">Unidade ${n.unit+1} · ${esc(s.nome)}</p><h1 style="margin-top:8px">${esc(n.tp)}</h1><div class="facts"><span class="badge n">${nq} ${plural(nq,'questão real','questões reais')}</span>${n.chance?`<span class="badge au">${n.chance}% de chance de cair</span>`:''}<span class="badge n">cerca de ${nodeMin(n)} min</span></div><p class="muted" style="margin:22px auto 0;max-width:46ch">${n.k==='R'?'Dez questões da unidade, começando pelas que você errou. Depois disso, a próxima matéria abre na trilha.':introPlan(z)}</p></div>`;
+ return `<div class="intro" style="${gv(n.d)}">${ic(n.d,'l')}<p class="eyebrow" style="margin-top:22px">Unidade ${n.unit+1} · ${esc(s.nome)}</p><h1 style="margin-top:8px">${esc(n.tp)}</h1><div class="facts"><span class="badge n">${nq} ${plural(nq,'questão','questões')}</span>${n.chance?`<span class="badge au">${n.chance}% de índice histórico</span>`:''}<span class="badge n">cerca de ${nodeMin(n)} min</span></div><p class="muted" style="margin:22px auto 0;max-width:46ch">${n.k==='R'?'Dez questões da unidade, começando pelas que você errou. Depois disso, a próxima matéria abre na trilha.':introPlan(z)}</p></div>`;
 }
 function qHTML(x){
  const z=V.ses,prova=z.mode==='prova',sel=prova?z.pk[z.i]:z.sel,chk=!prova&&z.chk,seen=new Set();
@@ -4146,13 +4279,18 @@ const citesLaw=t=>/(?:\b(?:arts?\.?\s*\d|artigos?\s+\d|s[úu]mula|lei\s+(?:n[ºo
 function explainHTML(x,seen=new Set()){
  const ai=!x.why&&EXP[x.id];
  const why=x.why?`<p style="margin-top:8px">${gloss(x.why,seen)}</p>`:ai?`<div id="aibox" style="margin-top:8px"><p>${esc(EXP[x.id])}</p><p class="tiny muted" style="margin-top:8px">Explicação gerada pelo Claude a partir do gabarito oficial.</p></div>`:`<div id="aibox" style="margin-top:8px"><p class="muted small">Esta questão ainda não tem comentário escrito. O gabarito oficial é a letra ${L4[x.c]}.</p><button class="btn sm" data-act="ai" style="margin-top:10px">${I.spark} Explicar com o Claude</button></div>`;
- return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law"><span class="law-k">Base legal</span>${esc(x.law)}${x.src==='magna'?' <a href="https://www2.camara.leg.br/legin/fed/lei/1994/lei-8906-4-julho-1994-349751-normaatualizada-pl.html" target="_blank" rel="noopener">Consultar Estatuto</a>':''}</div>`:citesLaw(x.why||'')?'':'<p class="law-none">Base legal desta questão em revisão.</p>'}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${gloss(v,seen)}</p>`).join('')}</details>`:''})()}${reportLink(x)}</div>`;
+ return `<div class="explain"><h3>Por que a resposta é ${L4[x.c]}</h3>${why}${x.law?`<div class="law"><span class="law-k">${x.d==='filo'?'Referência':'Base legal'}</span>${!x.url&&x.src==='magna'&&x.d!=='etica'?'':esc(x.law)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">Consultar a fonte</a>`:x.src==='magna'&&x.d==='etica'?' <a href="https://www2.camara.leg.br/legin/fed/lei/1994/lei-8906-4-julho-1994-349751-normaatualizada-pl.html" target="_blank" rel="noopener">Consultar Estatuto</a>':x.src==='magna'?citeLink(x.law):''}</div>`:citesLaw(x.why||'')?'':'<p class="law-none">Base legal desta questão em revisão.</p>'}${(()=>{const sel=V.ses&&V.ses.sel!=null?L4[V.ses.sel]:null,rest=x.w?Object.entries(x.w).filter(([k])=>k!==sel):[];return rest.length?`<details><summary>Por que as outras estão erradas</summary>${rest.map(([k,v])=>`<p class="wrong"><b>${esc(k)})</b> ${gloss(v,seen)}</p>`).join('')}</details>`:''})()}${reportLink(x)}</div>`;
 }
 // Erro numa questão: abre um relato já preenchido no repositório do Magna.
 function reportLink(x){const t=`Questão ${questionSource(x)} (${x.id})`;return `<a class="qreport" href="https://github.com/Epistacio/magna/issues/new?title=${encodeURIComponent('Erro: '+t)}&body=${encodeURIComponent(t+'\n\nO que está errado:\n')}" target="_blank" rel="noopener">Algo errado nesta questão?</a>`}
+// A fonte vem entre parênteses no fim da resposta; no cartão ela vai numa linha própria, mais discreta.
+function flashAnswer(txt){
+ const seen=new Set(),m=txt.match(/^([\s\S]+?)\s*\(((?:[^()]|\([^()]*\))+)\)\.?$/);
+ return m?`${gloss(m[1],seen)}${citeLink(m[2])}`:gloss(txt,seen);
+}
 function flashHTML(i){
  const z=V.ses,c=C.flash[i],d=c[0];
- return `<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt">${gloss(c[1],new Set())}</div><p class="fhint">Tente lembrar, depois toque para virar<span class="kbd-only"> · espaço</span></p></div><div class="face b"><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt">${gloss(c[2],new Set())}</div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p></div></div></div>`;
+ return `${cardTools(i)}<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt"><p>${gloss(c[1],new Set())}</p></div><p class="fhint">Tente lembrar, depois toque para virar<span class="kbd-only"> · espaço</span></p></div><div class="face b" ${z.flip?'':'inert'}><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt"><p>${flashAnswer(c[2])}</p></div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p></div></div></div>`;
 }
 function pickOpt(i){
  const z=V.ses;if(!z||z.res)return;const st=z.steps[z.i];if(!st||st.k!=='q')return;
@@ -4177,7 +4315,7 @@ function lapLight(el,delay){ // a comet of light runs once around the border, ev
  [[.3,.14],[.15,.4],[.06,1]].forEach(([f,o])=>{const q=document.createElementNS(NS,'rect');q.setAttribute('width','100%');q.setAttribute('height','100%');q.setAttribute('rx',rad);q.style.opacity=o;q.style.strokeDasharray=`${f*L} ${(1-f)*L}`;const k=f*L-E0;q.animate([{strokeDashoffset:k},{strokeDashoffset:k-L}],{duration:T,delay,easing:ease,fill:'both'});sv.appendChild(q)});
  const fa=sv.animate([{opacity:1},{opacity:1,offset:.68},{opacity:0}],{duration:T,delay,fill:'both'});el.appendChild(sv);fa.onfinish=fa.oncancel=()=>sv.remove()
 }
-function advance(){const z=V.ses;z.i++;z.sel=null;z.chk=false;z.flip=false;if(z.i>=z.steps.length)finish();drawFocus(true)}
+function advance(){const z=V.ses;z.i++;saveRound(z);z.sel=null;z.chk=false;z.flip=false;if(z.i>=z.steps.length)finish();drawFocus(true)}
 function finish(){
  const z=V.ses;if(z.fin)return;z.fin=true;
  if(z.mode==='lesson'){const a=z.n?pct(z.ok,z.n):100;const prev=S.done[z.node.id];S.done[z.node.id]={a:prev?Math.max(prev.a,a):a,d:today()};const b=15+(z.n&&z.ok===z.n?10:0);addXP(b);z.xp+=b}
@@ -4186,7 +4324,7 @@ function finish(){
   PATH.forEach(n=>{const r=by[n.d];if(r&&z.jumpPass.includes(n.d)&&!S.done[n.id])S.done[n.id]={a:pct(r.ok,r.n),d:today(),j:1}})}
  const e0=stopsToday();addStop();SND.play(z.mode==='lesson'?'done':'step');if(z.mode==='review')S.revDay=today();z.goalHit=e0<goalToday()&&stopsToday()>=goalToday();save();nav();
 }
-function flipCard(){const z=V.ses;if(!z)return;const st=z.steps[z.i];if(!st||st.k!=='flash')return;z.flip=!z.flip;const c=$('#fcard');if(c)c.classList.toggle('on',z.flip);drawFoot()}
+function flipCard(){const z=V.ses;if(!z)return;const st=z.steps[z.i];if(!st||st.k!=='flash')return;z.flip=!z.flip;const c=$('#fcard');if(c){c.classList.toggle('on',z.flip);c.querySelector('.face.b').inert=!z.flip}drawFoot()}
 function markFlash(ok){
  const z=V.ses;if(!z||!z.flip)return;const st=z.steps[z.i];
  fmarkSRS(st.i,ok);z.fn++;if(ok)z.fok++;addXP(3);z.xp+=3;
@@ -4237,7 +4375,7 @@ function provaResult(){
  const order=C.study.map(s=>s.id);
  return `<div class="exam-result">
  <header class="exam-hero${pass?' pass':''}"><div class="xh-score" aria-hidden="true"><b>${r.ok}</b><span>/${r.N}</span></div><div class="xh-text"><h1>${pass?'Meta de acertos atingida':`Faltaram ${cut-r.ok} ${plural(cut-r.ok,'acerto','acertos')} para a meta`}</h1>
-  <p class="small">${esc(z.title)} · ${P}% de acerto · ${mins} min</p>
+  <p class="small">${esc(z.title)} · ${P}% de acerto · meta de ${cut} em ${r.N} · ${mins} min</p>
   ${r.blank?`<p class="small">${r.blank} em branco${r.kept?'':' · tentativa fora do histórico'}</p>`:''}</div>
   <div class="xh-bar" role="img" aria-label="${r.ok} de ${r.N} acertos. Meta: ${cut}."><i style="width:${P}%"></i><span class="cut" style="left:${pct(cut,r.N)}%"><em>meta ${cut}</em></span></div>
  </header>
@@ -4271,7 +4409,7 @@ GABARITO OFICIAL: ${L4[x.c]}`;
 const ACT={
  session(){V.daySes=true;const f=dayQueue().q[0];if(!f)return;if(f.k==='rev')startReview();else startNode(f.n)},
  review(){startReview()},
- sim80(){startProva({items:simItems(80),title:'Simulado completo',key:'sim80'})},
+ sim80(){startProva({items:simItems(80,null,d=>pool(d).filter(x=>x.ex)),title:'Simulado FGV',key:'sim80'})},
  sim50(){startProva({items:simItems(50),title:'Simulado de 50',key:'sim50'})},
  wrongs(){startTreino(shuffle(Q.filter(x=>S.ans[x.id]===0)).slice(0,30),'Refazer erradas')},
  reload(){location.reload()},
@@ -4285,16 +4423,16 @@ const ACT={
  quickOptions(){sheet(`<h2>Treino rápido</h2><p class="small muted">Quantas questões você quer responder?</p>
   <div class="quick-choices">${FAST_SIZES.map(n=>`<button data-act="quickSize" aria-pressed="${(V.fastN||5)===n}" data-n="${n}">${n} questões ${I.check}</button>`).join('')}</div>`)},
  quickSize(t){V.fastN=+t.dataset.n;const b=$('.quick-start .effort');if(b){b.innerHTML=quickLabel();b.setAttribute('aria-label',`Quantidade do treino rápido, ${V.fastN} questões`)}},
- quickStart(){startTreino(fresh(pool('all')).slice(0,V.fastN||5),'Treino rápido')},
+ quickStart(){startTreino(fresh(explorePool('all')).slice(0,V.fastN||5),'Treino rápido')},
  qsubj(){const cur=V.qset.d||'all',all=[['all','Todas as matérias']].concat(C.study.filter(d=>(QBY[d.id]||[]).length).map(d=>[d.id,d.nome]));
-  sheet(`<h2>Matéria</h2><ol class="lk-themes units-pick subj-pick">${all.map(([id,nome])=>`<li class="${cur===id?'cur':''}"><button data-act="qsubjset" data-d="${esc(id)}"${cur===id?' aria-current="true"':''}>${id==='all'?'<span class="num">—</span>':ic(id,'s')}<span>${esc(nome)}</span><span class="num">${id==='all'?Object.values(QBY).reduce((n,a)=>n+a.length,0):QBY[id].length}</span></button></li>`).join('')}</ol>`)},
+  sheet(`<h2>Matéria</h2><ol class="lk-themes units-pick subj-pick">${all.map(([id,nome])=>`<li class="${cur===id?'cur':''}"><button data-act="qsubjset" data-d="${esc(id)}"${cur===id?' aria-current="true"':''}>${id==='all'?'<span class="num">—</span>':ic(id,'s')}<span>${esc(nome)}</span><span class="num">${practiceItems(id,V.qset.wrong).length}</span></button></li>`).join('')}</ol>`)},
  qsubjset(t){V.qset.d=t.dataset.d;render()},
  qwrong(){V.qset.wrong=!V.qset.wrong;render()},
- treino(){startTreino(fresh(pool(V.qset.d,null,V.qset.wrong)).slice(0,V.qset.n),'Treino livre')},
+ treino(){startTreino(fresh(practiceItems(V.qset.d,V.qset.wrong)).slice(0,V.qset.n),'Treino livre')},
  found(){startTreino((V.found||[]).map(QI),'Busca: '+V.q)},
  back(){if(V.subjPushed){V.subjPushed=false;history.back()}else location.hash=V.tab},
  guide(){welcome(true)},
- qset(t){V.q=t.dataset.q||'';const i=$('#q');if(i)i.value=V.q;fillExplorar();if(!V.q)$('#xbody')?.scrollIntoView({block:'start',behavior:RM()?'instant':'smooth'})},
+ qset(t){V.qAll=false;V.q=t.dataset.q||'';const i=$('#q');if(i)i.value=V.q;fillExplorar();if(!V.q)$('#xbody')?.scrollIntoView({block:'start',behavior:RM()?'instant':'smooth'})},
  hudinfo(){hudSheet()},
  welcome(){S.seen=1;save();startNode(curNode())},
  onbdone(t){S.seen=1;S.goal=Math.max(1,Math.min(12,+t.dataset.g||4));save();nav();startNode(curNode())},
@@ -4326,7 +4464,7 @@ const ACT={
  jump(t){startJump(t.dataset.u)},
  units(){unitsSheet()},
  gounit(t){const d=t.dataset.u;V.open=V.open||{};V.open[d]=true;rTrilha(false);requestAnimationFrame(()=>{const b=document.querySelector(`.unit[data-unit="${d}"] .ubanner`);if(b)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})})},
- chance(){sheet(`<h2>O que é a chance de cair</h2><p style="margin-top:12px;line-height:1.6">É a parte das provas do banco do Magna em que o tema apareceu pelo menos uma vez. Classificamos por tema as ${milhar(Q.length)} questões dos Exames ${esc(C.meta.exames)}. Matérias que entraram no edital há pouco contam só as provas em que já existiam.</p><p class="small muted" style="margin-top:10px">É uma estimativa, não uma garantia. A ordem da trilha usa essa chance e o peso de cada matéria na prova.</p><div class="row" style="margin-top:18px"><button class="btn pri" data-close>Entendi</button></div>`)},
+ chance(){sheet(`<h2>Frequência nas provas</h2><p class="small muted">Para cada tema, contamos as provas em que apareceu. O percentual ajustado divide o número de ocorrências mais 0,5 pelo número de provas da matéria mais 1. Assim, 16 de 16 vira 97%. A próxima prova pode ser diferente.</p><button class="btn pri" data-close>Entendi</button>`)},
  unit(t){const d=t.dataset.u,sec=t.closest('.unit'),y0=t.getBoundingClientRect().top;V.open=V.open||{};V.open[d]=!sec.querySelector('.nodes');rTrilha(false);const n=document.querySelector(`.unit[data-unit="${d}"] [data-act="unit"]`);if(n){const dy=n.getBoundingClientRect().top-y0;tailFit(curY()+dy);studyScroller().scrollBy(0,dy);n.focus({preventScroll:true})}},
  all(t){V.all=t.dataset.k;rExplorar();scrollStudy()},
  allx(){const k=V.all;V.all=null;V.quick=k;rExplorar();const panel=$('#consulta-resultado');panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start'})},
@@ -4335,10 +4473,31 @@ const ACT={
   else document.querySelector(`[data-act="quick"][data-k="${key}"]`)?.focus({preventScroll:true});
  },
  qf(t){V.qf=t.dataset.d||null;V.qAll=false;fillExplorar()},
- qall(){V.qAll=true;fillExplorar()},
+ qall(){const count=V.qAll||8,sc=studyScroller(),y=sc.scrollTop;V.qAll=count+30;fillExplorar();sc.scrollTop=y;app.querySelectorAll('[data-qid]')[count]?.focus({preventScroll:true})},
  redowr(){const z=V.ses;startTreino(z.wr.map(QI),'Rever os erros',Boolean(z.node||z.returnTrail))},
  fdone(){closeSession()},
  ai(){aiExplain()},
+ weakTopic(t){const n=nodeById(t.dataset.id);if(n)startTreino(shuffle(pool(n.d,n.tp,true)),n.tp)},
+ star(t){
+  const i=+t.dataset.i,id=C.flashIds[i];
+  if(S.stars[id])delete S.stars[id];else S.stars[id]=true;
+  save();t.parentNode.outerHTML=cardTools(i);$('#fbody [data-act="star"]')?.focus({preventScroll:true});
+ },
+ resume(t){resumeRound(t.dataset.key)},
+ beginCards(t){beginDeck(t.dataset.key,+t.dataset.size)},
+ errorOrigin(t){V.errorOrigin=t.dataset.value;rPraticar()},
+ redoBook(){startTreino(shuffle(errorList(V.errorD,V.errorOrigin)).slice(0,20),'Caderno de erros')},
+ errorSubject(){
+  sheet(`<h2>Filtrar por matéria</h2><ul class="study-list">${[{id:'all',nome:'Todas as matérias'},...C.study].map(s=>studyRow(`data-act="errorSet" data-d="${s.id}"`,'',s.nome,String(errorList(s.id,V.errorOrigin).length))).join('')}</ul>`)
+ },
+ errorSet(t){V.errorD=t.dataset.d;rPraticar()},
+ examMode(t){V.examMode=t.dataset.value;rPraticar()},
+ examCount(t){V.examN=+t.dataset.value;rPraticar()},
+ examPick(){
+  sheet(`<h2>Escolha as matérias</h2><p class="small muted">Uma ou mais matérias por simulado</p><div class="subjects-pick">${C.study.map(s=>`<label><input type="checkbox" value="${s.id}" ${V.examSubjects?.includes(s.id)?'checked':''}>${esc(s.nome)}</label>`).join('')}</div><button class="btn pri block" data-act="confirmExam" data-keep>Aplicar seleção</button>`)
+ },
+ confirmExam(t){const sh=t.closest('.sheet');V.examSubjects=Array.from(sh.querySelectorAll('input:checked'),el=>el.value);sh.remove();rPraticar()},
+ examStart(){runExam()},
  practice(t){openPractice(t.dataset.view)},
  'practice-back'(t){openPractice(t.dataset.view,true)},
  dsubject(t){openPractice('discursivas/'+t.dataset.d)},
@@ -4350,6 +4509,7 @@ const ACT={
  resetyes(){const keep=S.goal;S={goal:keep,seen:1};try{localStorage.removeItem(PV)}catch(e){}migrate();save();V.resetAsk=false;render();toast('Progresso apagado.')}
 };
 document.addEventListener('click',e=>{
+ if(e.target.closest('a'))return;
  const t=e.target.closest('button,#fcard,[data-act]');if(!t)return;const ds=t.dataset;
  if(app.contains(t)){V.tapK=keyOf(t);V.tapY=t.getBoundingClientRect().top;V.tapAt=performance.now()}
  const sh=t.closest('.sheet');if(sh&&!('keep' in ds))sh.remove();
@@ -4360,8 +4520,8 @@ document.addEventListener('click',e=>{
  if(ds.node){const n=nodeById(ds.node);if(n)startNode(n);return}
  if(ds.topic){startTreino(fresh(explorePool(ds.d,ds.topic)).slice(0,10),ds.topic);return}
  if(ds.train){startTreino(fresh(explorePool(ds.train)).slice(0,20),D[ds.train].nome);return}
- if(ds.deck){startDeck(ds.deck);return}
- if(ds.ex){startProva({items:Q.filter(x=>x.ex===ds.ex).sort((a,b)=>qnum(a)-qnum(b)),title:ds.ex+' Exame de Ordem',key:'ex:'+ds.ex});return}
+ if(ds.deck){deckOptions(ds.deck);return}
+ if(ds.ex){startProva({items:Q.filter(x=>x.ex===ds.ex).sort((a,b)=>qnum(a)-qnum(b)),title:ds.ex+' Exame de Ordem'+(exams().find(e=>e.ex===ds.ex)?.n<80?' · parcial':''),key:'ex:'+ds.ex});return}
  if(ds.note!==undefined){noteSheet(+ds.note);return}
  if(ds.fl!==undefined){flashSheet(+ds.fl);return}
  if(ds.qid){startTreino([QI(ds.qid)],'Questão');return}
@@ -4381,7 +4541,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){const sh=document.querySelector('.sheet:not(.out)');if(sh){sh.remove();return}if(V.case){closeCase();return}if(V.ses){ACT.fclose();return}}
  if(e.key==='/'&&!V.ses&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus();return}}
  if(!V.ses||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.sheet:not(.out)'))return;
- if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
+ if(document.activeElement.matches('textarea,input,select,a,[data-act=star]'))return;
  const z=V.ses,st=z.steps[z.i],k=e.key.toLowerCase();
  if(z.quitAsk||z.subAsk)return;
  if(st&&st.k==='q'&&!z.res&&k.length===1){const i='abcd'.indexOf(k)>-1?'abcd'.indexOf(k):'1234'.indexOf(k);if(i>-1){pickOpt(i);e.preventDefault();return}}
@@ -4635,8 +4795,8 @@ document.addEventListener('click',e=>{
  d._a.addEventListener('finish',()=>{body.style.overflow='';d._a=null});
 });
 /* ================= BOOT ================= */
-Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([q,c])=>{
- Q=q.map(tidyQ);C=c;C.study.forEach(s=>D[s.id]=s);
+Promise.all(['questoes.json','conteudo.json'].map(f=>fetch(f+'?v=1513-1').then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([q,c])=>{
+ Q=q.map(tidyQ);C=c;moveCardHistory();C.study.forEach(s=>D[s.id]=s);
  Q.forEach(x=>{if(!D[x.d])return;QM.set(x.id,x);(QBY[x.d]=QBY[x.d]||[]).push(x)});
  Q=Q.filter(x=>D[x.d]);
  splitTopics();buildNotes();buildPath();
