@@ -808,7 +808,8 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .disc-sheet .disc-page .dp-next{margin-left:auto}
 #dtxt:focus{scroll-margin-bottom:80px}
 body.writing #dtxt{min-height:0;height:min(var(--answer-height,190px),var(--answer-limit,190px));resize:none;overflow-y:auto;font-size:max(16px,var(--fs-base));scroll-margin-bottom:0}
-body.writing.compact-answer .top{position:static}
+body.writing .top{position:static}
+body.writing:has(#dtxt) #app{padding-bottom:max(110px,calc(100vh - var(--answer-viewport,100vh) + 24px))}
 .explore-library .pghead{margin-bottom:var(--sp-5)}
 .explore-library .lane:first-child{margin-top:0}
 .explore-library .study-section{max-width:760px}
@@ -1030,9 +1031,12 @@ body.writing.compact-answer .top{position:static}
  body::before{display:none}
  html,body{overflow:hidden;overscroll-behavior:none}
  body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:fixed;inset:0;height:auto;min-height:0}
- body.typing{bottom:auto;height:var(--editing-height,100dvh)}
- body.writing{top:var(--editing-top,0px)}
- body.writing.compact-answer .top{display:none}
+ body.typing:not(:has(#dtxt)){bottom:auto;height:var(--editing-height,100dvh)}
+ /* Keep the same native document scroller before, during and after iOS focus. */
+ html:has(#dtxt),body:has(#dtxt):not(.lock){overflow:visible}
+ body:has(#dtxt){display:block;position:static;height:auto;min-height:100dvh}
+ body:has(#dtxt) #app{overflow:visible;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ body:has(#dtxt) #tabw{position:fixed;inset:auto 0 0}
  .top{position:relative;grid-row:1;background:transparent;padding-bottom:8px}
  .topin{background:var(--gl-solid);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
  #tabw{position:relative;grid-row:3;inset:auto;margin:6px max(12px,env(safe-area-inset-right,0px)) max(8px,calc(env(safe-area-inset-bottom,0px) - 14px)) max(12px,env(safe-area-inset-left,0px));transform:none;view-transition-name:none;background:var(--gl-sheen),var(--gl-solid);box-shadow:none}
@@ -2648,27 +2652,19 @@ function syncMobileViewport(){
  mobileLayoutFrame=0;
  const field=document.activeElement,body=document.body,mobile=mobileLayout.matches;
  const editing=mobile&&field?.matches('textarea,input:is([type=search],[type=text],[type=number],[type=email],[type=password],[type=tel],[type=url]),[contenteditable=true]');
- const viewport=visibleViewport?.scale===1?visibleViewport:null;
- const height=Math.floor(viewport?.height??innerHeight),top=viewport?.offsetTop??0;
- const writing=field?.id==='dtxt'&&isPhone()&&(!visibleViewport||!!viewport);
+ const writing=field?.id==='dtxt'&&isPhone();
  body.classList.toggle('typing',Boolean(editing));
  body.classList.toggle('writing',writing);
- body.classList.toggle('compact-answer',writing&&height<260);
- body.style.setProperty('--editing-height',editing&&viewport?height+'px':'');
- body.style.setProperty('--editing-top',writing&&mobile?top+'px':'');
- if(!writing){body.style.removeProperty('--answer-height');return}
- // On phones the app scrolls inside a fixed grid. Safari can also pan the
- // visual viewport independently while the keyboard opens.
- const panel=field.closest('#app'),bounds=panel.getBoundingClientRect();
- const start=(mobile?Math.max(top,bounds.top):Math.max(top,document.querySelector('.top').getBoundingClientRect().bottom))+12;
- const end=(mobile?Math.min(top+height,bounds.bottom):top+height)-12;
- body.style.setProperty('--answer-height',Math.max(60,Math.floor(end-start)-2)+'px');
- const rect=field.getBoundingClientRect();
+ body.style.setProperty('--editing-height',editing&&!writing&&visibleViewport?.scale===1?Math.round(visibleViewport.height)+'px':'');
+ if(!writing)return;
+ // Use the visible area as a scroll target, never as a second body height.
+ const height=Math.floor(visibleViewport?.height??innerHeight),top=visibleViewport?.offsetTop??0;
+ const inset=height>=300?44:12;
+ field.style.setProperty('--answer-height',Math.max(60,height-inset-14)+'px');
+ field.closest('#app').style.setProperty('--answer-viewport',height+'px');
+ const rect=field.getBoundingClientRect(),start=top+12,end=top+height-inset;
  const delta=rect.bottom>end?Math.ceil(rect.bottom-end):rect.top<start?Math.floor(rect.top-start):0;
- if(delta){
-  if(mobile)panel.scrollTop+=delta;
-  else window.scrollBy(0,delta);
- }
+ if(delta)window.scrollBy(0,delta);
 }
 function queueMobileViewport(){
  if(!mobileLayoutFrame)mobileLayoutFrame=requestAnimationFrame(syncMobileViewport);
@@ -2676,7 +2672,12 @@ function queueMobileViewport(){
 window.addEventListener('resize',()=>{queueMobileViewport();placeInd()});
 window.addEventListener('pageshow',queueMobileViewport);
 visibleViewport?.addEventListener('resize',queueMobileViewport);
-visibleViewport?.addEventListener('scroll',()=>{if(document.activeElement?.id==='dtxt')queueMobileViewport()});
+// Safari can finish panning after the last resize, without another event.
+document.addEventListener('focusin',e=>{
+ if(e.target.id!=='dtxt')return;
+ const field=e.target;
+ for(const delay of [350,700])setTimeout(()=>{if(document.activeElement===field)queueMobileViewport()},delay);
+});
 document.addEventListener('focusin',queueMobileViewport);
 document.addEventListener('focusout',queueMobileViewport);
 syncMobileViewport();
@@ -2690,16 +2691,16 @@ function nav(){
  placeInd();requestAnimationFrame(placeInd);setTimeout(placeInd,450);
 }
 // Open a subject page as its own address, remembering where you were so Back returns to the same spot.
-const studyScroller=()=>mobileLayout.matches?app:window;
+const studyScroller=()=>mobileLayout.matches&&!document.getElementById('dtxt')?app:window;
 function scrollStudy(top=0){studyScroller().scrollTo({top,behavior:'instant'})}
-function openSubj(id){if(!D[id])return;V.prevY=mobileLayout.matches?app.scrollTop:window.scrollY;V.subjPushed=true;location.hash='m-'+id}
+function openSubj(id){if(!D[id])return;V.prevY=studyScroller()===app?app.scrollTop:window.scrollY;V.subjPushed=true;location.hash='m-'+id}
 // Smooth page changes where the browser supports view transitions; instant otherwise.
 function vt(fn){if(document.startViewTransition&&!document.hidden&&!V.ascLock&&!matchMedia('(max-width: 760px), (prefers-reduced-motion: reduce)').matches&&!V.ses){const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{})}else fn()}
 function renderPage(){trailOff();nav();if(V.subj)return rSubject(V.subj);({hoje:rHoje,trilha:()=>rTrilha(!V._keep),explorar:rExplorar,praticar:rPraticar,progresso:rProgresso})[V.tab]()}
 // Re-rendering the page you are on (after a tap) must not move it: scroll, open sections, carousels and the
 // tapped control stay where they were. A different page starts fresh.
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;if(window.CSS&&CSS.registerProperty)document.documentElement.classList.add('qp');
-const curY=()=>mobileLayout.matches?app.scrollTop:window.scrollY;
+const curY=()=>studyScroller()===app?app.scrollTop:window.scrollY;
 const pageKey=()=>[V.tab,V.subj||'',V.practice||'',V.discSubject||'',V.disc??'',V.all||''].join('|');
 const detKey=d=>d.id||(d.querySelector('summary')?.textContent||'').trim();
 let lastPage='';
@@ -3754,7 +3755,12 @@ function rDiscOne(i){
  </article></div>`;
  const ta=$('#dtxt'),cnt=$('#dcount');
  function showCount(){const n=ta.value.trim().split(/\s+/).filter(Boolean).length;cnt.textContent=n?n+' '+plural(n,'palavra','palavras'):''}
- ta.addEventListener('input',()=>{S['draft'+i]=ta.value;save();showCount();queueMobileViewport()});showCount();
+ ta.addEventListener('input',()=>{
+  S['draft'+i]=ta.value;save();showCount();queueMobileViewport();
+  if(isPhone())requestAnimationFrame(()=>{
+   if(document.activeElement===ta&&ta.selectionStart===ta.value.length)ta.scrollTop=ta.scrollHeight;
+  });
+ });showCount();
  ta.addEventListener('click',queueMobileViewport);
 }
 function kwGrade(d,txt){
@@ -4796,7 +4802,7 @@ function endCaseCard(z){
 // segura a posição e vai sumindo à medida que a pessoa rola para cima: nada se mexe sozinho.
 // Garante que dá para rolar até `target` (o lugar onde a tela deve ficar); falta de página vira espaço no fim.
 function tailFit(target,at=target){
- const box=mobileLayout.matches?app:(document.scrollingElement||document.body),need=Math.ceil(target-(box.scrollHeight-box.clientHeight));if(need<=0)return;
+ const box=studyScroller()===app?app:(document.scrollingElement||document.body),need=Math.ceil(target-(box.scrollHeight-box.clientHeight));if(need<=0)return;
  let sp=app.querySelector(':scope>.tailpad');if(!sp){sp=document.createElement('div');sp.className='tailpad';sp.setAttribute('aria-hidden','true');app.appendChild(sp)}
  sp.style.height=((parseFloat(sp.style.height)||0)+need)+'px';sp._y=at;
 }
