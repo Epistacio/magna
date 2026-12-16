@@ -807,6 +807,8 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
 .disc-sheet .disc-page{justify-content:space-between;gap:var(--sp-2);margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--line)}
 .disc-sheet .disc-page .dp-next{margin-left:auto}
 #dtxt:focus{scroll-margin-bottom:80px}
+body.writing #dtxt{min-height:0;height:min(var(--answer-height,190px),var(--answer-limit,190px));resize:none;overflow-y:auto;font-size:max(16px,var(--fs-base));scroll-margin-bottom:0}
+body.writing.compact-answer .top{position:static}
 .explore-library .pghead{margin-bottom:var(--sp-5)}
 .explore-library .lane:first-child{margin-top:0}
 .explore-library .study-section{max-width:760px}
@@ -824,7 +826,7 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  .study-row{padding-inline:var(--sp-1)}
  .disc-sheet article{padding:var(--sp-4)}
  .disc-sheet .stem{margin-top:var(--sp-4)}
- .disc-sheet #dtxt{min-height:124px;height:auto}
+ .disc-sheet #dtxt{--answer-limit:124px;min-height:124px;height:auto}
  .disc-sheet .disc-actions{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  .disc-sheet .disc-page>*{min-height:44px}
  .trail3 .pghead{row-gap:var(--sp-3)}
@@ -1029,6 +1031,8 @@ body:has(.study-shell,.disc-sheet,.explore-library,.progress-overview) .bgfx::af
  html,body{overflow:hidden;overscroll-behavior:none}
  body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:fixed;inset:0;height:auto;min-height:0}
  body.typing{bottom:auto;height:var(--editing-height,100dvh)}
+ body.writing{top:var(--editing-top,0px)}
+ body.writing.compact-answer .top{display:none}
  .top{position:relative;grid-row:1;background:transparent;padding-bottom:8px}
  .topin{background:var(--gl-solid);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
  #tabw{position:relative;grid-row:3;inset:auto;margin:6px max(12px,env(safe-area-inset-right,0px)) max(8px,calc(env(safe-area-inset-bottom,0px) - 14px)) max(12px,env(safe-area-inset-left,0px));transform:none;view-transition-name:none;background:var(--gl-sheen),var(--gl-solid);box-shadow:none}
@@ -2642,12 +2646,29 @@ const visibleViewport=window.visualViewport;
 let mobileLayoutFrame=0;
 function syncMobileViewport(){
  mobileLayoutFrame=0;
- if(!mobileLayout.matches)return;
- const editing=document.activeElement?.matches('textarea,input:is([type=search],[type=text],[type=number],[type=email],[type=password],[type=tel],[type=url]),[contenteditable=true]');
- document.body.classList.toggle('typing',Boolean(editing));
- // Only the editing layout needs the keyboard's visible height.
- if(editing&&visibleViewport?.scale===1)document.body.style.setProperty('--editing-height',Math.round(visibleViewport.height)+'px');
- else document.body.style.removeProperty('--editing-height');
+ const field=document.activeElement,body=document.body,mobile=mobileLayout.matches;
+ const editing=mobile&&field?.matches('textarea,input:is([type=search],[type=text],[type=number],[type=email],[type=password],[type=tel],[type=url]),[contenteditable=true]');
+ const viewport=visibleViewport?.scale===1?visibleViewport:null;
+ const height=Math.floor(viewport?.height??innerHeight),top=viewport?.offsetTop??0;
+ const writing=field?.id==='dtxt'&&isPhone()&&(!visibleViewport||!!viewport);
+ body.classList.toggle('typing',Boolean(editing));
+ body.classList.toggle('writing',writing);
+ body.classList.toggle('compact-answer',writing&&height<260);
+ body.style.setProperty('--editing-height',editing&&viewport?height+'px':'');
+ body.style.setProperty('--editing-top',writing&&mobile?top+'px':'');
+ if(!writing){body.style.removeProperty('--answer-height');return}
+ // On phones the app scrolls inside a fixed grid. Safari can also pan the
+ // visual viewport independently while the keyboard opens.
+ const panel=field.closest('#app'),bounds=panel.getBoundingClientRect();
+ const start=(mobile?Math.max(top,bounds.top):Math.max(top,document.querySelector('.top').getBoundingClientRect().bottom))+12;
+ const end=(mobile?Math.min(top+height,bounds.bottom):top+height)-12;
+ body.style.setProperty('--answer-height',Math.max(60,Math.floor(end-start)-2)+'px');
+ const rect=field.getBoundingClientRect();
+ const delta=rect.bottom>end?Math.ceil(rect.bottom-end):rect.top<start?Math.floor(rect.top-start):0;
+ if(delta){
+  if(mobile)panel.scrollTop+=delta;
+  else window.scrollBy(0,delta);
+ }
 }
 function queueMobileViewport(){
  if(!mobileLayoutFrame)mobileLayoutFrame=requestAnimationFrame(syncMobileViewport);
@@ -2655,6 +2676,7 @@ function queueMobileViewport(){
 window.addEventListener('resize',()=>{queueMobileViewport();placeInd()});
 window.addEventListener('pageshow',queueMobileViewport);
 visibleViewport?.addEventListener('resize',queueMobileViewport);
+visibleViewport?.addEventListener('scroll',()=>{if(document.activeElement?.id==='dtxt')queueMobileViewport()});
 document.addEventListener('focusin',queueMobileViewport);
 document.addEventListener('focusout',queueMobileViewport);
 syncMobileViewport();
@@ -3732,7 +3754,8 @@ function rDiscOne(i){
  </article></div>`;
  const ta=$('#dtxt'),cnt=$('#dcount');
  function showCount(){const n=ta.value.trim().split(/\s+/).filter(Boolean).length;cnt.textContent=n?n+' '+plural(n,'palavra','palavras'):''}
- ta.addEventListener('input',()=>{S['draft'+i]=ta.value;save();showCount()});showCount();
+ ta.addEventListener('input',()=>{S['draft'+i]=ta.value;save();showCount();queueMobileViewport()});showCount();
+ ta.addEventListener('click',queueMobileViewport);
 }
 function kwGrade(d,txt){
  const t=' '+norm(txt);const has=k=>new RegExp('(^|[^a-z0-9])'+norm(k).replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).test(t);
