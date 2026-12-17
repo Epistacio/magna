@@ -53,7 +53,7 @@ Publicado em **https://epistacio.github.io/magna/** (GitHub Pages a partir da `m
 - Checar: nada vaza na horizontal, nenhum título cortado, alvos de toque com 44 px ou mais, foco do teclado não se perde, tocar não faz a página pular (medir layout-shift e scrollTop antes/depois), folhas/quiz animam e fecham.
 
 ## Pendências conhecidas
-- **Jornada de trabalho:** a EC 141 (16/10/2026) baixou o limite semanal para 42 h dois meses depois de publicada e 40 h um ano depois disso. O resumo e os números de Trabalho ainda dizem 44 h; aguarda decisão do dono, conforme a data de corte do edital.
+- **Jornada de trabalho (feito):** a EC 141 (16/10/2026) baixou o limite semanal para 42 h dois meses depois de publicada e 40 h um ano depois disso. Resumo, números e uma pegadinha de Trabalho já seguem a regra nova (decisão do dono, 17/12), com o repouso de 2 dias. A questão 43-75 (FGV, 44 h) ficou com o gabarito da prova e um aviso na explicação.
 - A validação jurídica é parcial. As 100 questões de fixação da Trilha são autorais, identificadas por trail:true. Exigir revisão de conteúdo e conferência das fontes em novas edições. Filosofia está sem flashcard de Bobbio e da Escola da Exegese (faltou fonte confiável).
 - Confirmar no iPhone o rodapé após reinstalar.
 - Revisar o texto do dossiê de Ética; publicar os outros 19 aos poucos. A Pista 2 ("A prova nos autos") adianta o veredito: há uma proposta de texto aguardando o dono.
