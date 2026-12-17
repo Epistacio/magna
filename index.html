@@ -448,11 +448,18 @@ summary{cursor:pointer;font-weight:500;color:var(--blue);font-size:15px;min-heig
 .flip{perspective:1600px;margin:8px 0 0}
 .fcard{position:relative;display:grid;width:100%;min-height:360px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:pointer}
 .fcard.on{transform:rotateY(180deg)}
+.fcard{border-radius:26px}
 .fcard>.face{position:relative;grid-area:1/1;min-width:0;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:30px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 .face.b{transform:rotateY(180deg)}
 .face .txt{flex:1;display:grid;place-items:center;text-align:center;font-size:clamp(21px,2.6vw,27px);font-weight:650;letter-spacing:-.02em;line-height:1.35;padding:16px 0;font-family:var(--display)}
 .face.b .txt{font-weight:500;font-size:clamp(18px,2.2vw,21px);font-family:var(--font)}
 .fhint{text-align:center;font-size:13px;color:var(--ink3)}
+/* Baralho: o cartão marcado sai para o lado da resposta (verde à direita, vermelho à esquerda) e o próximo sobe do monte. */
+.fbody{overflow-x:hidden}
+.face .fsw{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;border:1.5px solid var(--swc,var(--green));background:radial-gradient(120% 90% at var(--swx,0%) 50%,color-mix(in srgb,var(--swc,var(--green)) 16%,transparent),transparent 72%)}
+.fin.deckin{animation:none}
+.fin.deckin .flip{animation:deckin .34s cubic-bezier(.16,1,.3,1) both}
+@keyframes deckin{from{opacity:0;transform:translateY(14px) scale(.95)}}
 .face .fsrc{display:block;margin-top:14px;font:500 14px/1.45 var(--font);letter-spacing:0;color:var(--ink2)}
 :where(.btn)>svg{width:18px;height:18px;flex:none}
 .done{text-align:center;padding-top:clamp(16px,5vh,48px)}
@@ -4283,7 +4290,8 @@ function drawFocus(fresh){
  checkpointExam(z);
  $('#fhead').innerHTML=`<button class="x" data-act="fclose" aria-label="Fechar sessão">${I.x}</button>${z.res?'':`<div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressNow()}"><i style="width:${progressNow()}%"></i></div><div class="meta" id="fmeta">${fmeta()}</div>`}`;
  const body=$('#fbody'),top=body.scrollTop;
- body.innerHTML=`<div class="fin" ${fresh?'':'style="animation:none"'}>${z.res?provaResult():z.i>=N?endScreen():stepHTML(z.steps[z.i])}</div>`;
+ const deck=z.deckIn&&z.i<N&&z.steps[z.i].k==='flash';z.deckIn=false;
+ body.innerHTML=`<div class="fin${deck?' deckin':''}" ${fresh?'':'style="animation:none"'}>${z.res?provaResult():z.i>=N?endScreen():stepHTML(z.steps[z.i])}</div>`;
  body.scrollTop=fresh?0:top;
  if(selY!=null){const n=document.querySelectorAll('#fbody .opt')[z.sel];if(n){const d=n.getBoundingClientRect().top-selY;if(Math.abs(d)>1)body.scrollTop+=d}}
  const bi=$('#fhead .bar i');if(bi&&bw0&&!wasHidden&&bw0!==bi.style.width){const w=bi.style.width,grow=parseFloat(w)>parseFloat(bw0);bi.style.width=bw0;requestAnimationFrame(()=>requestAnimationFrame(()=>{bi.style.width=w;if(grow&&!RM())bi.classList.add('pour')}))}
@@ -4385,7 +4393,7 @@ function flashAnswer(txt){
 }
 function flashHTML(i){
  const z=V.ses,c=C.flash[i],d=c[0];
- return `${cardTools(i)}<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt"><p>${gloss(c[1],new Set())}</p></div><p class="fhint">Tente lembrar, depois toque para virar<span class="kbd-only"> · espaço</span></p></div><div class="face b" ${z.flip?'':'inert'}><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt"><p>${flashAnswer(c[2])}</p></div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p></div></div></div>`;
+ return `${cardTools(i)}<div class="flip"><div class="fcard ${z.flip?'on':''}" id="fcard" role="button" tabindex="0" aria-label="Virar cartão"><div class="face"><div class="qhead">${ic(d,'s')}<span class="qtag">Flashcard · ${esc(D[d].nome)}</span></div><div class="txt"><p>${gloss(c[1],new Set())}</p></div><p class="fhint">Tente lembrar, depois toque para virar<span class="kbd-only"> · espaço</span></p></div><div class="face b" ${z.flip?'':'inert'}><div class="qhead">${ic(d,'s')}<span class="qtag">Resposta</span></div><div class="txt"><p>${flashAnswer(c[2])}</p></div><p class="fhint">Arraste para a direita se lembrou, para a esquerda se errou</p><span class="fsw" aria-hidden="true"></span></div></div></div>`;
 }
 function pickOpt(i){
  const z=V.ses;if(!z||z.res)return;const st=z.steps[z.i];if(!st||st.k!=='q')return;
@@ -4424,16 +4432,30 @@ function finish(){
 }
 function flipCard(){const z=V.ses;if(!z)return;const st=z.steps[z.i];if(!st||st.k!=='flash')return;z.flip=!z.flip;const c=$('#fcard');if(c){c.classList.toggle('on',z.flip);c.querySelector('.face.b').inert=!z.flip}drawFoot()}
 function markFlash(ok){
- const z=V.ses;if(!z||!z.flip)return;const st=z.steps[z.i];
+ const z=V.ses;if(!z||!z.flip||z.leaving)return;const st=z.steps[z.i];
  fmarkSRS(st.i,ok);z.fn++;if(ok)z.fok++;addXP(3);z.xp+=3;
  if(!ok&&(z.mode==='deck'||z.mode==='review')&&!z.rq[st.i]){z.rq[st.i]=1;z.steps.push({k:'flash',i:st.i})}
- save();nav();advance();
+ save();nav();
+ const c=$('#fcard');if(!c){advance();return}
+ z.leaving=true;flyCard(c,ok).then(()=>{z.leaving=false;if(V.ses!==z)return;z.deckIn=true;advance()});
+}
+// While dragging, the back of the card takes the colour of the side it is heading to, stronger near the threshold.
+function swipeTint(c,dx){const t=c.querySelector('.fsw');if(!t)return;const ok=dx>0;t.style.setProperty('--swc',ok?'var(--green)':'var(--red)');t.style.setProperty('--swx',ok?'0%':'100%');t.style.opacity=Math.min(1,Math.abs(dx)/90).toFixed(2)}
+// The graded card leaves toward its side. The wrapper moves and fades, not the card: opacity on a
+// preserve-3d element flattens it and shows the front face mirrored. Reduced motion: the colour
+// confirms the answer and the card fades in place.
+function flyCard(c,ok){
+ const t=c.querySelector('.fsw');if(t){t.style.transition='opacity .12s';swipeTint(c,ok?90:-90)}
+ const box=c.parentElement;
+ if(RM())return box.animate([{opacity:1},{opacity:0}],{duration:160,delay:140,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+ const w=c.getBoundingClientRect().width,dir=ok?1:-1,flung=!!c.style.transform;
+ return box.animate([{transform:'none',opacity:1},{transform:`translateX(${dir*w*1.15}px) rotate(${dir*12}deg)`,opacity:0}],{duration:flung?220:280,easing:flung?'cubic-bezier(.3,.7,.6,1)':'cubic-bezier(.45,0,.85,.4)',fill:'forwards'}).finished.catch(()=>{});
 }
 function bindSwipe(){
  const c=$('#fcard');if(!c)return;let x0=null,dx=0,moved=false;
  c.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;moved=false});
- c.addEventListener('pointermove',e=>{if(x0===null||!V.ses.flip)return;dx=e.clientX-x0;if(Math.abs(dx)>8){moved=true;c.style.transition='none';c.style.transform=`rotateY(180deg) translateX(${-dx}px) rotate(${-dx/20}deg)`}});
- const end=()=>{if(x0===null)return;x0=null;c.style.transition='';if(moved){c._sw=true;if(Math.abs(dx)>90){markFlash(dx>0);return}c.style.transform=''}};
+ c.addEventListener('pointermove',e=>{if(x0===null||!V.ses.flip)return;dx=e.clientX-x0;if(Math.abs(dx)>8){moved=true;c.style.transition='none';c.style.transform=`rotateY(180deg) translateX(${-dx}px)${RM()?'':` rotate(${-dx/20}deg)`}`;swipeTint(c,dx)}});
+ const end=()=>{if(x0===null)return;x0=null;c.style.transition='';if(moved){c._sw=true;if(Math.abs(dx)>90){markFlash(dx>0);return}c.style.transform='';const t=c.querySelector('.fsw');if(t)t.style.opacity=0}};
  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);c.addEventListener('pointerleave',end);
 }
 function endScreen(){
